@@ -1,0 +1,106 @@
+import React,{lazy,Suspense,useEffect,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {Auth,api} from './ui';
+
+const Market=lazy(()=>import('./Market'));
+const Groups=lazy(()=>import('./Groups'));
+const Inbox=lazy(()=>import('./Inbox'));
+const Account=lazy(()=>import('./Account'));
+const Pass=lazy(()=>import('./Pass'));
+const ProfileSetup=lazy(()=>import('./ProfileSetup'));
+const SharedPass=lazy(()=>import('./SharedPass'));
+
+function App(){
+
+  const [session,setSession]=useState(null),[error,setError]=useState('');
+  const [motion,setMotion]=useState(()=>localStorage.getItem('bsu-motion')!=='off');
+  const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(()=>{
+    const preference=matchMedia('(prefers-reduced-motion: reduce)');
+    const update=()=>setReduced(preference.matches);
+    preference.addEventListener('change',update);
+    return ()=>preference.removeEventListener('change',update);
+  },[]);
+  useEffect(()=>{
+    document.documentElement.dataset.motion=motion?'on':'off';
+    localStorage.setItem('bsu-motion',motion?'on':'off');
+    window.dispatchEvent(new Event('bsu-motion-change'));
+  },[motion]);
+  useEffect(()=>{
+    const header=document.querySelector('header');
+    const measure=()=>document.documentElement.style.setProperty('--nav-height',header.offsetHeight+'px');
+    measure();
+    const observer=new ResizeObserver(measure);observer.observe(header);
+    return ()=>observer.disconnect();
+  },[]);
+  const [recoveryPrompt,setPrompt]=useState(sessionStorage.getItem('recovery-prompt')==='yes');
+  useEffect(()=>{const ready=()=>setPrompt(false);window.addEventListener('recovery-ready',ready);return ()=>window.removeEventListener('recovery-ready',ready);},[]);
+  const path=location.pathname;
+  const login=['/login','/register'].includes(path);
+  const setup=path==='/welcome';
+  const pass=path==='/pass' || path.startsWith('/pass/');
+  const query=new URLSearchParams(location.search);
+  const inbox=query.get('view')==='inbox' || query.has('invite') || query.get('action')==='join';
+  const next=new URLSearchParams(location.search).get('next') || sessionStorage.getItem('bsu-next') || '/account';
+  function signIn(target='/'){sessionStorage.setItem('bsu-next',target);location.assign('/login?next='+encodeURIComponent(target));}
+  function returnAddress(value){
+    try{
+      const url=new URL(value,location.origin);
+      if(url.origin===location.origin && (['/','/groups','/account'].includes(url.pathname) || /^\/pass(?:\/[a-z0-9_.-]+)?$/i.test(url.pathname))){
+        return url.pathname+url.search+url.hash;
+      }
+    }catch{/* Invalid addresses use the account page. */}
+    return '/account';
+  }
+  function finishLogin(){
+    sessionStorage.removeItem('bsu-next');
+    location.replace(returnAddress(next));
+  }
+  function openSetup(destination){
+    sessionStorage.removeItem('bsu-next');
+    location.replace('/welcome?next='+encodeURIComponent(returnAddress(destination)));
+  }
+  function finishAuth(account){
+    if(account.needsProfile)openSetup(next);
+    else finishLogin();
+  }
+  useEffect(()=>{
+    api('me').then(s=>{
+      const current=path+location.search+location.hash;
+      const oauthReturn=location.search==='?signed-in';
+      if(!s.user && (path==='/account' || setup || pass)){
+        signIn(setup?returnAddress(next):current);
+        return;
+      }
+      if(s.user && s.needsProfile && !setup){
+        openSetup(login || oauthReturn?next:current);
+        return;
+      }
+      if(s.user && (login || oauthReturn || setup && !s.needsProfile)){finishLogin();return;}
+      setSession(s);
+    }).catch(()=>setError('Could not connect. Refresh this page to retry.'));
+    function expired(){setError('Your session expired. Sign in again to continue.');setSession(old=>({...old,user:null}));}
+    window.addEventListener('session-expired',expired);return ()=>window.removeEventListener('session-expired',expired);
+  },[]);
+  async function logout(){try{await api('auth/logout',{});sessionStorage.removeItem('bsu-next');location.replace('/login');}catch(e){setError(e.message);}}
+  return <><a className="skipLink" href="#content">Skip to content</a><header><div className="nav"><a className="brand" href="/"><i className="archMark" aria-hidden="true"/><span><strong>BSU Connect</strong><small>Bath Spa RAK student community</small></span></a>
+    {!setup && <nav aria-label="Main navigation"><a href="/" aria-current={path==='/'?'page':undefined}>Marketplace</a>
+    <a href="/groups" aria-current={path==='/groups'?'page':undefined}>Outings</a></nav>}
+    <div className="navTools"><button type="button" className="motionToggle" disabled={reduced} title={reduced?'Reduced motion is enabled on your device':undefined} aria-pressed={motion && !reduced} onClick={()=>setMotion(!motion)}>Motion <span>{motion && !reduced?'on':'off'}</span></button>
+    {setup && session?.user?<button type="button" className="navAccount" onClick={logout}>Sign out</button>:<a className="navAccount" href={session?.user?'/account':'/login'}>{session?.user?'My campus':'Sign in'} ↗</a>}</div></div></header>
+    <main data-page={setup?"setup":login?"access":pass?"pass":path==="/account"?"account":path==="/groups"?"outings":"market"} id="content" tabIndex={-1}>{!setup && session?.user && recoveryPrompt && <aside className="setupPrompt"><a href="/account#recover">Save a recovery code for your new campus pass →</a><button aria-label="Dismiss setup reminder" onClick={()=>{sessionStorage.removeItem('recovery-prompt');setPrompt(false);}}>×</button></aside>}{error && <p role="alert">{error}</p>}<Suspense fallback={<p className="pageLoading" role="status">Opening this page…</p>}>{!session ? error ? <button type="button" onClick={()=>location.reload()}>Retry connection</button> : <p role="status">Opening BSU Connect…</p> : setup ?
+    session.user?<ProfileSetup user={session.user} finish={finishLogin}/>:<button type="button" onClick={()=>signIn(returnAddress(next))}>Sign in again</button>
+    : login ?
+    <section className="loginLayout"><div className="loginIntro"><Pass/></div>
+    <div className="loginForm">{query.get('google')==='retry' && <p role="alert">Google sign-in was interrupted. Try again.</p>}
+      {query.get('google')==='campus' && <p role="alert">Choose your campus Google account to continue.</p>}
+      {session.campusOnly && <h2>Sign in with your campus account</h2>}
+      {!session.campusOnly && <Auth mode={path==='/register'?'register':'login'} setMode={m=>location.assign((m==='register'?'/register':'/login')+'?next='+encodeURIComponent(next))} onUser={finishAuth}/>}
+      {session.googleEnabled && <a className="google" href="/api/google/start" onClick={()=>sessionStorage.setItem('bsu-next',next)}>Continue with Google</a>}
+      {session.demo && <p className="muted">Practice accounts reset when the demo stops.</p>}</div></section>
+    :pass ? (session.user?<SharedPass viewer={session.user} handle={path.slice('/pass/'.length) || session.user}/>:<button type="button" onClick={()=>signIn(path)}>Sign in again</button>)
+    :path==='/account' && session.user ? <Account user={session.user} logout={logout}/>
+    :path==='/groups'?(inbox?<Inbox user={session.user} signIn={signIn}/>:<Groups user={session.user} signIn={signIn}/>):<Market user={session.user} signIn={signIn}/>}</Suspense></main></>;
+}
+createRoot(document.getElementById('root')).render(<App/>);
+

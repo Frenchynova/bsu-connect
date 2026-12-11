@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+public/app.js
+public/pass-motion.js
+public/campus-counter.js
+public/chunks/
+playwright-report/
+test-results/

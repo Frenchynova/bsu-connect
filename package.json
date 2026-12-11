@@ -1,0 +1,32 @@
+{
+  "name": "bsu-connect",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "esbuild src/main.jsx --bundle --minify --external:/campus-counter.js --external:/pass-motion.js --format=esm --splitting --outdir=public --entry-names=app --chunk-names=chunks/[name]-[hash] && esbuild src/passMotion.js --format=esm --minify --outfile=public/pass-motion.js && esbuild src/counter3d.js --bundle --minify --format=esm --outfile=public/campus-counter.js",
+    "start": "npm run build && node --env-file-if-exists=.env server.js",
+    "demo": "npm run build && node server.js --demo",
+    "test": "node --test \"tests/*.test.js\"",
+    "test:browser": "npm run build && playwright test"
+  },
+  "dependencies": {
+    "compression": "^1.8.1",
+    "express": "^5.1.0",
+    "google-auth-library": "^10.9.1",
+    "mongodb": "^7.10.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "esbuild": "^0.25.0"
+  }
+}
