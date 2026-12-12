@@ -4,18 +4,18 @@ import {api, Field, Form} from './ui';
 const inboxUrl = '/groups?view=inbox';
 const updateDate = new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dubai'});
 
-function readInvite(value) {
-  const input = value.trim();
-  let code = input;
-  if (/^https?:\/\//i.test(input)) code = new URL(input).searchParams.get('invite') || '';
+async function previewInvite(value) {
+  let code = value.trim();
+  if (/^https?:\/\//i.test(code)) code = new URL(code).searchParams.get('invite') || '';
   if (!/^[0-9a-f]{24}$/i.test(code)) throw new Error('Enter the 24-character code or paste the full invitation link.');
-  return code.toLowerCase();
+  code = code.toLowerCase();
+  return {...await api('invite-preview', {code}), code};
 }
 
 function InviteInbox({initialCode, visitId, signIn, user}) {
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(Boolean(user && initialCode));
-  const [groups, setGroups] = useState([]);
+  const [ownedGroups, setOwnedGroups] = useState([]);
   const [groupError, setGroupError] = useState('');
   const [error, setError] = useState('');
   const [joining, setJoining] = useState(false);
@@ -23,11 +23,10 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
   useEffect(() => {
     if (!user) return;
     let active = true;
-    api('groups').then(data => { if (active) setGroups(data); })
+    api('groups').then(groups => { if (active) setOwnedGroups(groups.filter(group => group.isOwner)); })
       .catch(error => { if (active) setGroupError(error.message); });
     if (initialCode) {
-      Promise.resolve().then(() => readInvite(initialCode))
-        .then(code => api('invite-preview', {code}).then(data => ({...data, code})))
+      previewInvite(initialCode)
         .then(data => { if (active) setPreview(data); })
         .catch(error => { if (active) setError(error.message); })
         .finally(() => { if (active) setLoading(false); });
@@ -36,8 +35,7 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
   }, [user, initialCode]);
 
   async function inspect({invitation}) {
-    const code = readInvite(invitation);
-    setPreview({...await api('invite-preview', {code}), code});
+    setPreview(await previewInvite(invitation));
     setError('');
   }
 
@@ -82,8 +80,8 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
       <h2 id="owner-invites">Share an invitation</h2>
       <p>Choose a group you organise to manage its link, code, and QR.</p>
       {groupError && <p role="alert">{groupError}</p>}
-      {groups.filter(group => group.isOwner).map(group => <a className="accountLink" key={group.id} href={'/groups?id='+encodeURIComponent(group.id)+'#group-invite'}>{group.name} ↗</a>)}
-      {!groupError && !groups.some(group => group.isOwner) && <a className="plain" href="/groups?action=create">Create a group ↗</a>}
+      {ownedGroups.map(group => <a className="accountLink" key={group.id} href={'/groups?id='+encodeURIComponent(group.id)+'#group-invite'}>{group.name} ↗</a>)}
+      {!groupError && !ownedGroups.length && <a className="plain" href="/groups?action=create">Create a group ↗</a>}
     </section>
   </div>;
 }
