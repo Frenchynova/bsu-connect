@@ -27,8 +27,8 @@ function readPhoto(file){
 }
 
 function useProfilePhoto(initialUrl){
-  const [file,setFile]=useState(null);
-  const [removed,setRemoved]=useState(false);
+  // undefined keeps the saved photo, null removes it, and a File replaces it.
+  const [file,setFile]=useState();
   const [preview,setPreview]=useState('');
   const [error,setError]=useState('');
   const input=useRef(null);
@@ -50,18 +50,16 @@ function useProfilePhoto(initialUrl){
     }
     setError('');
     setFile(photo);
-    setRemoved(false);
   }
 
   function remove(){
     setFile(null);
-    setRemoved(true);
     setError('');
     input.current.value='';
     input.current.focus();
   }
 
-  return {file,removed,error,input,choose,remove,src:removed?'':preview || initialUrl};
+  return {file,error,input,choose,remove,src:file===null?'':preview || initialUrl};
 }
 
 function PhotoField({label,kind,photo}){
@@ -95,9 +93,8 @@ export function ProfileEditor({profile,user,onSave,cancel,onSkip}){
   async function save(fields){
     setSkipError('');
     const changes={...fields,sharePass};
-    for(const [key,photo] of [['avatar',avatar],['cover',cover]]){
-      if(photo.file)changes[key]=await readPhoto(photo.file);
-      else if(photo.removed)changes[key]=null;
+    for(const [key,{file}] of [['avatar',avatar],['cover',cover]]){
+      if(file!==undefined)changes[key]=file===null?null:await readPhoto(file);
     }
     const updated=await api('profile',changes);
     onSave(updated);

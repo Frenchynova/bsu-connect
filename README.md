@@ -80,7 +80,7 @@ Instrument Serif and Instrument Sans were created by Instrument and are distribu
 
 ## Design research
 
-The independent student-project wordmark retains the twin arches. The current print-edition palette uses linen, peach clay, warm stone and walnut. Both looping WebM films are original animated contact sheets made with the project's locally bundled marketplace and outing illustrations. The marketplace film presents printmaking, textiles and bakery work. The outing film sequences a proposal, a time choice and meeting friends. Both can be paused and respect reduced-motion preferences.
+The independent student-project wordmark retains the twin arches. The print-edition palette uses linen, peach clay, warm stone and walnut. An earlier design used two original WebM contact sheets made from the project's bundled marketplace and outing illustrations.
 
 - Bath Spa University, *Refreshed brand unveiled* and homepage. https://www.bathspa.ac.uk/news-and-events/news/refreshed-bsu-brand/ and https://www.bathspa.ac.uk/
 - Taste Skill. Responsive visual review and photographic composition. https://www.tasteskill.dev/
@@ -110,7 +110,7 @@ Password accounts use a browser-session cookie by default. Select **Stay signed 
 
 ### Marketplace cover and campus pass photography
 
-The marketplace opens on locally hosted editorial photography. Each cover, category tile and personal-profile cover uses a separate photograph. Portfolio and seller product images remain associated with their own listings. The film opens on demand with native controls.
+The marketplace opens on locally hosted editorial photography. Each cover, category tile and personal-profile cover uses a separate photograph. Portfolio and seller product images remain associated with their own listings.
 
 - Aakash Goel, *Close-up of Artisan Hands Crafting Pottery on Wheel*, Pexels. https://www.pexels.com/photo/30147980/
 - Los Muertos Crew, *A Woman Using Tape Measure in Dress Making*, Pexels. https://www.pexels.com/photo/8030156/

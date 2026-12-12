@@ -254,11 +254,10 @@ export default function Market({user,signIn}) {
     }
   }
   function browse(chosenCategory){
-    changeFilters({search:'',category:chosenCategory});
-    document.getElementById('seller-index')?.focus();
+    applyFiltersAndFocus({search:'',category:chosenCategory});
   }
-  function resetSearch(){
-    changeFilters(defaults);
+  function applyFiltersAndFocus(changes){
+    changeFilters(changes);
     document.getElementById('seller-index')?.focus();
   }
   async function saved(refresh=true){
@@ -321,11 +320,9 @@ export default function Market({user,signIn}) {
         <div className="chips" role="group" aria-label="Filter by category">{['All',...categories].map(c=><button key={c} type="button" aria-pressed={c===category} onClick={()=>changeFilters({category:c})}>{c}</button>)}</div>
       </div>}
       {activeFilters.length>0 && <div className="marketActiveFilters" role="group" aria-label="Active filters">
-        {activeFilters.map(([label,value,changes])=><button type="button" key={label} aria-label={'Remove '+label.toLowerCase()+' filter for '+value} onClick={()=>{
-          changeFilters(changes);
-          document.getElementById('seller-index')?.focus();
-        }}>{value} <span aria-hidden="true">×</span></button>)}
-        <button className="plain" type="button" onClick={resetSearch}>Clear all filters</button>
+        {activeFilters.map(([label,value,changes])=><button type="button" key={label} aria-label={'Remove '+label.toLowerCase()+' filter for '+value}
+          onClick={()=>applyFiltersAndFocus(changes)}>{value} <span aria-hidden="true">×</span></button>)}
+        <button className="plain" type="button" onClick={()=>applyFiltersAndFocus(defaults)}>Clear all filters</button>
       </div>}
       {categories && catalog?.hasShops!==false && <>
           <Finds page={catalog?.products} failed={Boolean(error)} filters={filters} changeFilters={changeFilters}

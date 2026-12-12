@@ -126,14 +126,14 @@ app.post('/api/auth/recovery-code', async(req,res)=>{
   if (!await store.revise('users',account,{recoveryHash:tokenHash(code.replaceAll('-',''))})) fail(409,'Try again.');
   res.json({code});
 });
+const limitAuth=authThrottle();
 app.use('/api/auth', (req,res,next)=>{
-  if(req.method==='POST' && access.domain && ['/register','/login','/reset'].includes(req.path.replace(/\/+$/,'').toLowerCase())){
+  if(req.method!=='POST') return next();
+  if(access.domain && ['/register','/login','/reset'].includes(req.path.replace(/\/+$/,'').toLowerCase())){
     return res.status(403).json({error:'Use your campus Google account to sign in.'});
   }
-  next();
+  return limitAuth(req,res,next);
 });
-const limitAuth=authThrottle();
-app.use('/api/auth',(req,res,next)=>req.method==='POST'?limitAuth(req,res,next):next());
 app.post('/api/auth/reset',async(req,res)=>{
   const handle=field(req.body?.handle,24,'username').toLowerCase();
   const code=field(req.body?.code,64,'recovery code').replaceAll('-','').toLowerCase();
@@ -173,11 +173,14 @@ app.post('/api/auth/:action', async (req, res) => {
 function listing(row) {
   return { id: String(row._id), name: row.name, category: row.category, description: row.description, coverProduct:row.coverProduct,cover:row.cover,story:row.story,contact: row.contact || null, owner: row.owner || null };
 }
-function listingCover(shop, products) {
+function shopSummary(shop, products, owners, viewer) {
   const photos = products.filter(product => product.hasPhoto && availability(product) !== 'Archived');
   return {
+    ...listing(shop),
     coverProduct: photos.find(product => product._id === shop.coverProduct)?._id || null,
     latestPhoto: photos[0]?._id || null,
+    ownerPass: visiblePassSummary(owners.get(shop.owner), viewer),
+    products,
   };
 }
 function productSummary({ photo, ...product }, saved, owner) {
@@ -196,12 +199,8 @@ app.get('/api/listings', async (req, res) => {
   const summaries = products.filter(p=>availability(p)!=='Archived' || owns(p) || marks.has(p._id))
     .map(p=>productSummary(p, marks.has(p._id), owns(p)));
   const byShop = Map.groupBy(summaries.sort(newest), p => p.shop);
-  privateResponse(res).json({ categories, demo, businesses: shops.sort(newest).map(shop => ({
-    ...listing(shop),
-    ...listingCover(shop, byShop.get(String(shop._id)) || []),
-    ownerPass: visiblePassSummary(owners.get(shop.owner), req.user),
-    products: byShop.get(String(shop._id)) || [],
-  })) });
+  const businesses = shops.sort(newest).map(shop => shopSummary(shop, byShop.get(String(shop._id)) || [], owners, req.user));
+  privateResponse(res).json({ categories, demo, businesses });
 });
 app.get('/api/listings/detail', async (req, res) => {
   const shopId = typeof req.query.shop === 'string' ? req.query.shop : '';
@@ -224,12 +223,8 @@ app.get('/api/listings/detail', async (req, res) => {
   const visible = products.sort(newest)
     .filter(p=>availability(p)!=='Archived' || owner || (p._id === productId && marks.has(p._id)))
     .map(p=>productSummary(p, marks.has(p._id), owner));
-  privateResponse(res).json({ categories, demo, business: {
-    ...listing(shop),
-    ...listingCover(shop, visible),
-    ownerPass: visiblePassSummary(owners.get(shop.owner), req.user),
-    products: visible,
-  }, product: visible.find(p=>p._id === productId) || null });
+  const business = shopSummary(shop, visible, owners, req.user);
+  privateResponse(res).json({ categories, demo, business, product: visible.find(p=>p._id === productId) || null });
 });
 app.get('/api/listings/catalog', async (req, res) => {
   const result = await store.browseCatalog(req.query);
@@ -361,12 +356,10 @@ async function groupFor(req){
   return g;
 }
 const groupInfo=(group,user)=>({id:group._id,name:group.name,isOwner:group.owner===user});
-async function groupsFor(user){
-  return (await store.memberGroups(user)).sort(newest);
-}
 app.get('/api/groups',async(req,res)=>{
   const user=signed(req);
-  res.json((await groupsFor(user)).map(group=>groupInfo(group,user)));
+  const groups=await store.memberGroups(user);
+  res.json(groups.sort(newest).map(group=>groupInfo(group,user)));
 });
 
 const defaultInviteHours=168;
@@ -417,6 +410,9 @@ app.post('/api/groups/join', async (req, res) => {
 });
 
 function eventLine(kind,text){return {id:randomBytes(12).toString('hex'),kind,text,at:now()};}
+function appendActivity(plan,kind,text){
+  return [...(plan.activity || []),eventLine(kind,text)];
+}
 function eventSummary(group,row,event,id=event.id){
   const groupUrl='/groups?id='+encodeURIComponent(group._id);
   const subject=encodeURIComponent(row._id);
@@ -430,7 +426,6 @@ function eventSummary(group,row,event,id=event.id){
 function eventRows(group,row){
   return (row.activity || []).map((event,index)=>eventSummary(group,row,event,event.id || row._id+':'+index));
 }
-const eventOrder=compareActivity;
 app.get('/api/activity',async(req,res)=>{
   const user=signed(req);
   const limit=req.query.limit===undefined?20:Number(req.query.limit);
@@ -473,7 +468,7 @@ async function takeOverPlan(group,row,user){
   if(row.owner===user)return;
   if(!canTakeOver(group,row,user,await roster(group)))fail(409,'The organiser is still in this group.');
   const kind=row.pollOpen?'poll-taken-over':'outing-taken-over';
-  const activity=[...(row.activity || []),eventLine(kind,'@'+user+' took over '+row.title)];
+  const activity=appendActivity(row,kind,'@'+user+' took over '+row.title);
   if(!await store.revise('outings',row,{owner:user,activity}))fail(409,'The plan changed. Refresh and retry.');
 }
 app.get('/api/groups/:id', async (req, res) => {
@@ -488,7 +483,7 @@ app.get('/api/groups/:id', async (req, res) => {
   const isOwner=group.owner===req.user,invite=inviteStatus(group),at=Date.now();
   privateResponse(res).json({ ...groupInfo(group,req.user), owner:group.owner, profiles, passes, invite:isOwner?invite:undefined,
     code:isOwner && invite.active ? group.code : undefined,
-    members:handles, activity:outings.flatMap(row=>eventRows(group,row)).sort(eventOrder), polls: outings.filter(o=>o.pollOpen).map(o=>{
+    members:handles, activity:outings.flatMap(row=>eventRows(group,row)).sort(compareActivity), polls: outings.filter(o=>o.pollOpen).map(o=>{
       const status=pollStatus(o,at),totals=pollTotals(o);
       const highest=Math.max(0,...totals.filter((_,i)=>!pollIsExpired(o.options[i],at)));
       const ballot=o.ballots.find(v=>v.user===req.user);
@@ -551,9 +546,9 @@ app.post('/api/groups/:id/polls/:poll/:action', async(req,res)=>{
       changes.options.every((option,i)=>option.place===row.options[i].place && option.time===row.options[i].time)){
       return res.json({ok:true});
     }
-    const event=action==='close'?eventLine('poll-closed',row.title+' closed'):
-      eventLine('poll-rescheduled',row.title+' has new times to vote on');
-    if(!await store.revise('outings',row,{...changes,activity:[...(row.activity || []),event]})) {
+    const activity=action==='close'?appendActivity(row,'poll-closed',row.title+' closed'):
+      appendActivity(row,'poll-rescheduled',row.title+' has new times to vote on');
+    if(!await store.revise('outings',row,{...changes,activity})) {
       fail(409,'The poll changed. Refresh and retry.');
     }
     return res.json({ok:true});
@@ -576,25 +571,30 @@ app.post('/api/groups/:id/polls/:poll/:action', async(req,res)=>{
     const counts=pollTotals(row);
     const available=counts.filter((_,i)=>!pollIsExpired(row.options[i],at));
     if (!counts[choice] || counts[choice]!==Math.max(...available)) fail(409,'Confirm a leading future option with at least one vote.');
-    const activity=[...(row.activity || []),eventLine('outing-confirmed',row.title+' confirmed at '+row.options[choice].place)];
+    const activity=appendActivity(row,'outing-confirmed',row.title+' confirmed at '+row.options[choice].place);
     changes={...pollOption(row.options[choice]),pollOpen:false,ballots:[],activity};
   }
   if (!await store.revise('outings',row,changes)) fail(409,'The poll just changed. Refresh and try again.');
   res.json({ok:true});
 });
-app.post('/api/groups/:id/outings/:outing/cancel',async(req,res)=>{
+async function groupOuting(req){
   const group=await groupFor(req);
-  const row=await store.get('outings',req.params.outing);
-  if (!row || row.group!==group._id || row.pollOpen) fail(404,'Outing unavailable.');
+  const outing=await store.get('outings',req.params.outing);
+  if (!outing || outing.group!==group._id) fail(404,'Outing unavailable.');
+  return {group,outing};
+}
+app.post('/api/groups/:id/outings/:outing/cancel',async(req,res)=>{
+  const {outing: row}=await groupOuting(req);
+  if (row.pollOpen) fail(404,'Outing unavailable.');
   if (row.owner!==req.user) fail(403,'Only the organiser can cancel.');
   if(row.cancelled)return res.json({cancelled:true});
-  const activity=[...(row.activity || []),eventLine('outing-cancelled',row.title+' cancelled')];
+  const activity=appendActivity(row,'outing-cancelled',row.title+' cancelled');
   if (!await store.revise('outings',row,{cancelled:true,activity})) fail(409,'Plan changed. Refresh and retry.');
   res.json({cancelled:true});
 });
 app.post('/api/groups/:id/outings/:outing/takeover',async(req,res)=>{
-  const group=await groupFor(req),row=await store.get('outings',req.params.outing);
-  if(!row || row.group!==group._id || row.pollOpen)fail(404,'Outing unavailable.');
+  const {group,outing: row}=await groupOuting(req);
+  if(row.pollOpen)fail(404,'Outing unavailable.');
   if(row.cancelled || Date.parse(row.time)<=Date.now())fail(409,'This outing is no longer upcoming.');
   await takeOverPlan(group,row,req.user);
   res.json({ok:true});
@@ -627,7 +627,7 @@ app.post(['/api/groups/:id/outings','/api/groups/:id/outings/:outing/edit'], asy
     if (outing.cancelled || outing.pollOpen) fail(409,'This outing cannot be edited.');
     if(Object.entries(fields).every(([key,value])=>(outing[key] || '')===value))return res.json(outing);
     const change=outing.place!==fields.place?' · '+outing.place+' → '+fields.place:'';
-    const activity=[...(outing.activity || []),eventLine('outing-updated',fields.title+' updated by @'+req.user+change)];
+    const activity=appendActivity(outing,'outing-updated',fields.title+' updated by @'+req.user+change);
     if (!await store.revise('outings',outing,{...fields,activity})) fail(409,'Plan changed. Refresh and retry.');
     return res.json({...outing,...fields});
   }
@@ -636,9 +636,7 @@ app.post(['/api/groups/:id/outings','/api/groups/:id/outings/:outing/edit'], asy
   res.status(201).json(outing);
 });
 app.post('/api/groups/:id/outings/:outing/rsvp', async (req, res) => {
-  const group = await groupFor(req);
-  const outing = await store.get('outings', req.params.outing);
-  if (!outing || outing.group !== group._id) fail(404, 'Outing unavailable.');
+  const { group, outing } = await groupOuting(req);
   if (outing.cancelled || outing.pollOpen || Date.parse(outing.time)<=Date.now()) fail(409,'RSVP is closed.');
   const answer = req.body?.answer;
   if (!['Going', 'Maybe', 'Declined'].includes(answer)) fail(400, 'Choose an RSVP.');

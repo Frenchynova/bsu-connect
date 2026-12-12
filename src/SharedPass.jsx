@@ -10,37 +10,34 @@ export function StudentPassLink({handle,summary,name,showPhoto=true}){
   const label=summary?.display || name || (handle.startsWith('g.')?'Campus student':handle);
   if(!summary)return <span className="studentPassName">{label}</span>;
   return <a href={passAddress(handle)} className="studentPassLink">
-    {showPhoto && <ProfileAvatar name={label} src={summary?.avatarUrl}/>}
+    {showPhoto && <ProfileAvatar name={label} src={summary.avatarUrl}/>}
     <span>{label}</span><span aria-hidden="true">↗</span>
   </a>;
 }
 
 function PassReport({handle}){
-  const [open,setOpen]=useState(false),[sent,setSent]=useState(false);
-  const trigger=useRef(null);
-  const reasonInput=useRef(null),receipt=useRef(null);
+  const [status,setStatus]=useState('ready');
+  const trigger=useRef(null),receipt=useRef(null);
   useEffect(()=>{
-    if(open)reasonInput.current?.focus();
-    if(sent)receipt.current?.focus();
-  },[open,sent]);
+    if(status==='sent')receipt.current?.focus();
+  },[status]);
   function close(){
-    setOpen(false);
+    setStatus('ready');
     requestAnimationFrame(()=>trigger.current?.focus());
   }
 
   return <>
     <div className="profileLinks">
-      <button type="button" ref={trigger} aria-expanded={open} disabled={open || sent}
-        onClick={()=>setOpen(true)}>Report campus pass</button>
+      <button type="button" ref={trigger} aria-expanded={status==='open'} disabled={status!=='ready'}
+        onClick={()=>setStatus('open')}>Report campus pass</button>
     </div>
-    {open && <Form title="Report campus pass" submit="Send report" pending="Sending…" cancel={close} onSave={async ({reason})=>{
+    {status==='open' && <Form title="Report campus pass" submit="Send report" pending="Sending…" cancel={close} onSave={async ({reason})=>{
       await api('reports',{pass:handle,reason});
-      setOpen(false);
-      setSent(true);
+      setStatus('sent');
     }}>
-      <label>Reason<textarea ref={reasonInput} name="reason" required maxLength={200} rows={3}/></label>
+      <label>Reason<textarea name="reason" required maxLength={200} rows={3}/></label>
     </Form>}
-    {sent && <p ref={receipt} role="status" tabIndex={-1}>Campus pass reported for review.</p>}
+    {status==='sent' && <p ref={receipt} role="status" tabIndex={-1}>Campus pass reported for review.</p>}
   </>;
 }
 
