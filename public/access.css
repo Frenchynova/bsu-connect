@@ -1,34 +1,34 @@
 /* Full-height campus pass display. The form stays in the document flow. */
 .loginLayout {
   grid-template-columns: minmax(0,1.15fr) minmax(360px,.85fr);
-  background: #f6efe4;
+  background: var(--paper);
 }
 .loginLayout .loginIntro {
   position: relative;
   min-height: max(580px,calc(100svh - var(--nav-height,76px)));
   border: 0;
-  background: #544233;
+  background: var(--ink);
 }
 .accessStudio {
   position: absolute;
   inset: 0;
   isolation: isolate;
-  color: #fff3df;
+  color: var(--paper);
   font-family: Instrument,Arial,sans-serif;
 }
 .accessArchitecture {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: radial-gradient(100% 120% at 53% 4%,#9f8367 0%,#725943 49%,#443326 100%);
+  background: radial-gradient(100% 120% at 53% 4%,#647ae2 0%,var(--cobalt) 49%,var(--ink) 100%);
 }
 .accessArchitecture::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    repeating-linear-gradient(105deg,transparent 0 5px,#3727190c 5px 6px,transparent 6px 7px),
-    linear-gradient(180deg,#34261916 0%,transparent 56%,#2017128c 100%);
+    repeating-linear-gradient(105deg,transparent 0 5px,#171c310c 5px 6px,transparent 6px 7px),
+    linear-gradient(180deg,#171c3116 0%,transparent 56%,#171c318c 100%);
   pointer-events: none;
 }
 .accessLintel {
@@ -39,29 +39,29 @@
   left: 50%;
   transform: translateX(-50%);
   border-radius: 51% 51% 3px 3px / 40% 40% 3px 3px;
-  border: 1px solid #d7b49588;
-  background: linear-gradient(131deg,#9c7b5e,#826045 51%,#614735);
-  box-shadow: -14px 14px 30px #2f211d51,inset 3px 3px 0 #f6d9b45a;
+  border: 1px solid #dee5fa88;
+  background: linear-gradient(131deg,#647ae2,var(--cobalt) 51%,var(--cobalt-deep));
+  box-shadow: -14px 14px 30px #171c3151,inset 3px 3px 0 #dee5fa5a;
 }
 .accessLintel i {
   position: absolute;
   inset: 3% 4% -1px;
   border-radius: inherit;
-  border: 1px solid #caaa8894;
-  box-shadow: -4px 4px 8px #17110d23,inset -1px -1px 2px #3b2b24b4;
-  background: linear-gradient(132deg,#a78668,#74583f 58%,#533e32);
+  border: 1px solid #dee5fa94;
+  box-shadow: -4px 4px 8px #171c3123,inset -1px -1px 2px #171c31b4;
+  background: linear-gradient(132deg,#647ae2,var(--cobalt) 58%,var(--cobalt-deep));
 }
 .accessLintel i:nth-child(2) {inset: 6% 8% -1px}
 .accessLintel i:nth-child(3) {
   inset: 9% 12% -1px;
-  background: radial-gradient(105% 94% at 49% 18%,#be9c7a 0%,#846448 59%,#624832 100%);
-  box-shadow: inset 7px 3px 14px #36281869,1px 1px 0 #ead0ad38;
+  background: radial-gradient(105% 94% at 49% 18%,#7e93ec 0%,#5268c7 54%,var(--cobalt-deep) 100%);
+  box-shadow: inset 7px 3px 14px #171c3169,1px 1px 0 #dee5fa38;
 }
 .accessLight {
   position: absolute;
   inset: -10% 14% 7%;
   border-radius: 48%;
-  background: radial-gradient(ellipse at 47% 44%,#ffddb055 0%,#f1c18914 46%,transparent 69%);
+  background: radial-gradient(ellipse at 47% 44%,#dee5fa55 0%,#dee5fa14 46%,transparent 69%);
   mix-blend-mode: screen;
   transform: translate(var(--access-light-x,0px),var(--access-light-y,0px));
   transition: transform .35s ease-out;
@@ -70,8 +70,8 @@
   position: absolute;
   inset: 76% 0 0;
   transform-origin: center bottom;
-  background: linear-gradient(180deg,#ba92717d,#654a397d 15%,#3c2a207a);
-  border-top: 1px solid #e3b99370;
+  background: linear-gradient(180deg,#2a439c7d,#1829597d 15%,#171c317a);
+  border-top: 1px solid #dee5fa77;
 }
 .loginLayout .accessStudio h1 {
   z-index: 2;
@@ -80,7 +80,7 @@
   color: inherit;
   font: 600 clamp(48px,6.3vw,108px)/.85 Instrument,Arial,sans-serif;
   letter-spacing: -.087em;
-  text-shadow: 0 3px 25px #241b16a6;
+  text-shadow: 0 3px 25px #171c31a6;
 }
 .loginLayout .accessStudio h1 em {font: italic 1.14em/.85 var(--serif);color: inherit;}
 .accessDisplay {
@@ -107,8 +107,8 @@
   top: 0;
   width: 15px;
   height: 104px;
-  background: repeating-linear-gradient(5deg,#b78c62 0 1px,#8e694d 2px 3px);
-  box-shadow: 1px 1px 2px #2c1e1670;
+  background: repeating-linear-gradient(5deg,var(--periwinkle) 0 1px,var(--cobalt) 2px 3px);
+  box-shadow: 1px 1px 2px #171c3170;
 }
 .accessPassStage[data-interactive=true]::before {visibility: hidden;}
 .accessPassStage canvas {position: absolute;inset: 0;width: 100%;height: 100%;pointer-events: none;}
@@ -127,12 +127,12 @@
   top: -4px;
   width: 14px;
   height: 32px;
-  border: 3px solid #d3b18a;
-  border-top-color: #f1d4b2;
-  border-right-color: #76563b;
+  border: 3px solid var(--periwinkle);
+  border-top-color: var(--periwinkle);
+  border-right-color: var(--cobalt-deep);
   border-radius: 9px;
-  background: #aa83584d;
-  box-shadow: 1px 3px 4px #39261985;
+  background: #dee5fa26;
+  box-shadow: 1px 3px 4px #171c3185;
   z-index: 1;
 }
 .accessPassCard {
@@ -144,11 +144,11 @@
   padding: 14px 13px 11px;
   display: flex;
   flex-direction: column;
-  color: #403025;
-  border: 2px solid #fff7e4b0;
+  color: var(--ink);
+  border: 2px solid #f3e9d7b0;
   border-radius: 7px;
-  background: linear-gradient(140deg,#fff2dc 5%,#e5ccab 65%,#f2dec2 100%);
-  box-shadow: 1px 1px 0 #6f533d,6px 10px 18px #25181069,inset 0 0 0 4px #fff8e657;
+  background: linear-gradient(140deg,var(--paper) 5%,#becbf5 65%,var(--periwinkle) 100%);
+  box-shadow: 1px 1px 0 var(--cobalt-deep),6px 10px 18px #171c3169,inset 0 0 0 4px #f3e9d757;
 }
 .accessPassCard::after {
   content: "";
@@ -167,13 +167,13 @@
   margin: 9px 0;
   overflow: hidden;
   border-radius: 45% 45% 1px 1px;
-  background: linear-gradient(128deg,#bb9875,#8a684e);
-  box-shadow: inset 3px 2px 9px #4c3728b0;
+  background: linear-gradient(128deg,#647ae2,var(--cobalt));
+  box-shadow: inset 3px 2px 9px #171c31b0;
 }
 .accessPassStamp i {
   position: absolute;
   inset: 10% 8% -7%;
-  border: 1px solid #ead0ac94;
+  border: 1px solid #dee5fa94;
   border-bottom: 0;
   border-radius: 48% 48% 0 0;
   rotate: -19deg;
@@ -181,9 +181,9 @@
 .accessPassStamp i:nth-child(2) {inset: 18% 16% -7%;}
 .accessPassStamp i:nth-child(3) {inset: 26% 24% -7%;}
 .accessPassStamp i:nth-child(4) {inset: 34% 32% -7%;}
-.accessPassType {display: grid;gap: 3px;border-top: 1px solid #987c5e;padding-top: 7px;}
+.accessPassType {display: grid;gap: 3px;border-top: 1px solid var(--brass);padding-top: 7px;}
 .accessPassType strong {font: italic 25px/.85 var(--serif);letter-spacing: -.035em;}
-.accessPassType small {font: 10px/1.1 Instrument,Arial,sans-serif;color: #5d4635;}
+.accessPassType small {font: 10px/1.1 Instrument,Arial,sans-serif;color: var(--muted-ink);}
 .accessCaption {
   position: absolute;
   z-index: 2;
@@ -194,10 +194,10 @@
   gap: 10px;
   padding-top: 8px;
   min-height: 46px;
-  border-top: 1px solid #ead6bd63;
+  border-top: 1px solid #dee5fa63;
 }
 .accessCaption p {margin: 0;color: inherit;font-size: 12px;line-height: 1.2;}
-.accessCaption p span {display: block;color: #f7e3c8;}
+.accessCaption p span {display: block;color: var(--periwinkle);}
 .accessCaption button {
   display: inline-flex;
   align-items: center;
@@ -205,17 +205,17 @@
   min-height: 39px;
   flex: none;
   padding: 6px 12px;
-  border: 1px solid #f4dfc38c;
+  border: 1px solid #dee5fa77;
   border-radius: 99px;
   color: inherit;
-  background: #35271e55;
+  background: #171c3155;
   line-height: 1.2;
   font-size: 12px;
 }
-.accessCaption button:hover {background: #f5e5ce;color: #37291e;}
-.loginLayout .accessCaption button:focus-visible {outline-color: #fff2d9;}
+.accessCaption button:hover {background: var(--periwinkle);color: var(--ink);}
+.loginLayout .accessCaption button:focus-visible {outline-color: var(--paper);}
 .loginLayout .loginForm {max-width: 580px;}
-.loginLayout .loginForm .tabs {background: #eae0d2;}
+.loginLayout .loginForm .tabs {background: var(--periwinkle);}
 .loginLayout .loginForm .actions button {min-height: 50px;}
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion=off]) .accessArchitecture {animation: access-open .95s cubic-bezier(.2,.7,.3,1) both;}
@@ -232,10 +232,16 @@
   .loginLayout .loginIntro {min-height: clamp(210px,32vw,280px);}
   .accessLintel {width: 53%;height: 102%;left: 72%;}
   .accessDisplay {inset: 5% 0 14% 43%;--access-pass-scale: .52;}
-  .accessArchitecture::after {background: linear-gradient(90deg,#241b16a0,transparent 65%),linear-gradient(0deg,#332519a0,transparent 50%);}
+  .accessArchitecture::after {background: linear-gradient(90deg,#171c31a0,transparent 65%),linear-gradient(0deg,#171c31a0,transparent 50%);}
   .accessPlinth {display: none;}
   .loginLayout .accessStudio h1 {inset: auto 52% 31% 5%;text-align: left;font-size: clamp(47px,11vw,74px);}
   .loginLayout .accessStudio h1 em {display: block;}
   .accessCaption {inset-inline: 5%;bottom: 4%;}
   .loginLayout .loginForm {justify-self: center;}
+}
+@media(max-width: 460px) {
+  .loginLayout .loginIntro {min-height: 236px;}
+  .loginLayout .accessStudio h1 {font-size:clamp(39px,10.25vw,47px);inset-inline-end:48%;}
+  .accessCaption button {min-height:44px;}
+  .loginLayout .loginForm {padding:24px 18px 38px;}
 }

@@ -7,8 +7,8 @@
   font:600 clamp(42px,6.1vw,88px)/.94 Instrument,sans-serif;
   letter-spacing:-.065em;color:var(--walnut);margin:0;
 }
-.profileSetupIntro h1 em{font:italic 1.025em/.95 Print,Georgia,serif;letter-spacing:-.048em;white-space:nowrap}
-.profileSetupIntro p{max-width:53ch;margin:15px 0 0;color:#624c39;line-height:1.5}
+.profileSetupIntro h1 em{font:italic 1.025em/.95 Print,Georgia,serif;letter-spacing:-.048em;color:var(--cobalt);white-space:nowrap}
+.profileSetupIntro p{max-width:53ch;margin:15px 0 0;color:var(--muted-ink);line-height:1.5}
 .profileStudio{
   display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);align-items:start;
   gap:clamp(14px,3.4vw,42px);width:100%;max-width:1120px;
@@ -17,19 +17,19 @@
   position:relative;isolation:isolate;overflow:hidden;min-width:0;
   display:flex;flex-direction:column;align-items:center;text-align:center;
   min-height:348px;padding:clamp(22px,3vw,40px) clamp(17px,3vw,34px);
-  border:1px solid #a7896d;border-radius:7px;
-  background:radial-gradient(ellipse at 50% 13%,#f8edd7 5%,#e0cdb1 66%,#d5bb9c);
-  box-shadow:0 9px 24px #5b432511;
+  border:1px solid var(--rule);border-radius:7px;
+  background:radial-gradient(ellipse at 50% 13%,var(--field) 5%,var(--periwinkle) 66%,#c3cef1);
+  box-shadow:0 9px 24px #171c3111;
 }
 .profilePreview::before,.profilePreview::after{
   content:"";position:absolute;inset:16% 13% -12%;z-index:-1;
-  border:1px solid #8d6b4666;border-radius:49% 49% 0 0;
-  box-shadow:1px 1px #fff5df77;pointer-events:none
+  border:1px solid #2446d766;border-radius:49% 49% 0 0;
+  box-shadow:1px 1px #fbf7ee77;pointer-events:none
 }
 .profilePreview::after{inset:23% 20% -12%}
 .profilePreview h2{
   font:600 .82rem Instrument,sans-serif;text-transform:uppercase;letter-spacing:.12em;
-  color:#664e39;margin:0 0 24px;
+  color:var(--cobalt-deep);margin:0 0 24px;
 }
 .profilePreview .profileSeal{width:clamp(88px,14vw,148px);height:clamp(102px,16vw,164px);border-radius:50% 50% 4px 4px;font-size:clamp(54px,8vw,89px)}
 .profileSeal img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
@@ -39,20 +39,20 @@
   overflow-wrap:anywhere
 }
 .profilePreview p,.profileIdentity .profileBio{white-space:pre-wrap;overflow-wrap:anywhere}
-.profilePreview p{margin:8px 0 0;color:#584633;max-width:38ch}
+.profilePreview p{margin:8px 0 0;color:var(--muted-ink);max-width:38ch}
 .profilePreview .previewBio{font-size:.93rem}
 main[data-page] :is(.profileSetup,.profileEditor) .profileStudio .panel{margin:0;max-width:none}
 .profileStudio .panel legend{font:italic clamp(27px,2.6vw,39px)/1.1 Print,Georgia,serif}
 .profileFields{display:grid;gap:14px}
 .profileFields div,.profileFields label{min-width:0}
 .profileFields label{margin:0!important}
-.profileFields small{display:block;color:#66523f;margin-top:3px}
+.profileFields small{display:block;color:var(--muted-ink);margin-top:3px}
 .profileFields :is(input,textarea){width:100%}
 .profileFields textarea{display:block;margin-top:5px}
 .profileFieldPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .profilePhotoControl input[type=file]{padding:6px 0;border:0;background:none;min-height:44px;cursor:pointer}
 .profilePhotoControl input::file-selector-button{
-  background:#e9dbc7;color:var(--walnut);border:1px solid var(--rule);
+  background:var(--periwinkle);color:var(--walnut);border:1px solid var(--rule);
   border-radius:20px;padding:7px 10px;margin-right:9px;cursor:pointer;font-family:inherit
 }
 .profilePhotoControl button{min-height:42px}
@@ -63,6 +63,9 @@ body:has([data-page=setup]) .navTools{margin-left:auto}
 @media(max-width:680px){
   .profileStudio{grid-template-columns:minmax(0,1fr)}
   .profileSetupIntro{margin-bottom:17px}
+  .profileFields :is(input,textarea){font-size:1rem}
+  .profileStudio .actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  main[data-page] .profileStudio .actions button,.profilePhotoControl button{min-height:44px}
   .profilePreview{
     min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;
     gap:4px 14px;text-align:left;align-items:center;padding:17px 15px
@@ -86,10 +89,10 @@ body:has([data-page=setup]) .navTools{margin-left:auto}
 .profilePreview .passCoverImage{height:clamp(95px,12vw,145px);flex:none;margin-bottom:18px}
 .hasPassCover .profileImprint,.profilePreview.hasPassCover::before,.profilePreview.hasPassCover::after{display:none}
 .photoFieldPair{grid-template-columns:repeat(2,minmax(0,1fr))}
-.photoFieldPair .profilePhotoControl{padding:12px 10px;background:#f2e7d7;border:1px solid var(--rule);border-radius:4px}
+.photoFieldPair .profilePhotoControl{padding:12px 10px;background:var(--linen);border:1px solid var(--rule);border-radius:4px}
 .profileSharing{border-top:1px solid var(--rule);padding-top:14px}
 .profileSharing label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
-.profileSharing input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--walnut)}
+.profileSharing input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--cobalt)}
 .profileSharing small{max-width:53ch;margin-left:27px}
 .profilePassActions{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;margin-top:10px}
 .profilePassActions .profileEdit{margin-top:0}
@@ -115,14 +118,22 @@ body:has([data-page=setup]) .navTools{margin-left:auto}
 }
 .studentRoster .studentPassLink{border:1px solid var(--rule);background:var(--mount);border-radius:4px}
 .outingReplies li,.sellerStudent,.outingStudent{display:flex;align-items:center;flex-wrap:wrap;gap:0 7px}
-.outingReplies li>span{color:#624c39;font-size:.86rem}
+.outingReplies li>span{color:var(--muted-ink);font-size:.86rem}
 @media(max-width:680px){
+  .profileCover{gap:18px}
   .profileCover.hasPassCover{--pass-inset:16px;gap:15px}
   .profilePreview.hasPassCover{--pass-inset:15px;display:flex;align-items:center;text-align:center;gap:6px}
   .profilePreview.hasPassCover .passCoverImage{margin-bottom:5px}
+  .profileCover h1{font-size:clamp(2.35rem,10vw,3.3rem)}
+  .profileCover .profileLinks{align-items:center;flex-wrap:wrap;gap:6px 14px;padding-top:8px}
+  .profileLinks nav a,.profileLinks button,.sharedPassPath a{
+    display:inline-flex;align-items:center;min-height:44px
+  }
+  .profilePassActions{gap:6px 12px}
+  .accountGrid .accountLink{display:flex;align-items:center;min-height:44px}
 }
 @media(max-width:575px){.photoFieldPair{grid-template-columns:minmax(0,1fr)}}
 
 .studentPassName{display:inline-flex;align-items:center;min-height:44px;padding:3px 8px}
-.studentRoster .studentPassName{color:#6a5542;border:1px solid transparent}
+.studentRoster .studentPassName{color:var(--muted-ink);border:1px solid transparent}
 .outingStudent .studentPassName,.outingReplies .studentPassName,.sellerStudent .studentPassName{padding-left:0}

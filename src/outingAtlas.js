@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {scenePalette} from './scenePalette';
 
 const width=7.2, depth=4.35;
 const route=new T.CatmullRomCurve3([
@@ -20,25 +21,25 @@ function printTexture(w,h,draw){
 function fieldSheet(){
   return printTexture(1440,870,(c,w,h)=>{
     const paper=c.createLinearGradient(0,0,w,h);
-    paper.addColorStop(0,'#e8d9bc');paper.addColorStop(1,'#c8b497');
+    paper.addColorStop(0,scenePalette.sand);paper.addColorStop(1,'#e6d8be');
     c.fillStyle=paper;c.fillRect(0,0,w,h);
     for(let y=0;y<h;y+=3){
-      c.fillStyle=y%7?'#6b55330d':'#fff5dc3b';
+      c.fillStyle=y%7?'#171c310a':'#fff9ec3b';
       c.fillRect(0,y,w,1);
     }
-    c.strokeStyle='#9d89674a';c.lineWidth=1;
+    c.strokeStyle='#2446d72e';c.lineWidth=1;
     for(let i=30;i<w;i+=50){c.beginPath();c.moveTo(i,22);c.lineTo(i,h-22);c.stroke();}
     for(let i=26;i<h;i+=50){c.beginPath();c.moveTo(22,i);c.lineTo(w-22,i);c.stroke();}
-    c.strokeStyle='#75634b';c.strokeRect(18,18,w-36,h-36);
-    c.font='15px monospace';c.fillStyle='#75634b';
+    c.strokeStyle='#525e82';c.strokeRect(18,18,w-36,h-36);
+    c.font='15px monospace';c.fillStyle='#525e82';
     for(let i=0;i<7;i++){
       c.fillText(String.fromCharCode(65+i),100+i*203,40);
     }
     for(let i=0;i<4;i++){
       c.fillText(String(i+1).padStart(2,'0'),27,125+i*183);
     }
-    for(let i=0;i<=68;i++){let x=40+i*20;c.fillStyle='#897454';c.fillRect(x,h-18,1,i%5?5:10);}
-    c.fillStyle='#493a2b';c.font='italic 56px Georgia';c.fillText('Outing atlas',52,h-68);
+    for(let i=0;i<=68;i++){let x=40+i*20;c.fillStyle='#525e82';c.fillRect(x,h-18,1,i%5?5:10);}
+    c.fillStyle=scenePalette.ink;c.font='italic 56px Georgia';c.fillText('Outing atlas',52,h-68);
     c.font='21px monospace';c.fillText('BATH SPA  /  RAK',54,h-37);
     c.textAlign='right';c.fillText('SCHEMATIC',w-42,h-39);
     const x=w-85,y=h-125;c.beginPath();c.moveTo(x,y-45);c.lineTo(x-13,y+12);c.lineTo(x,y+3);c.fill();
@@ -46,8 +47,8 @@ function fieldSheet(){
     c.textAlign='center';c.fillText('N',x,y-55);
     const pts=route.getSpacedPoints(90);
     c.beginPath();pts.forEach((p,i)=>{const x=(p.x/width+.5)*w,y=(p.z/depth+.5)*h;i?c.lineTo(x,y):c.moveTo(x,y);});
-    c.strokeStyle='#735239';c.lineWidth=18;c.lineJoin='round';c.stroke();c.strokeStyle='#dcbf94';c.lineWidth=10;c.stroke();
-    c.setLineDash([5,7]);c.strokeStyle='#71412b';c.lineWidth=4;c.stroke();
+    c.strokeStyle='#7783a8';c.lineWidth=18;c.lineJoin='round';c.stroke();c.strokeStyle=scenePalette.periwinkle;c.lineWidth=10;c.stroke();
+    c.setLineDash([5,7]);c.strokeStyle='#525e82';c.lineWidth=4;c.stroke();
   });
 }
 
@@ -58,23 +59,23 @@ export function makeAtlas(canvas,items,notify,activate){
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-5,5,3,-3,.1,50);
   const room=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer),environment=pmrem.fromScene(room,.04);
   room.dispose();pmrem.dispose();scene.environment=environment.texture;scene.environmentIntensity=.55;
-  const textures=[],targets=[],brass=new T.MeshStandardMaterial({color:'#bb9563',metalness:.78,roughness:.3});
+  const textures=[],targets=[],brass=new T.MeshStandardMaterial({color:'#c0a47d',metalness:.78,roughness:.3});
   const material=color=>new T.MeshStandardMaterial({color,roughness:.88});
-  const walnut=material('#624330'),edge=material('#927252');
+  const board=material(scenePalette.ink),edge=material('#525e82'),pin=material(scenePalette.vermilion);
   function mesh(geometry,mat,x,y,z,parent=scene){
     const object=new T.Mesh(geometry,mat);object.position.set(x,y,z);object.castShadow=object.receiveShadow=true;parent.add(object);return object;
   }
   function plate(w,d,h,y,mat){
     return mesh(new RoundedBoxGeometry(w,h,d,2,.034),mat,0,y,0);
   }
-  plate(width+.17,depth+.17,.27,-.15,walnut);plate(width+.11,depth+.11,.045,.002,brass);
+  plate(width+.17,depth+.17,.27,-.15,board);plate(width+.11,depth+.11,.045,.002,brass);
   plate(width+.174,depth+.174,.015,-.208,edge);
   plate(width+.055,depth+.055,.052,.044,edge);
   const sheet=fieldSheet();textures.push(sheet);sheet.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  const chart=mesh(new T.PlaneGeometry(width,depth),new T.MeshStandardMaterial({map:sheet,color:'#cec1b0',roughness:.98}),0,.072,0);chart.rotation.x=-Math.PI/2;
+  const chart=mesh(new T.PlaneGeometry(width,depth),new T.MeshStandardMaterial({map:sheet,color:'#ece8df',roughness:.98}),0,.072,0);chart.rotation.x=-Math.PI/2;
   // Each ridge is a set of closed die-cut sheets, narrowing toward an off-centre summit.
   function ridge(cx,cz,rx,rz,layers,twist){
-    const colors=['#b39b79','#bda586','#c4af91','#cbb89b','#d3c1a5','#dbcbb1','#e5d7bd'];
+    const colors=['#828eb7','#929ec7','#a3afd4','#b1bce0','#c2cded','#d0d8f2',scenePalette.periwinkle];
     for(let level=0;level<layers;level++){
       const t=level/layers,shape=new T.Shape();
       for(let i=0;i<=128;i++){
@@ -99,30 +100,30 @@ export function makeAtlas(canvas,items,notify,activate){
     }
   }
   const light=new T.DirectionalLight('#fff3dd',2.65);light.position.set(-4,8,3);light.castShadow=true;
-  light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-5,right:5,top:5,bottom:-5});light.shadow.camera.updateProjectionMatrix();light.shadow.normalBias=.008;scene.add(light,new T.HemisphereLight('#ffeed7','#897361',1.05));
+  light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-5,right:5,top:5,bottom:-5});light.shadow.camera.updateProjectionMatrix();light.shadow.normalBias=.008;scene.add(light,new T.HemisphereLight('#ffeed7','#8591b6',1.05));
   const floor=mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.15}),0,-.295,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
   function uprightDisc(radius,height,mat,x,y,z){return mesh(new T.CylinderGeometry(radius,radius,height,48),mat,x,y,z);}
   const fraction=i=>items.length===1?.5:.055+.89*i/(items.length-1);
   items.forEach((item,i)=>{
     const p=route.getPointAt(fraction(i)),r=.185;
     const socket=uprightDisc(r+.027,.055,brass,p.x,.127,p.z);
-    const tx=printTexture(128,128,c=>{c.fillStyle='#493629';c.fillRect(0,0,128,128);c.fillStyle='#fff1d8';c.textAlign='center';c.textBaseline='middle';c.font='bold 65px Georgia';c.fillText(String(i+1),64,67);});textures.push(tx);
+    const tx=printTexture(128,128,c=>{c.fillStyle=scenePalette.vermilion;c.fillRect(0,0,128,128);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='bold 65px Georgia';c.fillText(String(i+1),64,67);});textures.push(tx);
     const face=mesh(new T.CircleGeometry(r,48),new T.MeshBasicMaterial({map:tx,toneMapped:false}),p.x,.157,p.z);face.rotation.x=-Math.PI/2;
     const hit=uprightDisc(.33,.18,new T.MeshBasicMaterial({visible:false}),p.x,.145,p.z);
     for(const obj of [socket,face,hit]){obj.userData.stop=i;targets.push(obj);}
   });
   const marker=new T.Group();
   scene.add(marker);
-  const outer=mesh(new T.TorusGeometry(.246,.027,12,64),brass,0,0,0,marker);
+  const outer=mesh(new T.TorusGeometry(.246,.027,12,64),pin,0,0,0,marker);
   outer.rotation.x=-Math.PI/2;
-  const inner=mesh(new T.TorusGeometry(.226,.006,8,64),walnut,0,.021,0,marker);
+  const inner=mesh(new T.TorusGeometry(.226,.006,8,64),board,0,.021,0,marker);
   inner.rotation.x=-Math.PI/2;
   // A raised bead on the marker makes its travel readable even in a shallow orbit.
-  mesh(new T.SphereGeometry(.034,16,12),brass,0,.017,-.25,marker);
-  const ink=new T.MeshStandardMaterial({color:'#8c442c',roughness:.56});
+  mesh(new T.SphereGeometry(.034,16,12),pin,0,.017,-.25,marker);
+  const ribbonMaterial=new T.MeshStandardMaterial({color:scenePalette.cobalt,roughness:.56,emissive:scenePalette.cobalt,emissiveIntensity:.16});
   const ribbonSegments=180,ribbonSides=7;
   const ribbon=new T.TubeGeometry(route,ribbonSegments,.025,ribbonSides,false);
-  mesh(ribbon,ink,0,.009,0);
+  mesh(ribbon,ribbonMaterial,0,.009,0);
   const motion=matchMedia('(prefers-reduced-motion:reduce)'),ray=new T.Raycaster();
   const pointer=new T.Vector2(),parallax=new T.Vector2(),coords=new T.Vector2(),track=new T.Vector3();
   const entranceDuration=1.45;

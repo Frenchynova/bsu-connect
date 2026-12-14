@@ -49,9 +49,9 @@
 }
 .marketFilterBar .chips button[aria-pressed=true] {
   box-shadow:none;
-  border-color:var(--walnut);
-  background:var(--walnut);
-  color:var(--mount);
+  border-color:var(--cobalt);
+  background:var(--cobalt);
+  color:var(--field);
 }
 .marketActiveFilters {
   display:flex;
@@ -86,7 +86,7 @@
 .marketShelfHeading p {
   margin:4px 0 0;
   font-size:.88rem;
-  color:#615140;
+  color:var(--muted-ink);
 }
 .marketShelfHeading label {
   display:flex;
@@ -159,31 +159,31 @@
   width:fit-content;
   border-radius:20px;
   padding:3px 10px;
-  border:1px solid #a7997b;
-  color:#3b3023;
-  background:#e6ddc6;
+  border:1px solid var(--rule);
+  color:var(--ink);
+  background:var(--periwinkle);
   font-size:.85rem;
   font-weight:600;
 }
 .marketStock:not([data-stock=Available]) {
-  background:#e7d6c8;
-  border-color:#a98670;
+  background:var(--sand);
+  border-color:var(--brass);
 }
 main[data-page=market] .marketPrimary {
   display:inline-flex;
   min-height:44px;
   align-items:center;
   justify-content:center;
-  border:1px solid var(--walnut);
+  border:1px solid var(--cobalt);
   border-radius:24px;
-  background:var(--walnut);
-  color:var(--mount);
+  background:var(--cobalt);
+  color:var(--field);
   text-decoration:none;
   font-weight:600;
   padding:8px 16px;
 }
 main[data-page=market] .marketPrimary:hover {
-  background:#604732;
+  background:var(--cobalt-deep);
 }
 .marketUtility {
   display:flex;
@@ -206,10 +206,45 @@ main[data-page=market] .marketPrimary:hover {
     height:clamp(205px,31svh,300px);
   }
 }
-@media(max-width:440px){
+@media(max-width:600px){
   .marketHeading .searchBox {
     width:100%;
   }
+  .marketHeading .searchBox input,
+  .marketShelfHeading select {
+    font-size:1rem;
+  }
+  main[data-page=market] .searchBox:has(.clearSearch) input {
+    padding-inline-end:14px;
+  }
+  .marketHeading .clearSearch,
+  .marketShelfHeading :is(select,button),
+  .marketFilterBar .chips button,
+  .marketActiveFilters button,
+  .marketUtility button,
+  #shop-back {
+    min-height:44px;
+  }
+  .marketProductActions {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+  }
+  main[data-page=market] .marketProductActions > :is(a,button) {
+    min-height:46px;
+    width:100%;
+  }
+  .productSpread .inspectPhoto img {
+    max-height:min(42svh,18rem);
+    object-fit:contain;
+  }
+  .cards .cardActions {
+    width:100%;
+  }
+  main[data-page=market] .cards .cardActions > :is(a,button) {
+    min-height:44px;
+  }
+}
+@media(max-width:440px){
   .marketShelfHeading label {
     width:100%;
     justify-content:space-between;
@@ -219,5 +254,10 @@ main[data-page=market] .marketPrimary:hover {
   }
   .marketFilterBar .chips button {
     padding-inline:11px;
+  }
+}
+@media(max-width:360px){
+  .marketSellers .index,.findGrid {
+    grid-template-columns:minmax(0,1fr);
   }
 }

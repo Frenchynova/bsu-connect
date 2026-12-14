@@ -6,9 +6,9 @@
 }
 .outingsInboxLink{
   display:inline-flex;min-height:44px;align-items:center;gap:9px;padding:7px 17px;
-  background:var(--walnut);border:1px solid var(--walnut);border-radius:30px;color:#faf2e4;text-decoration:none;font-weight:600
+  background:var(--cobalt);border:1px solid var(--cobalt);border-radius:30px;color:var(--field);text-decoration:none;font-weight:600
 }
-.outingsInboxLink:hover{background:#654a35}
+.outingsInboxLink:hover{background:var(--cobalt-deep)}
 .outingsInbox{
   max-width:1100px;margin:0 auto 56px;padding:clamp(16px,3vw,38px);
   border:1px solid var(--rule);border-radius:8px;background:var(--mount)
@@ -16,17 +16,17 @@
 .inboxBack{display:inline-flex;align-items:center;min-height:44px}
 .inboxHeading{
   display:flex;align-items:center;justify-content:space-between;gap:24px;
-  padding:clamp(18px,4.5vw,56px);margin:6px 0 20px;background:radial-gradient(ellipse at 70% 18%,#f4e6ce,#ddc8ab);
+  padding:clamp(18px,4.5vw,56px);margin:6px 0 20px;background:radial-gradient(ellipse at 70% 18%,var(--field),var(--periwinkle));
   border:1px solid var(--rule);border-radius:5px;color:var(--walnut);
 }
 .inboxHeading h1{
   font:600 clamp(44px,8.25vw,114px)/.93 Instrument,sans-serif;letter-spacing:-.068em;margin:0;
 }
-.inboxHeading h1 em{font:italic 1.04em/.9 Print,Georgia,serif;letter-spacing:-.049em}
+.inboxHeading h1 em{font:italic 1.04em/.9 Print,Georgia,serif;letter-spacing:-.049em;color:var(--cobalt)}
 .inboxHeading p{margin:14px 0 0;font-size:1rem}
 .inboxSeal{
-  display:grid;place-items:center;width:clamp(66px,14vw,145px);aspect-ratio:1;flex:none;color:#644632;
-  border:1px solid #9a795b;border-radius:50%;box-shadow:inset 0 0 0 5px #e4d1b8,inset 0 0 0 6px #ac8d6d
+  display:grid;place-items:center;width:clamp(66px,14vw,145px);aspect-ratio:1;flex:none;color:var(--cobalt-deep);
+  border:1px solid var(--cobalt);border-radius:50%;box-shadow:inset 0 0 0 5px var(--field),inset 0 0 0 6px var(--rule)
 }
 .inboxSeal .archMark{width:50%;height:32%}
 .inboxTabs{display:flex;border-bottom:1px solid var(--rule);gap:6px 14px;margin-bottom:20px}
@@ -34,31 +34,50 @@
   min-height:44px;display:inline-flex;align-items:center;padding:7px 15px;border:1px solid transparent;
   border-bottom:0;border-radius:6px 6px 0 0;color:var(--walnut);text-decoration:none
 }
-.inboxTabs a:hover,.inboxTabs [aria-current=page]{border-color:var(--rule);background:#e9dbc7}
+.inboxTabs a:hover,.inboxTabs [aria-current=page]{border-color:var(--rule);background:var(--periwinkle)}
 .inboxContent{min-width:0}
 .inboxInviteGrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
 .inboxInviteGrid>section{min-width:0}
 main[data-page] .inboxInviteGrid .panel,.inviteTicket,.inboxEmpty,.ownerInviteRail{
-  margin:0;padding:clamp(16px,3vw,27px);background:#f8f0e4;border:1px solid var(--rule);border-radius:6px;overflow-wrap:anywhere
+  margin:0;padding:clamp(16px,3vw,27px);background:var(--field);border:1px solid var(--rule);border-radius:6px;overflow-wrap:anywhere
 }
 .inboxInviteGrid .panel input{width:100%}
 .inviteTicket h2,.inboxEmpty h2,.ownerInviteRail h2{font:italic clamp(29px,4vw,46px)/1.05 Print,Georgia,serif;margin:0}
+.inviteTicket{border-inline-start:4px solid var(--vermilion)}
 .inviteTicket h2{margin-top:5px}
 .inviteTicket p,.inboxEmpty p,.ownerInviteRail p{margin:11px 0 15px}
 .inboxActions,.inboxUpdateBar{display:flex;align-items:center;flex-wrap:wrap;gap:9px 14px}
 .inboxUpdateBar{justify-content:space-between;margin-bottom:14px}
 .inboxUpdateBar p{margin:0;font-weight:600}
 .inboxActions button,.inboxMore{min-height:44px}
-.inboxEvents{list-style:none;margin:0;padding:0;border-block:1px solid var(--rule)}
-.inboxEvents li{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:baseline;padding:15px 10px;
+.inboxEvents{
+  --timeline-gutter:17px;
+  --timeline-stop:1.45rem;
+  list-style:none;margin:0;padding:0;border-block:1px solid var(--rule)
 }
+.inboxEvents li{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;
+  align-items:baseline;padding:15px 10px;padding-inline-start:calc(var(--timeline-gutter) + 16px)
+}
+.inboxEvents li::before,.inboxEvents li::after{content:"";position:absolute;pointer-events:none}
+.inboxEvents li::before{
+  inset-block:0 -1px;inset-inline-start:calc(var(--timeline-gutter) - 1px);
+  width:2px;background:var(--cobalt);opacity:.38
+}
+.inboxEvents li:first-child::before{inset-block-start:var(--timeline-stop)}
+.inboxEvents li:last-child::before{inset-block-end:calc(100% - var(--timeline-stop))}
+.inboxEvents li::after{
+  inset-block-start:var(--timeline-stop);inset-inline-start:calc(var(--timeline-gutter) - 5px);
+  width:10px;height:10px;transform:translateY(-50%);border-radius:50%;
+  border:2px solid var(--cobalt);background:var(--mount)
+}
+.inboxEvents li[data-unread=true]::after{background:var(--cobalt)}
 .inboxEvents li+li{border-top:1px solid var(--rule)}
-.inboxEvents li[data-unread=true]{background:#eddfcc}
+.inboxEvents li[data-unread=true]{background:var(--periwinkle)}
 .inboxEvents a{display:block;overflow-wrap:anywhere;color:var(--walnut);font-weight:600;text-underline-offset:4px}
-.inboxEvents small,.inboxEvents time{color:#6a523e}
+.inboxEvents small,.inboxEvents time{color:var(--muted-ink)}
 .inboxEvents time{font-size:.78rem}
-.inboxUnread{display:inline-block;color:#70462e;margin-left:8px;font-size:.7rem;font-weight:700}
+.inboxUnread{display:inline-block;color:var(--cobalt-deep);margin-left:8px;font-size:.7rem;font-weight:700}
 .inboxMore{margin-top:16px}
 .groupInvite .inviteSheet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
 .groupInvite .inviteSheet img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:4px}
@@ -70,9 +89,9 @@ main[data-page] .inboxInviteGrid .panel,.inviteTicket,.inboxEmpty,.ownerInviteRa
 .ownerInviteRail .plain,.inboxEmpty .plain,.outingsQuick .plain,.groupTools .plain{display:inline-flex;align-items:center;text-decoration:none}
 .groupInvite .groupTools button,.planManagement .editPlan{margin-left:0}
 .planManagement{margin:13px 0;min-width:0}
-button.dangerAction{background:transparent;color:#793c2c;border:1px solid #ae8b76}
+button.dangerAction{background:transparent;color:var(--vermilion);border:1px solid var(--vermilion)}
 .pollCard,.groupInvite,#my-groups{scroll-margin-top:calc(var(--nav-height,80px) + 12px)}
-.timeHelp{margin:10px 0;font-size:.9rem;color:#574536}
+.timeHelp{margin:10px 0;font-size:.9rem;color:var(--muted-ink)}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-motion=off]) .inviteTicket{animation:inviteArrives .26s cubic-bezier(.19,.8,.28,1) both}
  @keyframes inviteArrives{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
@@ -86,15 +105,29 @@ button.dangerAction{background:transparent;color:#793c2c;border:1px solid #ae8b7
  .mapScene .counterViewport{height:clamp(186px,29svh,275px)}
  .mapScene .stageConsole{margin-top:3px}
  .sceneTools{gap:5px}.sceneTools button{min-height:44px}
- .ballotRow .voteChoices button{min-height:44px}
+ .outingsQuick .plain,.ballotRow .voteChoices button{min-height:44px}
 }
-@media(max-width:390px){.groupInvite .inviteSheet{grid-template-columns:minmax(0,1fr)}.inboxTabs a{padding-inline:10px}}
+@media(max-width:600px){
+ .groupInvite .inviteSheet{grid-template-columns:minmax(0,1fr)}
+ .groupInvite :is(input,select),.inboxInviteGrid .panel input{font-size:1rem}
+ .inboxTabs{gap:6px}
+ .inboxTabs a{flex:1;justify-content:center;padding-inline:8px;text-align:center}
+ .inboxUpdateBar{align-items:start}
+ .inboxUpdateBar .inboxActions{width:100%;gap:6px}
+ .inboxUpdateBar .inboxActions button{flex:1 1 auto}
+ .inboxMore{width:100%}
+ .outingsQuick{gap:6px}
+ .outingsQuick a{flex:1 1 auto;justify-content:center;padding-inline:10px}
+ main[data-page=outings] :is(.counterControls button,.groupTools button){min-height:44px}
+ main[data-page=outings] .counterControls button{width:44px}
+ .outing .buttonRail a{display:inline-flex;align-items:center;min-height:44px}
+}
 
 .inboxHeading h1 em{margin-inline-start:.06em}
 .inboxActions>button:not(.plain),.inboxEmpty>button:not(.plain),.inviteAdmin>button:not(.dangerAction){
-  min-height:44px;background:var(--walnut);border-color:var(--walnut);color:#fbf2e6;border-radius:26px;padding-inline:17px
+  min-height:44px;background:var(--cobalt);border-color:var(--cobalt);color:var(--field);border-radius:26px;padding-inline:17px
 }
-.inboxUpdateBar button[aria-disabled=true]{background:#e6d6c2;border-color:#ac957c;color:#5c483a;cursor:default}
+.inboxUpdateBar button[aria-disabled=true]{background:var(--linen);border-color:var(--rule);color:var(--muted-ink);cursor:default}
 @media(min-width:706px){
  main:has(.outingsQuick) .immersiveScene.mapScene{min-height:calc(100svh - var(--nav-height,80px) - 70px)}
 }
