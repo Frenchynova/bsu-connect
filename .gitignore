@@ -5,6 +5,7 @@ node_modules/
 public/app.js
 public/pass-motion.js
 public/campus-counter.js
+public/campus-folio.js
 public/chunks/
 playwright-report/
 test-results/

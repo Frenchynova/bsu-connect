@@ -1,0 +1,139 @@
+main:has(>.folioExperience){width:100%;max-width:none;padding-inline:0}
+main:has(>.folioExperience)>:not(.folioExperience,.saveNotice){width:min(92%,1344px);margin-inline:auto}
+body:has(main[data-page=market]>.folioExperience) header{background:#201817;color:var(--paper)}
+body:has(main[data-page=market]>.folioExperience) .nav{border-color:#e1c4a83c}
+body:has(.folioExperience) .nav :is(.brand small,[aria-current]){color:var(--kraft)}
+body:has(.folioExperience) .navAccount{background:var(--kraft);border-color:var(--kraft);color:#201817;box-shadow:none}
+.nav .soundToggle{
+  min-height:40px;white-space:nowrap;padding:7px 10px;border:1px solid var(--rule);border-radius:24px;
+  background:transparent;color:var(--ink);font:600 12px Instrument,Arial,sans-serif;
+}
+.nav .soundToggle span{font-weight:400}
+.nav .soundToggle[aria-pressed=true]{background:var(--panel);border-color:var(--brass)}
+body:has(.folioExperience) .nav :is(.motionToggle,.soundToggle){
+  background:transparent;color:var(--paper);border-color:#e1c4a882;
+}
+body:has(.folioExperience) .nav .soundToggle[aria-pressed=true]{background:var(--kraft);color:#201817}
+body:has(.folioExperience) .nav :focus-visible,
+.folioExperience :is(a,button,.folioViewport):focus-visible{outline-color:var(--kraft)}
+
+.folioExperience{
+  --folio-dark:#201817;
+  --folio-line:#e1c4a878;
+  background:var(--folio-dark);color:var(--paper);
+}
+.folioStage{
+  position:relative;isolation:isolate;min-height:calc(100svh - var(--nav-height,82px));
+  display:grid;align-items:end;overflow:hidden;
+}
+.folioStage::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,var(--folio-dark) 1%,#201817f0 19%,#20181772 42%,transparent 66%),
+    linear-gradient(0deg,var(--folio-dark) 0%,#201817dd 7%,transparent 33%);
+}
+.folioViewport.counterViewport{
+  position:absolute;inset:0 0 0 19%;height:auto;z-index:-2;outline-offset:-5px;
+}
+.folioViewport:focus-within{z-index:0}
+.folioPoster,.folioPoster img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.folioPoster img{object-fit:cover;object-position:center}
+.folioPoster[data-hidden=true]{opacity:0}
+.folioLayout{
+  position:relative;z-index:1;width:min(100%,1560px);min-height:calc(100svh - var(--nav-height,82px));margin-inline:auto;display:grid;
+  grid-template-columns:minmax(0,.88fr) minmax(0,1fr);gap:clamp(24px,6vw,100px);
+  padding:clamp(44px,11vh,114px) clamp(24px,5vw,88px) clamp(30px,5vh,66px);
+  pointer-events:none;
+}
+.folioIntro,.folioDirectory{min-width:0}
+.folioIntro :is(a,button),.folioDirectory :is(a,button){pointer-events:auto}
+.folioIntro{align-self:center}
+.folioLabel{
+  margin:0 0 clamp(14px,2.6vh,27px);width:max-content;border-top:1px solid var(--folio-line);
+  padding-top:9px;color:var(--kraft);font-size:.77rem;letter-spacing:.15em;text-transform:uppercase;font-weight:600;
+}
+.folioIntro h1{
+  margin:0;color:var(--paper);font:400 clamp(60px,8vw,128px)/.81 Print,Georgia,serif;
+  letter-spacing:-.046em;
+}
+.folioIntro h1 em{color:var(--kraft);font-size:1.12em}
+.folioLead{max-width:28ch;margin:clamp(20px,4vh,42px) 0 20px;font-size:clamp(1rem,1.35vw,1.22rem)}
+.folioLinks{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.folioLinks a{
+  display:inline-flex;align-items:center;gap:10px;min-height:45px;color:var(--paper);
+  padding:9px 14px;font-weight:600;font-size:.91rem;text-underline-offset:4px;
+}
+.folioLinks a:first-child{background:var(--kraft);color:#201817;text-decoration:none;border-radius:2px}
+.folioLinks a:first-child:hover{background:var(--paper)}
+.folioLinks a:last-child:hover,.folioMode button:hover{color:var(--kraft)}
+
+.folioDirectory{
+  align-self:end;justify-self:end;width:min(100%,445px);margin-top:clamp(175px,29vh,360px);
+  padding:8px 12px 6px;border:1px solid var(--folio-line);border-radius:3px;
+  background:#201817eb;
+}
+.folioSpreads,.folioDepartments{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}
+.folioSpreads{border-bottom:1px solid var(--folio-line);padding:0 0 4px;margin-bottom:5px}
+.folioDirectory button,.folioDirectory a{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;padding:5px 8px;border:1px solid transparent;border-radius:2px;
+  background:transparent;color:var(--paper);text-decoration:none;font:600 .84rem/1.2 Instrument,Arial,sans-serif;
+  overflow-wrap:anywhere;
+}
+.folioSpreads button{color:var(--kraft);font-size:1rem}
+.folioSpreads button[aria-pressed=true]{border-bottom-color:var(--kraft);color:var(--paper)}
+.folioDepartments button[aria-pressed=true]{background:#e1c4a82b;border-color:var(--folio-line);color:var(--kraft)}
+.folioDirectory button:hover{filter:none;background:#e1c4a824}
+.folioDirectory .folioOpen{color:var(--kraft);text-decoration:underline;text-underline-offset:4px}
+.folioDirectory p{margin:6px 8px 4px;font-size:.89rem}
+.folioMode:not(:empty){border-top:1px solid var(--folio-line);margin-top:4px}
+.folioMode p{color:var(--paper)}
+.folioMode button{color:var(--kraft)}
+
+main[data-page=market]:has(.folioExperience) .marketHeading{margin-top:clamp(17px,4vw,52px)}
+#seller-index{scroll-margin-top:16px}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-motion=off]) .folioIntro{animation:folio-in .73s var(--ease-out) both}
+  html:not([data-motion=off]) .folioPoster{transition:opacity .4s ease-out}
+  html:not([data-motion=off]) .folioPage{animation:folio-page-in .28s var(--ease-out) both}
+  @keyframes folio-in{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+  @keyframes folio-page-in{from{opacity:.68;transform:translateY(3px)}to{opacity:1;transform:none}}
+}
+@media(min-width:901px) and (prefers-reduced-motion:no-preference){
+  html:not([data-motion=off]) .folioExperience[data-immersive=true]{padding-bottom:clamp(160px,37svh,370px)}
+  html:not([data-motion=off]) .folioExperience[data-immersive=true] .folioStage{position:sticky;top:0}
+}
+@media(max-width:900px){
+  .folioStage{display:block;min-height:0}
+  .folioStage::after{display:none}
+  .folioLayout{display:contents}
+  .folioIntro,.folioDirectory{width:min(100% - 36px,640px);margin-inline:auto}
+  .folioIntro{position:relative;padding-top:31px}
+  .folioIntro h1{font-size:clamp(54px,10vw,86px)}
+  .folioIntro br{display:none}
+  .folioIntro h1 em{display:block}
+  .folioLead{margin-block:18px 11px}
+  .folioViewport.counterViewport{
+    position:relative;inset:auto;z-index:auto;align-self:stretch;width:100%;
+    grid-area:auto;height:clamp(240px,73vw,430px);margin-block:4px 0;
+  }
+  .folioStage{display:flex;flex-direction:column;padding-bottom:22px}
+  .folioIntro{order:-1}
+  .folioPoster img{object-fit:cover}
+  .folioDirectory{margin-block:0}
+  .folioDirectory,.folioIntro{pointer-events:auto}
+}
+@media(max-width:700px){
+  body header .nav{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 5px}
+  .nav .navAccount{grid-column:2/4;justify-self:end}
+  .nav .motionToggle{grid-area:2/2;padding-inline:6px}
+  .nav .soundToggle{grid-area:2/3;min-height:44px;padding-inline:6px}
+  .nav nav{grid-area:2/1;gap:10px}
+}
+@media(max-width:360px){
+  .nav nav{gap:7px;font-size:.79rem}
+  .nav .motionToggle,.nav .soundToggle{font-size:.68rem}
+  .folioLinks{gap:5px}
+  .folioLinks a{padding-inline:9px;font-size:.81rem}
+  .folioDirectory{padding-inline:7px}
+  .folioDepartments{gap:3px}
+}

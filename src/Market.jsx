@@ -4,7 +4,6 @@ import {Finds,LoadMore,ProductPage} from './Finds';
 import { flushSync } from 'react-dom';
 import { api, Field, Form } from './ui';
 import MarketCover from './MarketCover';
-import {OutingsEdition} from './EditionGallery';
 import { ProductPhoto, SearchBox } from './Interactions';
 
 function Cover({ shop }) {
@@ -92,7 +91,7 @@ function marketUrl(params){
   return params.size ? '/?'+params : '/';
 }
 
-export default function Market({user,signIn}) {
+export default function Market({user,signIn,onSceneReady,soundCue}) {
   const [route,setRoute]=useState(readMarketRoute);
   const [catalogState,setCatalogState]=useState(null), [detailState,setDetailState]=useState(null);
   const [requestError,setRequestError]=useState(null), [actionError,setActionError]=useState('');
@@ -307,7 +306,7 @@ export default function Market({user,signIn}) {
           : <button className="plain" type="button" onClick={()=>select(null)}>Return to marketplace ↗</button>}
       </div>}
     </> : !isBrowsing ? <section className="marketEmpty"><h1>Shop unavailable</h1><a className="marketPrimary" href={address()}>Browse marketplace ↗</a></section> : <>
-      <MarketCover category={category} browse={browse}><button onClick={listBusiness}>List a business ↗</button></MarketCover>
+      <MarketCover category={category} browse={browse} onSceneReady={onSceneReady} soundCue={soundCue}><button type="button" onClick={listBusiness}>List a business ↗</button></MarketCover>
       {form==='business' && categories && <BusinessForm user={user} categories={categories} cancel={()=>setForm('')} save={async f=>{
         const row=await api('listings',f);select(row.id);await saved(false);}}/>}
       <div className="marketHeading">
@@ -349,7 +348,6 @@ export default function Market({user,signIn}) {
       {spotlight && <section className="makerFeature"><Cover shop={spotlight}/><div><small>Maker spotlight</small><h2>{spotlight.name}</h2><blockquote>{spotlight.story}</blockquote><a href={address(spotlight.id)}>Visit the studio →</a></div></section>}
       {catalog?.demo && <p className="muted">Temporary demo · Entries reset when the server stops.</p>}
       {!categories && !error && <p role="status">Loading marketplace…</p>}
-      <OutingsEdition/>
     </>}
   </>;
 }

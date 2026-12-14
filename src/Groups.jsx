@@ -222,7 +222,7 @@ export default function Groups({ user, signIn }) {
         </li>)}</ul>}
       </>}</article>)}
     </> : <>
-      <CounterScene outing items={stations}><button className="cream" onClick={() => user ? setForm('create') : signIn('/groups?action=create')}>+ Create a group</button></CounterScene>
+      <CounterScene items={stations}><button className="cream" onClick={() => user ? setForm('create') : signIn('/groups?action=create')}>+ Create a group</button></CounterScene>
       {featured.some(s=>s.kind) && <section className="planLedger" aria-label="Group activity"><h2>On the board</h2><div>{featured.filter(s=>s.kind).map(s=><button key={s.id} onClick={s.open}><small>{s.kind==='poll'?'Open poll':dubaiDate.format(new Date(s.time))}</small><strong>{s.title}</strong><span>{s.groupName} ↗</span></button>)}</div></section>}
       <div className="row"><h2 id="my-groups">My groups</h2><a className="plain" href={invitesHref}>Join with a code ↗</a></div>
       {!user && groupId && <button onClick={()=>signIn(location.pathname+location.search+location.hash)}>Sign in to open this group</button>}

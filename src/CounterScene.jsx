@@ -1,19 +1,18 @@
 import React, {useEffect, useRef, useState} from 'react';
-import EditionGallery, {EditionSheets} from './EditionGallery';
 
-export default function CounterScene({items, outing=false, initialIndex=0, children}) {
+export default function CounterScene({items, children}) {
   const canvas = useRef(null);
   const stage = useRef(null);
   const engine = useRef(null);
   const callbacks = useRef(items);
-  const current = useRef(initialIndex);
+  const current = useRef(0);
   const gesture = useRef(null);
   callbacks.current = items;
 
-  const [index, setIndex] = useState(initialIndex);
+  const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
   const [plan, setPlan] = useState(false);
-  const [want3D,setWant3D]=useState(()=>outing && !matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData);
+  const [want3D,setWant3D]=useState(()=>!matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData);
   const [failed,setFailed]=useState(false);
   const [motion, setMotion] = useState(false);
   const signature = JSON.stringify(items.map(({id,title,meta,photo}) => [id,title,meta,photo]));
@@ -51,7 +50,7 @@ export default function CounterScene({items, outing=false, initialIndex=0, child
       observer.disconnect();
       import('/campus-counter.js').then(({makeCounter}) => {
         if (dead) return;
-        engine.current = makeCounter(canvas.current, callbacks.current, outing, next => {
+        engine.current = makeCounter(canvas.current, callbacks.current, true, next => {
           current.current = next;
           setIndex(next);
         }, next => callbacks.current[next]?.open());
@@ -71,7 +70,7 @@ export default function CounterScene({items, outing=false, initialIndex=0, child
       engine.current?.dispose();
       engine.current = null;
     };
-  }, [signature, outing, want3D]);
+  }, [signature, want3D]);
 
   function select(index) {
     const next = (index + items.length) % items.length;
@@ -83,7 +82,7 @@ export default function CounterScene({items, outing=false, initialIndex=0, child
   }
 
   const item = items[index] || items[0];
-  const viewport = <div className="counterViewport" tabIndex={0} role="group" aria-label={outing?'Interactive outings atlas':'Interactive department gallery'}
+  const viewport = <div className="counterViewport" tabIndex={0} role="group" aria-label="Interactive outings atlas"
         onKeyDown={event => {
           if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
             event.preventDefault();
@@ -94,7 +93,7 @@ export default function CounterScene({items, outing=false, initialIndex=0, child
           }
         }}>
         {want3D && <canvas key={signature} ref={canvas} aria-hidden="true" onWebGLContextLost={() => {setReady(false);setFailed(true);}} style={{visibility:ready?'visible':'hidden'}}/>}
-        {!ready && (outing ? <div className="paperDeck" onPointerDown={event => {
+        {!ready && <div className="paperDeck" onPointerDown={event => {
           gesture.current = event.clientX;
           event.currentTarget.setPointerCapture(event.pointerId);
         }} onPointerCancel={() => { gesture.current = null; }} onPointerUp={event => {
@@ -111,11 +110,8 @@ export default function CounterScene({items, outing=false, initialIndex=0, child
               <strong>{entry.title}</strong><small>{entry.meta}</small>
             </div>)}
           </div>
-        </div> : <EditionSheets items={items} index={index} motion={motion} step={offset => select(current.current + offset)}/>)}
+        </div>}
       </div>;
-
-  if (!outing) return <EditionGallery items={items} index={index} select={select} stage={stage} viewport={viewport}
-    want3D={want3D} failed={failed} toggle3D={() => setWant3D(value => !value)}>{children}</EditionGallery>;
 
   return <section className="counterScene immersiveScene mapScene" ref={stage} aria-labelledby="scene-title">
     <div className="sceneArchitecture" aria-hidden="true"><i/><i/><i/></div>

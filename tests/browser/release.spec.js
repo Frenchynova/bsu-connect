@@ -29,6 +29,9 @@ test('the 320px marketplace keeps browsing available without loading 3D',async (
   const requests=[];
   page.on('request',request=>requests.push(request.url()));
   await page.goto('/');
+  const folioPoster = page.locator('.folioPoster img');
+  await expect(folioPoster).toBeVisible();
+  expect((await folioPoster.boundingBox()).width).toBeGreaterThan(200);
   await page.getByRole('button',{name:'Explore in 3D'}).scrollIntoViewIfNeeded();
   await expect(page.getByRole('button',{name:'Explore in 3D'})).toBeVisible();
   const fashion=page.getByRole('group',{name:'Gallery departments'}).getByRole('button',{name:'Fashion'});
@@ -38,7 +41,7 @@ test('the 320px marketplace keeps browsing available without loading 3D',async (
   await page.getByRole('button',{name:'Browse Fashion'}).press('Enter');
   await expect(page).toHaveURL(/category=Fashion/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
-  expect(requests.some(url=>url.endsWith('/campus-counter.js'))).toBe(false);
+  expect(requests.some(url=>/\/campus-(counter|folio)\.js$/.test(url))).toBe(false);
   await checkAccessibility(page,browserName);
 });
 
