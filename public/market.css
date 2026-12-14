@@ -24,7 +24,7 @@
 .marketHeading .searchBox input {
   width:100%;
   min-height:44px;
-  border:1px solid var(--rule);
+  border:1px solid var(--brass);
   border-radius:24px;
   padding-inline:15px 40px;
   background:var(--field);
@@ -49,8 +49,8 @@
 }
 .marketFilterBar .chips button[aria-pressed=true] {
   box-shadow:none;
-  border-color:var(--cobalt);
-  background:var(--cobalt);
+  border-color:var(--accent);
+  background:var(--accent);
   color:var(--field);
 }
 .marketActiveFilters {
@@ -161,12 +161,12 @@
   padding:3px 10px;
   border:1px solid var(--rule);
   color:var(--ink);
-  background:var(--periwinkle);
+  background:var(--panel);
   font-size:.85rem;
   font-weight:600;
 }
 .marketStock:not([data-stock=Available]) {
-  background:var(--sand);
+  background:var(--paper);
   border-color:var(--brass);
 }
 main[data-page=market] .marketPrimary {
@@ -174,16 +174,16 @@ main[data-page=market] .marketPrimary {
   min-height:44px;
   align-items:center;
   justify-content:center;
-  border:1px solid var(--cobalt);
+  border:1px solid var(--accent);
   border-radius:24px;
-  background:var(--cobalt);
+  background:var(--accent);
   color:var(--field);
   text-decoration:none;
   font-weight:600;
   padding:8px 16px;
 }
 main[data-page=market] .marketPrimary:hover {
-  background:var(--cobalt-deep);
+  background:var(--accent-deep);
 }
 .marketUtility {
   display:flex;

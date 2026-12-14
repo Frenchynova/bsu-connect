@@ -20,7 +20,7 @@ export function makeGallery(canvas,items,notify,activate){
   const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.04);
   scene.environment=env.texture;scene.environmentIntensity=.48;room.dispose();pmrem.dispose();
   const paint=(color,roughness,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
-  const brass=paint('#af9469',.31,.76),surround=paint('#303b5e',.68),linen=paint(scenePalette.sand,.95),ink=paint(scenePalette.ink,.6);
+  const brass=paint('#b79777',.31,.76),surround=paint(scenePalette.espresso,.68),linen=paint(scenePalette.paper,.95),ink=paint(scenePalette.ink,.6);
   const textures=[],mounts=[];
   let alive=true,frame=0,onScreen=true,rotation=0,target=0,index=0,drag=null,hover=-1;
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -36,13 +36,13 @@ export function makeGallery(canvas,items,notify,activate){
   function surface(parent,w,h,material,x,y,z){return add(parent,new T.PlaneGeometry(w,h),material,x,y,z);}
   // Fine parallel grain follows the long edge of each foot.
   const grain=document.createElement('canvas');grain.width=512;grain.height=64;const g=grain.getContext('2d');
-  g.fillStyle='#a49b8a';g.fillRect(0,0,512,64);
-  for(let i=0;i<64;i++){g.strokeStyle=i%3?'#534d4d2a':'#e7d9bc5b';g.beginPath();for(let x=0;x<=512;x+=8){const y=i+1.1*Math.sin(x*.018+i*.47);if(x)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();}
+  g.fillStyle='#a88d78';g.fillRect(0,0,512,64);
+  for(let i=0;i<64;i++){g.strokeStyle=i%3?'#52312e2a':'#e1c4a85b';g.beginPath();for(let x=0;x<=512;x+=8){const y=i+1.1*Math.sin(x*.018+i*.47);if(x)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();}
   const wood=new T.CanvasTexture(grain);wood.colorSpace=T.SRGBColorSpace;textures.push(wood);
   const foot=new T.MeshStandardMaterial({map:wood,roughness:.63});
   const floor=surface(scene,50,50,new T.ShadowMaterial({opacity:.22}),0,-.061,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
   // Twin inlaid rails make the path of the stands legible without drawn arrows.
-  const inlay=paint(scenePalette.cobalt,.62,.32);
+  const inlay=paint(scenePalette.espresso,.62,.32);
   for(const offset of [0,.10]){
     const track=new T.TorusGeometry(1,.006,5,150);
     const rail=add(scene,track,inlay,0,-.056,0);
@@ -50,7 +50,7 @@ export function makeGallery(canvas,items,notify,activate){
     rail.scale.set(2.55+offset,1.16+offset,1);
     rail.castShadow=false;
   }
-  scene.add(new T.HemisphereLight('#fff5e4','#8591b6',1.15));
+  scene.add(new T.HemisphereLight('#fff5e4','#9b8172',1.15));
   const key=new T.DirectionalLight('#fff4de',2.4);key.position.set(-3.7,7,4.5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.014;key.shadow.intensity=.84;
   Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6});key.shadow.camera.updateProjectionMatrix();scene.add(key);
   const count=items.length,loader=new T.TextureLoader();
@@ -63,7 +63,7 @@ export function makeGallery(canvas,items,notify,activate){
     panel.position.y=.68;panel.rotation.x=-.055;
     block(panel,1.91,2.58,.095,surround,0,1.25,0);block(panel,1.86,2.53,.027,linen,0,1.25,.06);
     block(panel,1.73,2.17,.013,ink,0,1.39,.073,.006);
-    const photo=new T.MeshBasicMaterial({color:scenePalette.periwinkle,toneMapped:false});
+    const photo=new T.MeshBasicMaterial({color:scenePalette.kraft,toneMapped:false});
     surface(panel,1.69,2.13,photo,0,1.39,.081);
     loader.load(item.photo,tex=>{
       if(!alive){tex.dispose();return;}textures.push(tex);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
@@ -72,10 +72,10 @@ export function makeGallery(canvas,items,notify,activate){
       photo.color.set('white');photo.map=tex;photo.needsUpdate=true;wake();
     });
     const strip=document.createElement('canvas');strip.width=800;strip.height=112;const s=strip.getContext('2d');
-    s.fillStyle=scenePalette.sand;s.fillRect(0,0,800,112);
-    s.fillStyle=scenePalette.cobalt;s.fillRect(0,0,800,7);
+    s.fillStyle=scenePalette.paper;s.fillRect(0,0,800,112);
+    s.fillStyle=scenePalette.espresso;s.fillRect(0,0,800,7);
     s.fillStyle=scenePalette.ink;s.font='italic 58px Georgia';s.fillText(item.title,25,77);
-    s.fillStyle=scenePalette.cobalt;s.textAlign='right';s.font='24px monospace';s.fillText('0'+(i+1)+' / 03',776,71);
+    s.fillStyle=scenePalette.espresso;s.textAlign='right';s.font='24px monospace';s.fillText('0'+(i+1)+' / 03',776,71);
     const tx=new T.CanvasTexture(strip);tx.colorSpace=T.SRGBColorSpace;textures.push(tx);surface(panel,1.69,.237,new T.MeshBasicMaterial({map:tx,toneMapped:false}),0,.17,.082);
     for(const x of [-.85,.85])for(const y of [.06,2.43]){const rivet=rod(panel,.023,.017,brass,x,y,.088);rivet.rotation.x=Math.PI/2;}
     mounts.push({stand,panel});

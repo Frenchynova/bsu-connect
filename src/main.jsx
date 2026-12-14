@@ -83,7 +83,7 @@ function App(){
     window.addEventListener('session-expired',expired);return ()=>window.removeEventListener('session-expired',expired);
   },[]);
   async function logout(){try{await api('auth/logout',{});sessionStorage.removeItem('bsu-next');location.replace('/login');}catch(e){setError(e.message);}}
-  return <><a className="skipLink" href="#content">Skip to content</a><header><div className="nav"><a className="brand" href="/"><i className="archMark" aria-hidden="true"/><span><strong>BSU Connect</strong><small>Bath Spa RAK student community</small></span></a>
+  return <><a className="skipLink" href="#content">Skip to content</a><header><div className="nav"><a className="brand" href="/"><i className="archMark" aria-hidden="true"/><span><strong>BSU <em>Connect</em></strong><small>Bath Spa RAK</small></span></a>
     {!setup && <nav aria-label="Main navigation"><a href="/" aria-current={path==='/'?'page':undefined}>Marketplace</a>
     <a href="/groups" aria-current={path==='/groups'?'page':undefined}>Outings</a></nav>}
     <div className="navTools"><button type="button" className="motionToggle" disabled={reduced} title={reduced?'Reduced motion is enabled on your device':undefined} aria-pressed={motion && !reduced} onClick={()=>setMotion(!motion)}>Motion <span>{motion && !reduced?'on':'off'}</span></button>

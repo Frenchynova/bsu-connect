@@ -28,10 +28,10 @@ export function animatePass(stage) {
 
   function paint() {
     context.clearRect(0, 0, width, height);
-    stroke('#171C31', 15, 0);
-    stroke('#2446D7', 12, -1);
+    stroke('#293345', 15, 0);
+    stroke('#52312E', 12, -1);
     context.setLineDash([1, 2.5]);
-    stroke('#DEE5FA', 10, -1);
+    stroke('#E1C4A8', 10, -1);
     context.setLineDash([]);
     const roll = Math.atan2(previous.x-end.x, end.y-previous.y) * 180 / Math.PI;
     sleeve.style.transform = 'translate(' + end.x + 'px,' + end.y + 'px) rotate(' + roll + 'deg) rotateY(' + twist + 'deg)';

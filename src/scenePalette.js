@@ -1,8 +1,9 @@
-// Brand colors shared by the marketplace gallery and the outings atlas.
+// Match the printed colors in public/style.css for canvas and 3D materials.
 export const scenePalette = {
-  cobalt: '#2446D7',
-  sand: '#F3E9D7',
-  ink: '#171C31',
-  periwinkle: '#DEE5FA',
-  vermilion: '#B4432A',
+  espresso: '#52312E',
+  kraft: '#E1C4A8',
+  ink: '#293345',
+  paper: '#F7EEE4',
+  panel: '#EFDFD0',
+  rust: '#97412E',
 };

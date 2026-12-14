@@ -1,0 +1,68 @@
+/* Two folded paper bands share a diagonal gap. The same silhouette prints on every pass. */
+.archMark {
+  --mark-leading: currentColor;
+  --mark-trailing: currentColor;
+}
+.archMark::before,
+.archMark::after {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+}
+.archMark::before {
+  background: var(--mark-leading);
+  clip-path: polygon(0 20%, 12% 4%, 70% 4%, 60% 30%, 23% 30%, 23% 61%, 0 88%);
+}
+.archMark::after {
+  background: var(--mark-trailing);
+  clip-path: polygon(100% 12%, 100% 80%, 88% 96%, 30% 96%, 40% 70%, 77% 70%, 77% 39%);
+}
+.nav .brand {
+  gap: clamp(8px, 1.25vw, 14px);
+  min-width: 0;
+}
+.nav .brand .archMark {
+  --mark-leading: var(--paper, #f7eee4);
+  --mark-trailing: var(--kraft, #e1c4a8);
+  width: clamp(36px, 4vw, 48px);
+  height: auto;
+  aspect-ratio: 1;
+  background: var(--espresso, #52312e);
+  border-radius: 11%;
+  flex: 0 0 auto;
+}
+.nav .brand .archMark::before,
+.nav .brand .archMark::after {
+  inset: 21% 16%;
+  transform: none;
+}
+.nav .brand .archMark::after {
+  transition: transform .24s cubic-bezier(.22,.72,.23,1);
+}
+.nav .brand > span {
+  color: inherit;
+}
+.nav .brand strong {
+  font: 700 clamp(19px, 2vw, 29px)/.96 Instrument, "Segoe UI", sans-serif;
+  letter-spacing: -.06em;
+  white-space: nowrap;
+}
+.nav .brand strong em {
+  font: italic 400 1.2em/.78 Print, Georgia, serif;
+  letter-spacing: -.04em;
+}
+.nav .brand small {
+  margin-top: 4px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion=off]) .nav .brand:is(:hover, :focus-visible) .archMark::after {
+    transform: translate(1px, -1.5px);
+  }
+}
+@media (max-width: 400px) {
+  .nav .brand strong { font-size: 19px; }
+  .nav .brand small { font-size: .63rem; }
+}
