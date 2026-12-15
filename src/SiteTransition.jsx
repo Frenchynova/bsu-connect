@@ -1,83 +1,47 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React,{useEffect,useState} from 'react';
 
-const arrivalKey = 'bsu-folio-entered';
-
-function showArrival() {
-  try {
-    return sessionStorage.getItem(arrivalKey) !== 'yes';
-  } catch {
-    return true;
-  }
-}
-
-function rememberArrival() {
-  try {
-    sessionStorage.setItem(arrivalKey, 'yes');
-  } catch {
-    // The current visit can proceed when session storage is unavailable.
-  }
-}
-
-export function Arrival({ready, onEnter}) {
-  const [visible, setVisible] = useState(showArrival);
-  const [leaving, setLeaving] = useState(false);
-  const modal = useRef(null);
-
-  useLayoutEffect(() => {
-    const dialog = modal.current;
-    if (!dialog) return;
-    dialog.showModal();
-    dialog.querySelector('h2')?.focus({preventScroll:true});
-    return () => dialog.close();
-  }, [visible]);
-
-  function dismiss() {
-    modal.current?.close();
-    setVisible(false);
-    document.getElementById('content')?.focus({preventScroll:true});
-  }
-
-  useEffect(() => {
-    if (!visible || !leaving) return;
-    // If the motion preference changes mid-fold, animationend may not fire.
-    const timeout = setTimeout(dismiss, 460);
-    return () => clearTimeout(timeout);
-  }, [visible, leaving]);
-
-  function enter(withSound) {
-    if (leaving) return;
-    rememberArrival();
-    onEnter(withSound);
-    if (document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      dismiss();
-    } else {
-      setLeaving(true);
-    }
-  }
-
-  if (!visible) return null;
-  return <dialog className="siteArrival" ref={modal} data-leaving={leaving} aria-labelledby="arrival-title"
-    onCancel={event => {event.preventDefault(); enter(false);}}
-    onAnimationEnd={event => {
-      if (leaving && event.currentTarget === event.target && event.animationName === 'arrival-depart') dismiss();
-    }}>
-    <div className="siteArrivalContent">
-      <i className="archMark arrivalMark" aria-hidden="true"/>
-      <h2 id="arrival-title" tabIndex={-1}>Quad</h2>
-      <div className="arrivalStatus" data-loading={!ready} role="status">
-        {ready ? 'Bath Spa RAK' : 'Loading Quad…'}
-      </div>
-      <div className="arrivalActions">
-        <button type="button" className="arrivalSound" onClick={() => enter(true)} disabled={!ready || leaving}>Enter with sound</button>
-        <button type="button" onClick={() => enter(false)} disabled={leaving}>Enter quietly</button>
-      </div>
-    </div>
-  </dialog>;
-}
-
-export function RouteLoading({label = 'Opening this page…'}) {
-  return <div className="routeLoading" role="status">
-    <i className="archMark arrivalMark" aria-hidden="true"/>
-    <span>{label}</span>
+// Uncover the page when it's ready. Never trap a visitor behind a sound choice.
+export function Arrival({ready}) {
+  const [visible,setVisible]=useState(()=>!sessionStorage.getItem('clip-entered'));
+  const [leaving,setLeaving]=useState(false);
+  useEffect(()=>{
+    if(!visible)return;
+    sessionStorage.setItem('clip-entered','1');
+    const timer=setTimeout(()=>setLeaving(true),ready?100:1300);
+    return ()=>clearTimeout(timer);
+  },[visible,ready]);
+  useEffect(()=>{
+    if(!leaving)return;
+    const timer=setTimeout(()=>setVisible(false),460);
+    return ()=>clearTimeout(timer);
+  },[leaving]);
+  return visible && <div className="siteArrival" aria-hidden="true" data-leaving={leaving}>
+    <div className="arrivalLockup"><i className="archMark"/>CLIP.</div>
   </div>;
+}
+
+export function RouteLoading({label='Opening this page…'}){
+  return <div className="routeLoading" role="status"><i className="archMark arrivalMark" aria-hidden="true"/>{label}</div>;
+}
+
+export function useReveals(enabled){
+  useEffect(()=>{
+    if(!enabled || !('IntersectionObserver' in window))return;
+    const once=new WeakSet();
+    const reveal=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries)if(isIntersecting){
+        target.classList.add('clipAppears');
+        reveal.unobserve(target);
+      }
+    },{rootMargin:'0px 0px -3% 0px'});
+    function watch(){
+      document.querySelectorAll('main [data-reveal],.profileCover,.profilePreview,.productSpread,.canvasStage,.inboxEvents>li').forEach(el=>{
+        if(!once.has(el)){once.add(el);reveal.observe(el);}
+      });
+    }
+    watch();
+    const changes=new MutationObserver(watch);
+    changes.observe(document.querySelector('main'),{childList:true,subtree:true});
+    return ()=>{changes.disconnect(); reveal.disconnect();};
+  },[enabled]);
 }

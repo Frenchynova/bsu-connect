@@ -27,7 +27,7 @@ function fieldSheet(){
       c.fillStyle=y%7?'#1718210a':'#fff9ec3b';
       c.fillRect(0,y,w,1);
     }
-    c.strokeStyle='#39298632';c.lineWidth=1;
+    c.strokeStyle='#27272129';c.lineWidth=1;
     for(let i=30;i<w;i+=50){c.beginPath();c.moveTo(i,22);c.lineTo(i,h-22);c.stroke();}
     for(let i=26;i<h;i+=50){c.beginPath();c.moveTo(22,i);c.lineTo(w-22,i);c.stroke();}
     c.strokeStyle=scenePalette.espresso;c.strokeRect(18,18,w-36,h-36);
@@ -40,14 +40,14 @@ function fieldSheet(){
     }
     for(let i=0;i<=68;i++){let x=40+i*20;c.fillRect(x,h-18,1,i%5?5:10);}
     c.fillStyle=scenePalette.ink;c.font='bold 52px Arial';c.fillText('Outings',52,h-68);
-    c.font='20px monospace';c.fillText('QUAD  /  RAK',54,h-37);
+    c.font='20px monospace';c.fillText('CLIP  /  RAK',54,h-37);
     c.textAlign='right';c.fillText('SCHEMATIC',w-42,h-39);
     const x=w-85,y=h-125;c.beginPath();c.moveTo(x,y-45);c.lineTo(x-13,y+12);c.lineTo(x,y+3);c.fill();
     c.beginPath();c.moveTo(x,y-45);c.lineTo(x+13,y+12);c.lineTo(x,y+3);c.closePath();c.stroke();
     c.textAlign='center';c.fillText('N',x,y-55);
     const pts=route.getSpacedPoints(90);
     c.beginPath();pts.forEach((p,i)=>{const x=(p.x/width+.5)*w,y=(p.z/depth+.5)*h;i?c.lineTo(x,y):c.moveTo(x,y);});
-    c.strokeStyle='#8775b3';c.lineWidth=18;c.lineJoin='round';c.stroke();c.strokeStyle=scenePalette.panel;c.lineWidth=10;c.stroke();
+    c.strokeStyle='#9c9690';c.lineWidth=18;c.lineJoin='round';c.stroke();c.strokeStyle=scenePalette.panel;c.lineWidth=10;c.stroke();
     c.setLineDash([5,7]);c.strokeStyle=scenePalette.espresso;c.lineWidth=4;c.stroke();
   });
 }
@@ -59,7 +59,7 @@ export function makeAtlas(canvas,items,notify,activate){
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-5,5,3,-3,.1,50);
   const room=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer),environment=pmrem.fromScene(room,.04);
   room.dispose();pmrem.dispose();scene.environment=environment.texture;scene.environmentIntensity=.55;
-  const textures=[],targets=[],brass=new T.MeshStandardMaterial({color:'#b5a4e4',metalness:.72,roughness:.34});
+  const textures=[],targets=[],brass=new T.MeshStandardMaterial({color:'#d4d8d9',metalness:.72,roughness:.34});
   const material=color=>new T.MeshStandardMaterial({color,roughness:.88});
   const board=material(scenePalette.ink),edge=material(scenePalette.espresso),pin=material(scenePalette.rust);
   function mesh(geometry,mat,x,y,z,parent=scene){
@@ -72,10 +72,10 @@ export function makeAtlas(canvas,items,notify,activate){
   plate(width+.174,depth+.174,.015,-.208,edge);
   plate(width+.055,depth+.055,.052,.044,edge);
   const sheet=fieldSheet();textures.push(sheet);sheet.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  const chart=mesh(new T.PlaneGeometry(width,depth),new T.MeshStandardMaterial({map:sheet,color:'#f7f2ff',roughness:.98}),0,.072,0);chart.rotation.x=-Math.PI/2;
+  const chart=mesh(new T.PlaneGeometry(width,depth),new T.MeshStandardMaterial({map:sheet,color:'#f7f5ee',roughness:.98}),0,.072,0);chart.rotation.x=-Math.PI/2;
   // Each ridge is a set of closed die-cut sheets, narrowing toward an off-centre summit.
   function ridge(cx,cz,rx,rz,layers,twist){
-    const colors=['#584592','#6e5ba7','#8976bf','#a794d3','#baace6',scenePalette.panel,scenePalette.kraft];
+    const colors=['#522521','#79241f','#b62821','#d3503e','#df9583',scenePalette.panel,scenePalette.kraft];
     for(let level=0;level<layers;level++){
       const t=level/layers,shape=new T.Shape();
       for(let i=0;i<=128;i++){
@@ -100,7 +100,7 @@ export function makeAtlas(canvas,items,notify,activate){
     }
   }
   const light=new T.DirectionalLight('#fff9ef',2.65);light.position.set(-4,8,3);light.castShadow=true;
-  light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-5,right:5,top:5,bottom:-5});light.shadow.camera.updateProjectionMatrix();light.shadow.normalBias=.008;scene.add(light,new T.HemisphereLight('#f1eaff','#8070a4',1.05));
+  light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-5,right:5,top:5,bottom:-5});light.shadow.camera.updateProjectionMatrix();light.shadow.normalBias=.008;scene.add(light,new T.HemisphereLight('#f7f5ee','#807772',1.05));
   const floor=mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.15}),0,-.295,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
   function uprightDisc(radius,height,mat,x,y,z){return mesh(new T.CylinderGeometry(radius,radius,height,48),mat,x,y,z);}
   const fraction=i=>items.length===1?.5:.055+.89*i/(items.length-1);

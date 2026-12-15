@@ -783,7 +783,7 @@ async function canvasTarget(req, write = false) {
   return {key: `${type}:${id}`, path: `/api/canvas/${type}/${encodeURIComponent(id)}`};
 }
 
-const stickerPresets = new Set(['spark', 'star', 'heart', 'burst', 'image']);
+const stickerPresets = new Set(['spark', 'star', 'heart', 'burst', 'image', 'title']);
 const canvasBackground = {width: 1440, height: 960, label: 'canvas background', limitMB: 2, fit: 'inside'};
 const canvasSticker = {width: 560, height: 560, label: 'sticker image', limitMB: 1, fit: 'inside'};
 const roundCanvas = number => Math.round(number * 100) / 100;
@@ -793,6 +793,10 @@ function canvasSummary(canvas, path) {
   const imageUrl = name => `${path}/image/${name}?v=${revision}`;
   return {
     revision,
+    ...(canvas?.theme && {theme: canvas.theme}),
+    ...(canvas?.font && {font: canvas.font}),
+    ...(canvas?.position && {position: canvas.position}),
+    ...(canvas?.detailsFirst && {detailsFirst:true}),
     color: canvas?.color || null,
     backgroundUrl: canvas?.background ? imageUrl('background') : null,
     stickers: (canvas?.stickers || []).map(({image, ...sticker}) => ({
@@ -804,6 +808,14 @@ function canvasSummary(canvas, path) {
 
 async function canvasChanges(body, current) {
   const { color, background, stickers } = body || {};
+  // Legacy clients omit these keys. Keep the saved style until the owner changes it.
+  const {theme = current?.theme || 'plain', font = current?.font || 'default',
+    position = current?.position || 'middle', detailsFirst = current?.detailsFirst ?? false} = body || {};
+  if (typeof detailsFirst !== 'boolean' || !['plain','press','studio','night'].includes(theme)
+    || !['default','serif','sans','mono'].includes(font)
+    || !['top','middle','bottom'].includes(position)) {
+    fail(400, 'Choose a page style and layout from the editor.');
+  }
   if (color !== null && (typeof color !== 'string' || !/^#[a-f\d]{6}$/i.test(color))) {
     fail(400, 'Choose a canvas colour.');
   }
@@ -812,15 +824,15 @@ async function canvasChanges(body, current) {
   const ids = new Set();
   const layout = [];
   for (const sticker of stickers) {
-    const {id, preset, image, x, y, size} = sticker || {};
+    const {id, preset, image, x, y, size, angle = 0} = sticker || {};
     if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(id) || ids.has(id) || !stickerPresets.has(preset)) {
       fail(400, 'Check the stickers on your canvas.');
     }
-    if (![x,y,size].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || size < 6 || size > 40) {
+    if (![x,y,size,angle].every(Number.isFinite) || Math.abs(angle) > 180 || x < 0 || x > 100 || y < 0 || y > 100 || size < 6 || size > 40) {
       fail(400, 'Keep sticker positions and sizes within the canvas controls.');
     }
     ids.add(id);
-    const saved = {id, preset, x: roundCanvas(x), y: roundCanvas(y), size: roundCanvas(size)};
+    const saved = {id, preset, x: roundCanvas(x), y: roundCanvas(y), size: roundCanvas(size), angle: roundCanvas(angle)};
     if (preset === 'image') {
       saved.image = image === undefined ? previous.get(id)?.image : await resizedWebp(image, canvasSticker);
       if (!saved.image) fail(400, 'Choose an image for this sticker.');
@@ -828,6 +840,7 @@ async function canvasChanges(body, current) {
     layout.push(saved);
   }
   return {
+    theme, font, position, detailsFirst,
     color: color?.toUpperCase() || null,
     background: background === undefined ? current?.background || null
       : background === null ? null : await resizedWebp(background, canvasBackground),

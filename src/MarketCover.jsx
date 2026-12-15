@@ -1,98 +1,139 @@
 import React,{useEffect,useRef,useState} from 'react';
+import {mountClip} from './gallery3d';
 
-const exhibits=[
-  {id:'Art & design',title:'Art & design',meta:'Browse prints and artwork',photo:'/images/elephant-study.webp',alt:'A print of three elephants on a rust hillside'},
-  {id:'Fashion',title:'Fashion',meta:'Browse clothes and accessories',photo:'/images/atelier-rail.webp',alt:'Clothing on a brass rail'},
-  {id:'Food',title:'Food',meta:'Browse food and drinks',photo:'/images/pastry-case.webp',alt:'Chocolate-topped croissants'},
+const departments=[
+  ['Fashion','atelier-rail.webp','Clothing on a brass rail'],
+  ['Art & design','elephant-study.webp','Elephants on a painted hillside'],
+  ['Food','pastry-case.webp','Chocolate-topped croissants']
 ];
-const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const motionOn=()=>!reduced() && document.documentElement.dataset.motion!=='off';
+const indexOf=name=>Math.max(0,departments.findIndex(([label])=>label===name));
+
+function Paperclip({stage}){
+  const canvas=useRef(null);
+  useEffect(()=>{
+    const media=matchMedia('(prefers-reduced-motion: reduce)');
+    const el=stage.current,node=canvas.current;
+    let clip,frame,enabled,visible=true,x=0,y=0;
+    const render=()=>{
+      frame=0;
+      if(!enabled || !visible)return;
+      const progress=Math.min(1,Math.max(0,-el.getBoundingClientRect().top/el.offsetHeight+.16));
+      el.style.setProperty('--fan',progress);
+      el.style.setProperty('--tilt-x',x);
+      el.style.setProperty('--tilt-y',y);
+      clip?.render(x*.45+progress*.95,y*.34);
+    };
+    const schedule=()=>{if(!frame && visible && enabled)frame=requestAnimationFrame(render);};
+    const point=e=>{
+      if(!enabled || e.pointerType==='touch')return;
+      const box=el.getBoundingClientRect();
+      x=(e.clientX-box.left)/box.width-.5;
+      y=(e.clientY-box.top)/box.height-.5;
+      schedule();
+    };
+    const reset=()=>{x=0;y=0;schedule();};
+    const lost=()=>{node.hidden=true;};
+    function sync(){
+      enabled=!media.matches && document.documentElement.dataset.motion!=='off';
+      if(enabled && !clip && !navigator.connection?.saveData){
+        try{clip=mountClip(node);}catch{/* The printed clip remains on the photo. */}
+      }
+      node.hidden=!enabled || !clip;
+      if(!enabled)for(const prop of ['--tilt-x','--tilt-y','--fan'])el.style.removeProperty(prop);
+      else schedule();
+    }
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();});
+    observer.observe(el);
+    el.addEventListener('pointermove',point);
+    el.addEventListener('pointerleave',reset);
+    node.addEventListener('webglcontextlost',lost);
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('bsu-motion-change',sync);
+    media.addEventListener('change',sync);
+    sync();
+    return ()=>{
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      el.removeEventListener('pointermove',point);
+      el.removeEventListener('pointerleave',reset);
+      window.removeEventListener('scroll',schedule);
+      window.removeEventListener('bsu-motion-change',sync);
+      media.removeEventListener('change',sync);
+      node.removeEventListener('webglcontextlost',lost);
+      clip?.dispose();
+    };
+  },[]);
+  return <div className="wireClip" aria-hidden="true">
+    <canvas ref={canvas} width="320" height="530" hidden/>
+    <svg viewBox="0 0 160 265" fill="none">
+      <defs><linearGradient id="metal" x2=".94" y2=".24" spreadMethod="repeat">
+        <stop stopColor="#464649"/><stop offset=".4" stopColor="#f4f4ef"/><stop offset=".6" stopColor="#767478"/><stop offset="1" stopColor="#e0e1e2"/>
+      </linearGradient>
+      <path id="wire" d="M28 177V68a46 46 0 0 1 92 0v125a38 38 0 0 1-76 0V76a30 30 0 0 1 60 0v93"/></defs>
+      <use href="#wire" stroke="#333430" strokeWidth="13"/><use href="#wire" stroke="url(#metal)" strokeWidth="10"/>
+      <use href="#wire" stroke="white" opacity=".66" strokeWidth="2" transform="translate(2 -2)"/>
+    </svg>
+  </div>;
+}
 
 export default function MarketCover({category,browse,onSceneReady,soundCue}){
-  const initial=Math.max(exhibits.findIndex(item=>item.id===category),0);
-  const [index,setIndex]=useState(initial);
-  const [use3D,setUse3D]=useState(()=>matchMedia('(pointer: fine)').matches && motionOn() && !navigator.connection?.saveData);
-  const [ready,setReady]=useState(false),[failed,setFailed]=useState(false);
-  const canvas=useRef(null),engine=useRef(null),selection=useRef(initial),open=useRef(browse),gesture=useRef(null);
-  open.current=browse;
-
-  useEffect(()=>{
-    if(!use3D){onSceneReady?.(true);return;}
-    let active=true;
-    const preference=matchMedia('(prefers-reduced-motion: reduce)');
-    const sync=()=>engine.current?.setMotion(motionOn());
-    function fallback(){if(active){setFailed(true);setReady(false);onSceneReady?.(true);}}
-    import('/campus-counter.js').then(({makeCounter})=>{
-      if(!active)return;
-      engine.current=makeCounter(canvas.current,exhibits,false,next=>{
-        selection.current=next;
-        setIndex(next);
-      },next=>open.current(exhibits[next].id));
-      engine.current.select(selection.current);
-      sync();
-      setReady(true);
-      onSceneReady?.(true);
-    }).catch(fallback);
-    preference.addEventListener('change',sync);
-    window.addEventListener('bsu-motion-change',sync);
-    return ()=>{
-      active=false;
-      preference.removeEventListener('change',sync);
-      window.removeEventListener('bsu-motion-change',sync);
-      engine.current?.dispose();
-      engine.current=null;
-    };
-  },[use3D,onSceneReady]);
-
-  function select(next){
-    const value=(next+exhibits.length)%exhibits.length;
-    selection.current=value;
-    setIndex(value);
-    if(ready)engine.current?.select(value);
+  const [index,setIndex]=useState(indexOf(category)),stage=useRef(null),gesture=useRef(null),swiped=useRef(false);
+  useEffect(()=>{onSceneReady?.(true);},[onSceneReady]);
+  useEffect(()=>{if(departments.some(([label])=>label===category))setIndex(indexOf(category));},[category]);
+  function choose(n){
+    setIndex((n+departments.length)%departments.length);
     soundCue?.('select');
   }
-  const current=exhibits[index];
-  return <section className="quadHero" aria-labelledby="quad-title">
-    <div className="quadIntro">
-      <p className="quadCampus">Bath Spa RAK</p>
-      <h1 id="quad-title">Made<br/><span>here.</span></h1>
-      <p>Student shops and good plans.</p>
-      <div className="quadHeroLinks"><a href="#seller-index">Explore market <span aria-hidden="true">↓</span></a><a href="/groups">Make a plan <span aria-hidden="true">↗</span></a></div>
+  function finish(e){
+    if(!gesture.current)return;
+    const dx=e.clientX-gesture.current.x,dy=e.clientY-gesture.current.y;
+    gesture.current=null;
+    if(Math.abs(dx)>Math.max(26,Math.abs(dy))){
+      swiped.current=true;
+      choose(index+(dx<0?1:-1));
+    }
+  }
+  return <section className="clipHero" aria-labelledby="campus-title">
+    <div className="coverWords">
+      <p className="coverLabel"><span aria-hidden="true">✳</span> Bath Spa University · RAK</p>
+      <h1 id="campus-title">Campus,<br/><em>clipped.</em></h1>
+      <p>Student shops and plans with friends.</p>
+      <a href="#seller-index">Explore market <span aria-hidden="true">↓</span></a>
     </div>
-    <div className="quadGallery" data-ready={ready}>
-      <div className="quadStage counterViewport" tabIndex={0} role="group" aria-label="Market turntable"
-        onKeyDown={event=>{
-          if(event.target!==event.currentTarget || !['ArrowLeft','ArrowRight'].includes(event.key))return;
-          event.preventDefault();select(index+(event.key==='ArrowRight'?1:-1));
+    <div className="desk" ref={stage}>
+      <div className="clippings" role="group" aria-label="Gallery departments"
+        onKeyDown={e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){
+          e.preventDefault();choose(index+(e.key==='ArrowRight'?1:-1));
+        }}}
+        onPointerDown={e=>{
+          if(!e.isPrimary)return;
+          swiped.current=false;
+          gesture.current={x:e.clientX,y:e.clientY};
+          e.target.setPointerCapture?.(e.pointerId);
         }}
-        onPointerDown={event=>{
-          if(event.isPrimary && event.pointerType==='touch' && !ready)gesture.current={x:event.clientX,y:event.clientY};
-        }}
-        onPointerCancel={()=>{gesture.current=null;}}
-        onPointerUp={event=>{
-          if(!gesture.current)return;
-          const dx=event.clientX-gesture.current.x,dy=event.clientY-gesture.current.y;
-          gesture.current=null;
-          if(Math.abs(dx)>Math.max(32,Math.abs(dy)))select(index+(dx<0?1:-1));
-        }}>
-        <div className="quadPlinth" aria-hidden="true"/>
-        {use3D && !failed && <canvas ref={canvas} aria-hidden="true" style={{visibility:ready?'visible':'hidden'}} onWebGLContextLost={()=>{
-          setFailed(true);setReady(false);onSceneReady?.(true);
-        }}/>}
-        {!ready && <div className="quadPrints">
-          {exhibits.map((item,number)=><figure key={item.id} data-slot={(number-index+exhibits.length)%exhibits.length}>
-            <img src={item.photo} alt={number===index?item.alt:''} loading={number===0?'eager':'lazy'} draggable="false"/>
-            <figcaption aria-hidden="true">{item.title}</figcaption>
-          </figure>)}
-        </div>}
+        onPointerCancel={()=>{gesture.current=null;}} onPointerUp={finish}>
+        {departments.map(([label,photo,alt],i)=>
+          <button key={label} data-slot={(i-index+departments.length)%departments.length} type="button"
+            className="clipPhoto" aria-label={i===index?'Browse '+label:label}
+            onClick={e=>{if(swiped.current && e.detail)return; i===index?browse(label):choose(i);}}>
+            <img draggable="false" fetchPriority={i===index?'high':'auto'} src={'/images/'+photo} alt={alt}/>
+            <span>{label} <b aria-hidden="true">↗</b></span>
+          </button>)}
+        <Paperclip stage={stage}/>
+        <svg className="seal" aria-hidden="true" viewBox="0 0 120 120">
+          <path d="M60 0 70 13 83 5 87 21 103 17 101 34 116 38 108 51 120 60 108 69 116 82 101 86 103 103 87 99 83 115 70 107 60 120 50 107 37 115 33 99 17 103 19 86 4 82 12 69 0 60 12 51 4 38 19 34 17 17 33 21 37 5 50 13Z" fill="currentColor"/>
+          <g fill="none" stroke="#fffdf5" strokeWidth="5" strokeLinecap="round">
+            <path d="M32 62C39 94 79 99 89 59M47 40v12m24-12v12"/>
+          </g>
+        </svg>
       </div>
-      <div className="quadGalleryTools">
-        <div role="group" aria-label="Gallery departments">
-          {exhibits.map((item,number)=><button type="button" aria-pressed={number===index} key={item.id} onClick={()=>select(number)}>{item.title}</button>)}
-        </div>
-        <button className="quadBrowse" type="button" onClick={()=>browse(current.id)}>Browse {current.title} <span aria-hidden="true">↗</span></button>
-        {!use3D && <button className="quadDimension" type="button" onClick={()=>setUse3D(true)}>Explore in 3D</button>}
-        {failed && <span className="srOnly" role="status">3D is unavailable. The market choices still work.</span>}
+      <a className="outingStub" href="/groups" onClick={()=>soundCue?.('page')}>
+        <span><small>BSU · RAK</small>Outings ↗</span><i aria-hidden="true"/>
+      </a>
+      <div className="browsePrints">
+        <button type="button" aria-label="Previous photo" onClick={()=>choose(index-1)}>←</button>
+        <span aria-live="polite">0{index+1} <i aria-hidden="true"/> 03 <span className="srOnly">{departments[index][0]}</span></span>
+        <button type="button" aria-label="Next photo" onClick={()=>choose(index+1)}>→</button>
       </div>
     </div>
   </section>;

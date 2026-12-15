@@ -1,12 +1,33 @@
-import React,{useEffect,useId,useRef,useState} from 'react';
+import React,{useEffect,useId,useReducer,useRef,useState} from 'react';
 import {api} from './ui';
 
 const imageTypes=['image/jpeg','image/png','image/webp'];
 const mebibyte=1024*1024;
 const limit=6;
-const presets={spark:'Spark',star:'Star',heart:'Heart',burst:'Burst'};
-const isCustomized=canvas=>Boolean(canvas?.color || canvas?.backgroundUrl || canvas?.stickers.length);
+const presets={spark:'Spark',star:'Star',heart:'Heart',burst:'Burst',title:'Name tag'};
+const templates={
+  plain:{name:'Blank',font:'default',color:null,art:[]},
+  press:{name:'Newsprint',font:'serif',color:'#e1ddcf',art:[['star',70,43,20,18],['title',48,50,38,-7]]},
+  studio:{name:'Postcard',font:'sans',color:'#a51e17',art:[['heart',28,43,17,-20],['title',53,56,33,9]]},
+  night:{name:'Midnight',font:'mono',color:'#1e222a',art:[['spark',64,38,17,10],['title',44,56,35,-4]]},
+};
+const hasArt=canvas=>Boolean(canvas?.color || (canvas?.background===undefined?canvas?.backgroundUrl:canvas.background) || canvas?.stickers.length);
+const isCustomized=canvas=>hasArt(canvas) || (canvas?.font && canvas.font!=='default') || (canvas?.theme && canvas.theme!=='plain');
 const percentage=(value,min=0,max=100)=>Math.round(Math.min(max,Math.max(min,value))*100)/100;
+
+// A drag or slider gesture is a single edit. Immutable snapshots share image data.
+function history(state,action){
+  const {past,draft,future}=state;
+  switch(action.type){
+    case 'open':return {past:[],draft:action.canvas,future:[]};
+    case 'undo':return {past:past.slice(0,-1),draft:past.at(-1),future:[draft,...future]};
+    case 'redo':return {past:[...past,draft],draft:future[0],future:future.slice(1)};
+    case 'edit':return {
+      past:action.batch && state.batch===action.batch?past:[...past.slice(-19),draft],
+      draft:action.update(draft),future:[],batch:action.batch,
+    };
+  }
+}
 
 function readImage(file){
   return new Promise((resolve,reject)=>{
@@ -21,12 +42,13 @@ function stickerId(){
   return 's-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),byte=>byte.toString(16).padStart(2,'0')).join('');
 }
 
-function Artwork({sticker}){
+function Artwork({sticker,title}){
   if(sticker.preset==='image')return <img src={sticker.image || sticker.imageUrl} alt="" draggable="false"/>;
+  if(sticker.preset==='title')return <span className="canvasNameTag" style={{fontSize:Math.min(22,145/Math.max(1,title?.length || 0))+'cqw'}}>{title}</span>;
   return <span className="canvasStickerShape" data-preset={sticker.preset}>{sticker.preset==='heart'?'♥︎':sticker.preset==='spark'?'✦':null}</span>;
 }
 
-function CanvasSurface({canvas,edit,selected,onSelect,onMove,help,disabled}){
+function CanvasSurface({canvas,edit,selected,onSelect,onMove,help,disabled,title}){
   const stage=useRef(null);
   const gesture=useRef(null);
   const placement=useRef(null);
@@ -77,8 +99,8 @@ function CanvasSurface({canvas,edit,selected,onSelect,onMove,help,disabled}){
     }}>
     {background && <img className="canvasBackdrop" src={background} alt="" draggable="false"/>}
     {canvas.stickers.map((sticker,index)=>{
-      const style={left:sticker.x+'%',top:sticker.y+'%',width:sticker.size+'%'};
-      if(!edit)return <span className="canvasSticker" style={style} key={sticker.id}><Artwork sticker={sticker}/></span>;
+      const style={left:sticker.x+'%',top:sticker.y+'%',width:sticker.size+'%',transform:'translate(-50%,-50%) rotate('+(sticker.angle||0)+'deg)'};
+      if(!edit)return <span className="canvasSticker" style={style} key={sticker.id}><Artwork sticker={sticker} title={title}/></span>;
       const label=(presets[sticker.preset] || 'Image')+' sticker '+(index+1);
       return <button className="canvasSticker" type="button" key={sticker.id} style={style}
         aria-label={label} aria-describedby={help} aria-pressed={selected===sticker.id} disabled={disabled}
@@ -87,7 +109,7 @@ function CanvasSurface({canvas,edit,selected,onSelect,onMove,help,disabled}){
         onLostPointerCapture={()=>{gesture.current=null;}}
         onKeyDown={event=>moveByKey(event,sticker)} onFocus={()=>onSelect(sticker.id)}
         onClick={()=>onSelect(sticker.id)}>
-        <Artwork sticker={sticker}/>
+        <Artwork sticker={sticker} title={title}/>
       </button>;
     })}
   </div>;
@@ -103,9 +125,21 @@ function Upload({label,onChange,disabled}){
   </label>;
 }
 
-export default function PageCanvas({kind,id,editable=false}){
+export default function PageCanvas({kind,id,editable=false,title='CLIP',children}){
   const [canvas,setCanvas]=useState(null);
-  const [draft,setDraft]=useState(null);
+  const [{draft,past,future},dispatch]=useReducer(history,{draft:null,past:[],future:[]});
+  const [preview,setPreview]=useState(false);
+  const batch=useRef(0);
+  const panel=useRef(null);
+  const beginGesture=()=>{batch.current++;};
+  function edit(update,merge=false){
+    dispatch({type:'edit',update,batch:merge?batch.current:0});
+  }
+  function change(fields,merge=false){edit(current=>({...current,...fields}),merge);}
+  function setDraft(canvas){
+    dispatch({type:'open',canvas});
+    setPreview(false);
+  }
   const [selected,setSelected]=useState('');
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
@@ -142,14 +176,32 @@ export default function PageCanvas({kind,id,editable=false}){
     requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}));
   }
   function updateSticker(sticker,change){
-    setDraft(current=>({...current,stickers:current.stickers.map(item=>item.id===sticker?{...item,...change}:item)}));
+    edit(current=>({...current,stickers:current.stickers.map(item=>item.id===sticker?{...item,...change}:item)}),true);
   }
   function addSticker(preset,image){
     if(draft.stickers.length>=limit)return;
     const id=stickerId();
     const offset=draft.stickers.length*4;
-    setDraft(current=>({...current,stickers:[...current.stickers,{id,preset,image,x:42+offset,y:39+offset,size:16}]}));
+    edit(current=>({...current,stickers:[...current.stickers,{id,preset,image,x:42+offset,y:39+offset,size:preset==='title'?32:16}]}));
     setSelected(id);
+  }
+  function applyTemplate(theme){
+    const {color,font,art}=templates[theme];
+    const keep=draft.stickers.filter(item=>!item.id.startsWith('template-'));
+    const pieces=art.slice(0,limit-keep.length).map(([preset,x,y,size,angle])=>({id:'template-'+preset,preset,x,y,size,angle}));
+    change({theme,color,font,stickers:[...pieces,...keep]});
+    setSelected(pieces.at(-1)?.id || '');
+  }
+  function moveLayer(offset){
+    const stickers=[...draft.stickers];
+    const index=stickers.findIndex(s=>s.id===selected);
+    const [item]=stickers.splice(index,1);
+    stickers.splice(index+offset,0,item);
+    change({stickers});
+  }
+  function place(position){
+    change({position});
+    requestAnimationFrame(()=>panel.current?.scrollIntoView({block:'nearest'}));
   }
   async function chooseImage(file,background){
     const max=background?2:1;
@@ -161,7 +213,7 @@ export default function PageCanvas({kind,id,editable=false}){
     setReading(true);
     try{
       const image=await readImage(file);
-      if(background)setDraft(current=>({...current,background:image}));
+      if(background)change({background:image});
       else addSticker('image',image);
     }catch(error){setError(error.message);}
     finally{setReading(false);}
@@ -171,9 +223,9 @@ export default function PageCanvas({kind,id,editable=false}){
     if(busy || reading)return;
     setBusy(true);
     setError('');
-    const {revision,color,background,stickers}=draft;
+    const {revision,color,background,stickers,theme,font,position,detailsFirst}=draft;
     try{
-      const next=await api(url,{revision,color,background,stickers:stickers.map(({id,preset,image,x,y,size})=>({id,preset,image,x,y,size}))});
+      const next=await api(url,{revision,color,background,theme,font,position,detailsFirst,stickers:stickers.map(({id,preset,image,x,y,size,angle})=>({id,preset,image,x,y,size,angle}))});
       setCanvas(next);
       setNotice('Canvas saved.');
       close();
@@ -181,30 +233,73 @@ export default function PageCanvas({kind,id,editable=false}){
     finally{setBusy(false);}
   }
 
-  if(!editable && !isCustomized(canvas))return null;
-  if(!canvas && !error)return null;
   const current=draft || canvas;
   const sticker=draft?.stickers.find(item=>item.id===selected);
+  const layer=draft?.stickers.indexOf(sticker);
   const blocked=busy || reading;
-  return <section className="pageCanvas" aria-labelledby={labelId}>
+  const [header,...sections]=React.Children.toArray(children);
+  const position=current?.position || 'middle';
+  const editor=editable && Boolean(canvas || error);
+  const showArtwork=(draft && !preview) || hasArt(current);
+  const drawing=(editor || showArtwork) && <section key="art" ref={panel} className={'pageCanvas'+(editor?'':' canvasPublic')}
+    onPointerDownCapture={beginGesture} onKeyDownCapture={beginGesture} aria-labelledby={labelId}>
     <div className="canvasHeading">
-      <h2 ref={heading} id={labelId} tabIndex={-1}>Canvas</h2>
+      <h2 ref={heading} id={labelId} tabIndex={-1} className={editor?'':'srOnly'}>Canvas</h2>
       {editable && canvas && !draft && <button ref={trigger} className="plain" type="button" onClick={start}>
         {isCustomized(canvas)?'Edit canvas':'Design canvas'}
       </button>}
+      {draft && <div className="canvasTools">
+        {!preview && <>
+          <button type="button" className="back" disabled={blocked || !past.length} onClick={()=>dispatch({type:'undo'})}>Undo</button>
+          <button type="button" className="back" disabled={blocked || !future.length} onClick={()=>dispatch({type:'redo'})}>Redo</button>
+        </>}
+        <button type="button" className="plain" disabled={blocked} aria-pressed={preview}
+          onClick={()=>setPreview(!preview)}>{preview?'Back to editing':'Preview'}</button>
+      </div>}
     </div>
-    {current && (draft || isCustomized(canvas)) && <CanvasSurface canvas={current} edit={Boolean(draft)} selected={selected}
+    {showArtwork && <CanvasSurface canvas={current} title={title} edit={Boolean(draft && !preview)} selected={sticker?.id}
       onSelect={setSelected} onMove={updateSticker} help={helpId} disabled={blocked}/>}
     {draft && <form className="canvasEditor" onSubmit={save}>
-      {draft.stickers.length>0 && <p id={helpId} className="canvasHint">Move the selected sticker by dragging, tapping the canvas or using arrow keys.</p>}
       <fieldset disabled={blocked}>
+        {!preview && <>
+        {draft.stickers.length>0 && <p id={helpId} className="canvasHint">Drag, tap to place or use the arrow keys.</p>}
+        {sticker && <div className="canvasSelection">
+          <label>Sticker size <input type="range" min="6" max="40" value={sticker.size}
+            onChange={event=>updateSticker(sticker.id,{size:Number(event.target.value)})}/></label>
+          <label>Rotate <input type="range" min="-180" max="180" value={sticker.angle||0}
+            onChange={event=>updateSticker(sticker.id,{angle:Number(event.target.value)})}/></label>
+          <div className="canvasTools">
+            <button type="button" className="back" disabled={!layer} onClick={()=>moveLayer(-1)}>Backward</button>
+            <button type="button" className="back" disabled={layer===draft.stickers.length-1} onClick={()=>moveLayer(1)}>Forward</button>
+            <button type="button" className="back" onClick={()=>{
+              change({stickers:draft.stickers.filter(item=>item.id!==selected)});
+              setSelected('');
+            }}>Remove sticker</button>
+          </div>
+        </div>}
+        <div className="canvasChoices">
+          <label>Template<select value={draft.theme || 'plain'} onChange={event=>applyTemplate(event.target.value)}>
+            {Object.entries(templates).map(([id,{name}])=><option key={id} value={id}>{name}</option>)}
+          </select></label>
+          <label>Heading font<select value={draft.font || 'default'} onChange={event=>change({font:event.target.value})}>
+            <option value="default">Original</option><option value="serif">Gloock</option>
+            <option value="sans">Bricolage</option><option value="mono">Mono</option>
+          </select></label>
+          <label>Show canvas<select value={position} onChange={event=>place(event.target.value)}>
+            <option value="top">At the top</option><option value="middle">{draft.detailsFirst?'After details':'After intro'}</option>
+            {(sections.length>0 || position==='bottom') && <option value="bottom">At the end</option>}
+          </select></label>
+        </div>
+        {sections.length>0 && <label className="canvasOrder"><input type="checkbox" checked={!!draft.detailsFirst}
+          onChange={event=>change({detailsFirst:event.target.checked})}/>
+          {kind==='shop'?'Show products before the shop intro':'Show details before the campus pass'}</label>}
         <div className="canvasToolGrid">
           <div className="canvasToolSet" role="group" aria-label="Canvas background">
             <label className="canvasColor">Background <input type="color" value={draft.color || '#F6F0E6'}
-              onChange={event=>setDraft({...draft,color:event.target.value})}/></label>
+              onChange={event=>change({color:event.target.value},true)}/></label>
             <Upload label="Upload background" onChange={file=>chooseImage(file,true)}/>
             {(draft.color || draft.background || (draft.background===undefined && draft.backgroundUrl)) && <button type="button" className="back"
-              onClick={()=>setDraft({...draft,color:null,background:null})}>Reset background</button>}
+              onClick={()=>change({color:null,background:null})}>Reset background</button>}
           </div>
           <div className="canvasToolSet" role="group" aria-label="Canvas stickers">
             <select aria-label="Add a sticker" value="" disabled={draft.stickers.length>=limit}
@@ -216,14 +311,7 @@ export default function PageCanvas({kind,id,editable=false}){
             {draft.stickers.length>=limit && <small>6 stickers maximum.</small>}
           </div>
         </div>
-        {sticker && <div className="canvasSelection">
-          <label>Sticker size <input type="range" min="6" max="40" value={sticker.size}
-            onChange={event=>updateSticker(sticker.id,{size:Number(event.target.value)})}/></label>
-          <button type="button" className="back" onClick={()=>{
-            setDraft({...draft,stickers:draft.stickers.filter(item=>item.id!==selected)});
-            setSelected('');
-          }}>Remove sticker</button>
-        </div>}
+        </>}
         <div className="canvasActions">
           <button type="submit">{busy?'Saving…':'Save canvas'}</button>
           <button type="button" className="plain" onClick={close}>Cancel</button>
@@ -233,4 +321,12 @@ export default function PageCanvas({kind,id,editable=false}){
     {error && <div role="alert"><p>{error}</p>{!canvas && <button type="button" className="plain" onClick={()=>setAttempt(attempt+1)}>Retry</button>}</div>}
     {notice && <p className="canvasNotice" role="status">{notice}</p>}
   </section>;
+  // Keep all sections mounted while moving the canvas so unsaved forms survive.
+  const content=[
+    <React.Fragment key="intro">{header}</React.Fragment>,
+    <React.Fragment key="details">{sections}</React.Fragment>,
+  ];
+  if(current?.detailsFirst)content.reverse();
+  content.splice({top:0,middle:1,bottom:2}[position],0,drawing);
+  return <div className="canvasPage" data-theme={current?.theme} data-font={current?.font}>{content}</div>;
 }

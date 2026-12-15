@@ -1,6 +1,2 @@
-import {makeGallery} from './gallery3d';
-import {makeAtlas} from './outingAtlas';
-
-export function makeCounter(canvas, items, outing, notify, activate) {
-  return (outing ? makeAtlas : makeGallery)(canvas, items, notify, activate);
-}
+// Keep Three.js off the main page. Only the optional Outings map needs it.
+export {makeAtlas as makeCounter} from './outingAtlas';

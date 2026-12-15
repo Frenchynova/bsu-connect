@@ -10,6 +10,77 @@ const dubaiDate=new Intl.DateTimeFormat('en-GB',{month:'short',day:'numeric',tim
 const dubaiInputTime=value=>new Date(new Date(value).getTime()+4*60*60*1000).toISOString().slice(0,16);
 const toUTC=value=>new Date(value+'+04:00').toISOString();
 const displayTime=value=>dubaiDateTime.format(new Date(value))+' GST';
+const spots=[
+  {name:'Jebel Jais',idea:'Mountain drive',detail:'Views'},
+  {name:'Al Qawasim Corniche',idea:'Sunset walk',detail:'Waterfront'},
+  {name:'Al Jazeera Al Hamra',idea:'Photo walk',detail:'Heritage'}
+];
+
+// Build calendar keys in Dubai time regardless of the device's timezone.
+function PlanCalendar({plans,day,choose}){
+  const today=dubaiInputTime(Date.now()).slice(0,10);
+  const [cursor,setCursor]=useState(()=>new Date((day || today).slice(0,7)+'-01T00:00Z'));
+  const year=cursor.getUTCFullYear(),month=cursor.getUTCMonth();
+  const shift=delta=>{
+    choose('');
+    setCursor(new Date(Date.UTC(year,month+delta,1)));
+  };
+  const count=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+  const monthLabel=cursor.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+  const byDate=new Map();
+  for(const item of plans){
+    const key=dubaiInputTime(item.time).slice(0,10);
+    if(!byDate.has(key))byDate.set(key,[]);
+    byDate.get(key).push(item);
+  }
+  const prefix=cursor.toISOString().slice(0,7);
+  const active=day || (today.startsWith(prefix)?today:'');
+  const entries=active?(byDate.get(active) || []):plans.filter(item=>dubaiInputTime(item.time).startsWith(prefix));
+  return <section className="planCalendar" aria-label="Outings calendar">
+    <div className="calendarHeader">
+      <h2 aria-live="polite">{monthLabel}</h2>
+      <button type="button" aria-label="Previous month" onClick={()=>shift(-1)}>←</button>
+      <button type="button" aria-label="Next month" onClick={()=>shift(1)}>→</button>
+    </div>
+    <div className="monthGrid">
+      {['Mo','Tu','We','Th','Fr','Sa','Su'].map(label=><span key={label}>{label}</span>)}
+      {Array.from({length:count},(_,i)=>{
+        const key=cursor.toISOString().slice(0,8)+String(i+1).padStart(2,'0');
+        const n=byDate.get(key)?.length;
+        return <button type="button" key={key} disabled={key<today} aria-pressed={key===active}
+          aria-label={(i+1)+' '+monthLabel+(n?', '+n+' scheduled':'')} data-booked={Boolean(n)}
+          aria-current={key===today?'date':undefined} style={i===0?{gridColumnStart:(cursor.getUTCDay()+6)%7+1}:undefined}
+          onClick={()=>choose(key)}>{i+1}</button>;
+      })}
+    </div>
+    <div className="calendarPlans" aria-live="polite">
+      <small>{active===today?'Today':active?dubaiDate.format(new Date(active)):monthLabel} · GST</small>
+      {entries.map(item=><a key={item.id} href={item.href}>
+        <strong>{item.title} ↗</strong><span>{item.kind==='poll'?'Poll · ':''}{item.groupName} · {active?dubaiInputTime(item.time).slice(11):displayTime(item.time)}</span>
+      </a>)}
+      {!entries.length && <span>No plans yet</span>}
+    </div>
+  </section>;
+}
+
+function Postcard({index}){
+  return <svg viewBox="0 0 360 155" aria-hidden="true">
+    <circle cx={index===2?72:256} cy="63" r="44" fill="var(--sun)"/>
+    {index===0?<g>
+      <path fill="var(--ridge)" d="M0 97L41 45L57 54L74 41L114 85L164 16L218 79L224 67L270 113L323 70L360 99V155H0Z"/>
+      <path fill="var(--near)" d="M0 155V122L66 79L105 110L158 45L136 106L164 98L203 127L275 79L302 88L360 37V155Z"/>
+      <path d="M130 159Q247 132 169 129T224 117" fill="none" stroke="var(--sky)" strokeWidth="3"/>
+    </g>:index===1?<g>
+      <path fill="var(--ridge)" d="M0 89Q50 55 119 92T253 91T360 80V155H0Z"/>
+      <path fill="var(--near)" d="M0 109H360V155H0Z M95 104L131 25V104Z M135 44L160 104H135Z"/>
+      {[119,127,135,143,151].map((y,i)=><path key={y} stroke="var(--sky)" strokeWidth="2" d={'M'+(195+i*6)+' '+y+'h'+(120-i*14)}/>)}
+    </g>:<g>
+      <path fill="var(--ridge)" d="M0 91H45V70H109V107H133V49H210V103H248V79H323V90H360V155H0Z"/>
+      <path fill="var(--near)" d="M0 155V119H81V94H163V118H199V41H211V25H223V41H235V25H247V41H259V25H271V115H310V106H360V155Z"/>
+      <path fill="var(--sky)" d="M224 155V113Q235 94 246 113V155Z M216 59H223V78H216Z M246 59H253V78H246Z"/>
+    </g>}
+  </svg>;
+}
 
 function PollForm({save,cancel,visit,visitUnavailable,poll}){
   const [count,setCount]=useState(poll?.options.length || 2);
@@ -32,6 +103,16 @@ export default function Groups({ user, signIn }) {
   const params=new URLSearchParams(location.search);
   const visitId=params.get('visit'),groupId=params.get('id'),outingId=params.get('outing');
   const invitesHref='/groups?view=inbox&tab=invites'+(visitId?'&visit='+encodeURIComponent(visitId):'');
+  const [day,setDay]=useState(()=>{
+    const value=params.get('day');
+    if(!/^\d{4}-\d\d-\d\d$/.test(value) || value<dubaiInputTime(Date.now()).slice(0,10))return '';
+    const date=new Date(value);
+    return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value)?value:'';
+  });
+  const [picked,setPicked]=useState(()=>spots.find(s=>s.name===params.get('spot')));
+  const soon=dubaiInputTime(Date.now()+30*60*1000);
+  const suggestion=!day?'':day+'T17:00'>soon?day+'T17:00':soon.startsWith(day)?soon:'';
+  const planQuery=()=>new URLSearchParams({action:'plan',...(picked && {spot:picked.name}),...(day && {day})});
   const [ticket,setTicket]=useState('');
   const [visit,setVisit]=useState(null),[past,setPast]=useState(false);
   const [groups, setGroups] = useState([]);
@@ -59,7 +140,7 @@ export default function Groups({ user, signIn }) {
         setVisit(product || null);
         if(selectedGroup){
           setGroup(selectedGroup);
-          setForm(visitId?'poll':'');
+          setForm(visitId?'poll':params.get('action')==='plan'?'outing':'');
         }
       }).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setOpening(false);});
     }
@@ -88,12 +169,20 @@ export default function Groups({ user, signIn }) {
         }));
         return [...plans,...polls];
       });
-      const list=summaries.filter(item=>item.time).sort((a,b)=>a.time.localeCompare(b.time)).slice(0,3);
+      const list=summaries.filter(item=>item.time).sort((a,b)=>a.time.localeCompare(b.time));
       if(active)setFeatured(list.map(item=>({...item,open:()=>location.assign(item.href)})));
     });
     return ()=>{active=false;};
   },[groups,group?.id,user]);
-  function startGroup(){if(!user)return signIn('/groups?action=create');setForm('create');}
+  function startGroup(){
+    if(!user){
+      const query=planQuery();
+      query.set('action','create');
+      return signIn('/groups?'+query);
+    }
+    setForm('create');
+    document.querySelector('#new-group input')?.focus();
+  }
   useEffect(()=>{
     if(form==='create')document.querySelector('#new-group input')?.focus();
   },[form,opening]);
@@ -102,7 +191,7 @@ export default function Groups({ user, signIn }) {
     {id:'join',title:'Join with a code',pin:'Join',open:()=>location.assign(invitesHref)},
     {id:'inbox',title:'Open inbox',pin:'Inbox',open:()=>location.assign('/groups?view=inbox')}
   ];
-  const stations=featured.length?featured:actions;
+  const stations=featured.length?featured.slice(0,3):actions;
   useEffect(()=>{
     if(!group || !location.hash)return;
     const target=document.getElementById(location.hash.slice(1));
@@ -113,7 +202,8 @@ export default function Groups({ user, signIn }) {
   async function open(id) { setGroup(await api('groups/' + id)); setForm(''); setError(''); }
   async function changeGroup(fields) {
     const group = await api('groups', fields);
-    const destination=new URLSearchParams({id:group.id});
+    const destination=picked || day?planQuery():new URLSearchParams();
+    destination.set('id',group.id);
     if(visitId)destination.set('visit',visitId);
     location.replace('/groups?'+destination);
   }
@@ -202,8 +292,8 @@ export default function Groups({ user, signIn }) {
       {form === 'outing'  && <Form key={editing?._id || 'new'} title={editing?'Edit outing':'Plan an outing'} submit="Save plan" cancel={() => setForm('')} onSave={async f => {
         await api('groups/' + group.id + '/outings'+(editing?'/'+editing._id+'/edit':''), { ...f, time:toUTC(f.time) });
         setForm(''); await open(group.id);
-      }}><Field label="Outing name" name="title" maxLength={80} defaultValue={editing?.title}/><Field label="Meeting place" name="place" maxLength={140} defaultValue={editing?.place}/>
-      <Field label="Meeting note" name="note" required={false} maxLength={200} defaultValue={editing?.note}/><Field label="Dubai date and time (GST, UTC+4)" name="time" type="datetime-local" min={dubaiInputTime(Date.now())} defaultValue={editing?dubaiInputTime(editing.time):''}/></Form>}
+      }}><Field label="Outing name" name="title" maxLength={80} defaultValue={editing?.title ?? picked?.idea}/><Field label="Meeting place" name="place" maxLength={140} defaultValue={editing?.place ?? picked?.name}/>
+      <Field label="Meeting note" name="note" required={false} maxLength={200} defaultValue={editing?.note}/><Field label="Dubai date and time (GST, UTC+4)" name="time" type="datetime-local" min={dubaiInputTime(Date.now())} defaultValue={editing?dubaiInputTime(editing.time):suggestion}/></Form>}
       {!outingId && <button className="back" onClick={()=>setPast(!past)}>{past?'Upcoming plans':'Past and cancelled plans'}</button>}
       {!visibleOutings.length && !visiblePolls.length && <p className="empty">{outingId?'Outing unavailable.':past?'No past plans.':'No upcoming outings.'}</p>}
       {visibleOutings.map(o => <article className={'outing'+(ticket===o._id?' newTicket':'')} key={o._id}><small>{displayTime(o.time)}</small>
@@ -228,7 +318,7 @@ export default function Groups({ user, signIn }) {
     </> : <>
       <CounterScene items={stations}/>
       {!user && groupId && <button onClick={()=>signIn(location.pathname+location.search+location.hash)}>Sign in to open this group</button>}
-      {user && <section className="tripGroups" aria-labelledby="my-groups">
+      {user && <div className="tripPlanner"><section className="tripGroups" aria-labelledby="my-groups">
         <div className="row"><h2 id="my-groups">My groups</h2><nav className="tripLinks" aria-label="Group actions">
           {featured.length>0 && <button type="button" className="plain" onClick={startGroup}>Create group</button>}
           <a href={invitesHref}>Invites</a><a href="/groups?view=inbox">Inbox</a>
@@ -238,6 +328,26 @@ export default function Groups({ user, signIn }) {
         </Form></div>}
         {groups.length ? <div className="groupDirectory">{groups.map(g => <a key={g.id} href={'/groups?id='+g.id+(visit?'&visit='+encodeURIComponent(visit._id):'')}><i aria-hidden="true">{g.name.trim().slice(0,1)}</i><strong>{g.name}</strong><b aria-hidden="true">↗</b></a>)}</div>
           : !error && form!=='create' && <p className="empty">No groups yet.</p>}
+      </section>
+      <PlanCalendar plans={featured} day={day} choose={setDay}/></div>}
+      <section className="tripSpots" aria-labelledby="trip-ideas" data-reveal="">
+        <h2 id="trip-ideas">Around RAK</h2>
+        <div className="spotCards">{spots.map((spot,i)=><button key={spot.name} type="button" aria-pressed={picked===spot}
+          onClick={()=>setPicked(picked===spot?null:spot)}>
+          <Postcard index={i}/><span>{spot.detail} / {spot.idea}</span><strong>{spot.name}{'\u00a0'}{picked===spot?'✓':'↗'}</strong>
+        </button>)}</div>
+      </section>
+      {(picked || day) && form!=='create' && <section className="planPicker" aria-label="Start an outing">
+        <strong>{picked?.name || 'Plan an outing'}{day && ' · '+dubaiDate.format(new Date(day))}</strong>
+        {groups.length?<form onSubmit={e=>{
+          e.preventDefault();
+          const query=planQuery();
+          query.set('id',new FormData(e.currentTarget).get('group'));
+          location.assign('/groups?'+query);
+        }}><select name="group" aria-label="Plan with group" required>
+          {groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}
+        </select><button>Plan outing</button></form>:<button type="button" onClick={startGroup}>{user?'Create group':'Sign in to plan'}</button>}
+        <button type="button" aria-label="Clear plan selection" onClick={()=>{setDay('');setPicked(null);}}>×</button>
       </section>}
     </>}
   </>;

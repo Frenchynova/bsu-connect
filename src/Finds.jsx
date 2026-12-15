@@ -4,7 +4,7 @@ import {ProductPhoto} from './Interactions';
 export const productUrl=p=>'/?shop='+encodeURIComponent(p.shop)+'&product='+encodeURIComponent(p._id);
 
 function MissingPhoto({name}) {
-  return <div className="missingPhoto"><i className="archMark" aria-hidden="true"/><span aria-hidden="true">{name.trim().slice(0,1)}</span><small>No photo provided</small></div>;
+  return <div className="missingPhoto"><span aria-hidden="true">{name.trim().slice(0,1)}</span><small>No photo provided</small></div>;
 }
 export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref}){
   const [mode,setMode]=useState(''),[groups,setGroups]=useState([]),[message,setMessage]=useState('');
@@ -95,12 +95,14 @@ export function LoadMore({shelf,pagination,onLoad}){
 export function Finds({page,failed,filters,href,pagination,loadMore}){
   const {available,budget}=filters;
   return <section className="finds marketShelf" aria-labelledby="market-products">
-    <div className="marketShelfHeading">
-      <div><h2 id="market-products">Products</h2>{page && <p role="status">{page.items.length} {page.items.length===1?'result':'results'}</p>}</div>
+    <div className="marketShelfHeading" data-reveal="">
+      <h2 id="market-products">Products</h2>{page && <p role="status">{page.items.length}{page.next?'+':''}<span className="srOnly"> results</span></p>}
     </div>
-    {page ? page.items.length ? <div className="findGrid">{page.items.map(product=><a key={product._id} href={href(product)}>
-      {product.hasPhoto?<img src={'/api/products/'+product._id+'/image'} alt={product.alt} loading="lazy"/>:<MissingPhoto name={product.name}/>}
-      <small>{product.sellerName} · {product.availability}</small><strong>{product.name}</strong><span>{product.price}</span>
+    {page ? page.items.length ? <div className="findGrid" data-layout={page.items.length===1?'single':page.items.length>3 && filters.sort==='Newest'?'masonry':'grid'}>{page.items.map(product=><a key={product._id} href={href(product)} data-reveal="">
+      <div className="findPhoto">{product.hasPhoto?<img src={'/api/products/'+product._id+'/image'} alt={product.alt} loading="lazy"/>:<MissingPhoto name={product.name}/>}
+      {product.availability!=='Available' && <span className="marketStock">{product.availability}</span>}</div>
+      <div className="findLabel"><small>{product.sellerName}</small><strong>{product.name}</strong><span>{product.price}</span></div>
+      {page.items.length===1 && <span className="findLink">View product <span aria-hidden="true">↗</span></span>}
     </a>)}</div>:
       <div className="marketEmpty marketEmptyCompact">
         <p>{available || budget || filters.search.trim() ? 'No products match your search and filters.' : 'There are no products in this selection yet.'}</p>

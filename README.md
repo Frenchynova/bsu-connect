@@ -1,6 +1,6 @@
-# Quad
+# CLIP.
 
-Quad is a MERN student project for Bath Spa RAK businesses and private group outings. Students can design a Canvas for their campus pass or shop with a background and movable stickers.
+CLIP is a MERN student project for Bath Spa RAK businesses and private group outings. Students can design a Canvas for their campus pass or shop with a background and movable stickers.
 
 ## Run it
 
@@ -20,7 +20,7 @@ Run `npm run demo`. Open the printed URL in two separate browser profiles. The f
 4. As maker, open a shop to edit its stock, pickup date, cover or maker story. The spotlight is opt-in. In database mode a shop owner can choose one of their uploaded product photographs.
 5. As friend, report a product. Maker can dismiss the report or archive the listing in My campus in demo mode. For persistent accounts, assign the exact handles of reviewers in MODERATOR_HANDLES on the server.
 
-Open **Profile** or a shop you own and select **Design canvas**. Pick a background colour or upload an image, add a sticker and use the arrow keys, tapping or dragging to position it. Save the design to keep it across sessions in MongoDB mode. Profile Canvases follow the campus pass's sharing setting.
+Open **Profile** or a shop you own and select **Design canvas**. Choose Newsprint, Postcard, Midnight or a blank design. Choose a heading font and page order. You can put the canvas above, between or below your other sections and move products or details before the intro. Upload a background (up to 2 MB) and up to six stickers (up to 1 MB each) as JPG, PNG or WebP. Drag a sticker, tap a location or use the arrow keys. You can rotate, resize and layer pieces. Preview is local. **Save canvas** publishes the design. Profile artwork follows campus pass sharing permissions. On the shop page, use **Edit business → Shop cover** to feature a product.
 
 Run `npm test` for repeatable API checks for catalogue search, group membership, archived photos, campus pass moderation and Canvas permissions. Run `npx playwright install chromium firefox webkit` once, then `npm run test:browser` for the browser checks. On a fresh Linux machine install the browser dependencies with `npx playwright install --with-deps chromium firefox webkit`. The checks use a disposable demo server. They exercise narrow layouts and keyboard controls in all three engines, and run automated accessibility scans in Chromium. The release-check workflow template is in `tests/release-checks.workflow.yml`.
 
@@ -86,7 +86,7 @@ Instrument Serif and Instrument Sans were created by Instrument and are distribu
 
 ## Design research
 
-The independent student-project wordmark retains the twin arches. The print-edition palette uses linen, peach clay, warm stone and walnut. An earlier design used two original WebM contact sheets made from the project's bundled marketplace and outing illustrations.
+The CLIP wordmark and paperclip icon use an ivory, ink, red and silver palette. Earlier design files include two WebM contact sheets made from the project’s marketplace and outing illustrations.
 
 - Bath Spa University, *Refreshed brand unveiled* and homepage. https://www.bathspa.ac.uk/news-and-events/news/refreshed-bsu-brand/ and https://www.bathspa.ac.uk/
 - Taste Skill. Responsive visual review and photographic composition. https://www.tasteskill.dev/
@@ -129,10 +129,12 @@ The marketplace opens on locally hosted editorial photography. Each cover, categ
  
 ### Interactive market counter and planning table
 
-The marketplace and outings landing pages use procedural Three.js models. Drag the model to rotate it, or focus the exhibit and press the left/right arrow keys. Select an object to bring it forward; select the front object or its caption to open it. Three freestanding gallery mounts open the Art & design, Fashion and Food departments. The three department photographs were provided for this project. The gallery uses a room environment for brushed metal highlights and a shadow-receiving floor. The Outings atlas is an illustrative relief map. Drag to orbit, switch to a top-down view, or select numbered stops to move the brass marker and reveal the corresponding private plan, poll or group action. Select its caption to open it. The terrain and route are schematic. The 3D renderer loads separately, draws on demand, and stops when offscreen. Reduced motion skips eased rotation. A CSS card display keeps browsing available without WebGL. Three.js is distributed under the MIT licence (https://threejs.org/).
+The market cover uses the three department photographs supplied for the project. Swipe the stack or use its arrows, then select the front photo to filter the market. The silver paperclip is a procedural WebGL wire mesh in src/gallery3d.js. Pointer and scroll position change its angle and the photo spread. A static SVG takes over when motion is reduced, data saving is requested or WebGL is unavailable. Use the waveform icon in the header to turn sound on or change motion. Sound is off by default.
+
+On Outings, flip the ticket, try **Explore in 3D** for the illustrative Three.js relief map or choose one of the three illustrated Ras Al Khaimah destinations. The map is decorative and does not track anyone. Group calendars display dates in Gulf Standard Time. Three.js is distributed under the MIT licence (https://threejs.org/).
 
 Design references for the relief atlas include the National Park Service’s [exhibit accessibility guidelines](https://www.nps.gov/features/hfc/guidelines/), [Mapbox camera animation examples](https://docs.mapbox.com/mapbox-gl-js/example/camera-animation/) and the [Three.js on-demand rendering guide](https://threejs.org/manual/pages/rendering-on-demand.html).
 
 ### Interactive scene references
 
-The full-width stages use an architectural setting and visible scene selections. Baptiste Bouault's portfolio (https://baptistebouault.com/en/) informed the pacing of the entrance and transitions. Lusion's visual storytelling (https://lusion.co/) and OFF+BRAND's Lando Norris case study (https://www.itsoffbrand.com/our-work/lando-norris) informed the placement of a single 3D focal point. BSU Connect renders its own scenes and uses local project artwork. The Motion setting persists in the browser, and system reduced-motion settings are respected.
+Baptiste Bouault's portfolio (https://baptistebouault.com/en/) informed the pacing of the entrance and transitions. Lusion's visual storytelling (https://lusion.co/) and OFF+BRAND's Lando Norris case study (https://www.itsoffbrand.com/our-work/lando-norris) informed the placement of a single 3D focal point. CLIP renders its own scenes and uses local project artwork. The Motion setting persists in the browser, and system reduced-motion settings are respected.

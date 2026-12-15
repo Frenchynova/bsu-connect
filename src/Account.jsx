@@ -34,7 +34,9 @@ export default function Account({user,logout}){
     editorButton.current?.focus({preventScroll:true});
   }
 
-  return <><section className={'profileCover'+(identity?.coverUrl?' hasPassCover':'')}>
+  return <PageCanvas key={user} kind="profile" id={user} title={name} editable={Boolean(identity)}>
+    <>
+    <section className={'profileCover'+(identity?.coverUrl?' hasPassCover':'')}>
     <ProfileCoverImage src={identity?.coverUrl}/>
     <div className="profileImprint" aria-hidden="true"><i className="archMark"/></div><div className="profileIdentity">
     <ProfileAvatar name={name} src={identity?.avatarUrl}/>
@@ -59,7 +61,7 @@ export default function Account({user,logout}){
       }}/>
       {!googleAccount && !identity.recovery && <a className="back" href="#recover">Set up your recovery code ↓</a>}
     </section>}
-    {identity && <PageCanvas kind="profile" id={user} editable/>}
+    </>
     {data ? <div className="accountGrid">
     <CampusDesk groups={data.groups} user={user} profile={identity}/><section id="profile-shops"><h2>My businesses</h2>{data.shops.map(s=><a className="accountLink" key={s.id} href={'/?shop='+s.id}>{s.name} ↗</a>)}
       <a className="back" href="/?new=1">+ List a business</a></section>
@@ -70,5 +72,5 @@ export default function Account({user,logout}){
     <section id="profile-groups"><h2>My groups</h2>{data.groups.map(g=><a className="accountLink" key={g.id} href={'/groups?id='+g.id}>{g.name} ↗</a>)}
       <a className="back" href="/groups">Open groups ↗</a></section>{!googleAccount && <section><h2 id="recover">Account recovery</h2><p>Keep a one-time recovery code somewhere private in case you forget your password.</p>
       <button className="plain" onClick={async()=>{try{setRecovery((await api('auth/recovery-code',{})).code);sessionStorage.removeItem('recovery-prompt');window.dispatchEvent(new Event('recovery-ready'));}catch(e){setError(e.message);}}}>{recovery?'Replace recovery code':'Generate recovery code'}</button>
-      {recovery && <p role="status">Save this code now. It replaces any earlier code.<br/><code>{recovery}</code></p>}</section>}</div> : !error && <p>Loading your account…</p>}</>;
+      {recovery && <p role="status">Save this code now. It replaces any earlier code.<br/><code>{recovery}</code></p>}</section>}</div> : !error && <p>Loading your account…</p>}</PageCanvas>;
 }

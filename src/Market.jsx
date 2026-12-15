@@ -12,17 +12,18 @@ function Cover({ shop }) {
   const image=id=>id && '/api/products/'+id+'/image';
   const source=[image(shop.coverProduct),shop.cover && '/images/'+shop.cover,image(shop.latestPhoto)]
     .find(url=>url && !failed.includes(url));
-  if(source)return <img className="cover" src={source} alt="" onError={()=>setFailed(urls=>[...urls,source])}/>;
+  if(source)return <img className="cover" src={source} loading="lazy" alt="" onError={()=>setFailed(urls=>[...urls,source])}/>;
   const swatch = [...shop.name].reduce((sum,letter)=>sum+letter.codePointAt(0),0) % 4;
   const initials = shop.name.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('');
-  return <span className={'monogram swatch'+swatch} aria-hidden="true"><i className="archMark"/><b>{initials}</b></span>;
+  return <span className={'monogram shopPrint swatch'+swatch} aria-hidden="true"><b>{initials}</b></span>;
 }
 function BusinessForm({shop, categories, save, cancel, user}) {
   return <Form draftKey={'business:'+user+':'+(shop?.id||'new')} title={shop ? 'Edit business' : 'List your business'} submit={shop ? 'Save changes' : 'Publish business'} onSave={save} cancel={cancel}>
     <Field label="Business name" name="name" maxLength={70} defaultValue={shop?.name}/>
     <label>Category<select name="category" defaultValue={shop?.category}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
     <Field label="Public contact link (optional)" name="contact" type="url" required={false} placeholder="https://…" defaultValue={shop?.contact || ''}/>
-    <label>Shop cover<select name="cover" defaultValue={shop?.coverProduct?'product:'+shop.coverProduct:shop?.cover || ''}><option value="">Latest product photo</option>{shop?.products.filter(p=>p.hasPhoto && p.availability!=='Archived').map(p=><option key={p._id} value={'product:'+p._id}>{p.name} photo</option>)}{[['art.jpg','Art studio'],['food.jpg','Bakery'],['fashion.jpg','Textiles'],['studio.webp','Workshop']].map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
+    <label>Shop cover<select name="cover" defaultValue={shop?.coverProduct?'product:'+shop.coverProduct:shop?.cover || ''}><option value="">Latest product photo</option>{shop?.products.filter(p=>p.hasPhoto && p.availability!=='Archived').map(p=><option key={p._id} value={'product:'+p._id}>Feature {p.name}</option>)}{[['art.jpg','Art studio'],['food.jpg','Bakery'],['fashion.jpg','Textiles'],['studio.webp','Workshop']].map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
+    {shop?.products.some(p=>p.hasPhoto && p.availability!=='Archived') && <small>Choose a product to pin it first in your shop.</small>}
     <label>Your maker story<textarea name="story" maxLength={240} defaultValue={shop?.story}/></label><label><input type="checkbox" name="feature" defaultChecked={!!shop?.story}/>Publish my story in the campus spotlight</label>
     <label>Products or services<textarea required name="description" maxLength={240} defaultValue={shop?.description}/></label>
   </Form>;
@@ -90,6 +91,33 @@ function filterParams({search,category,available,budget,sort}){
 
 function marketUrl(params){
   return params.size ? '/?'+params : '/';
+}
+
+function Filters({count,children}){
+  const ref=React.useRef(null);
+  useEffect(()=>{
+    const element=ref.current;
+    // WebKit can move focus to the main container while pressing a checkbox.
+    // Dismiss on outside presses or keyboard focus moving to another control.
+    const dismiss=event=>{
+      if(event.type==='focusin' && event.target.tabIndex<0)return;
+      if(!element.contains(event.target))element.open=false;
+    };
+    document.addEventListener('pointerdown',dismiss);
+    document.addEventListener('focusin',dismiss);
+    return ()=>{
+      document.removeEventListener('pointerdown',dismiss);
+      document.removeEventListener('focusin',dismiss);
+    };
+  },[]);
+  function close(){
+    ref.current.open=false;
+    ref.current.querySelector('summary').focus();
+  }
+  return <details ref={ref} className="quadFacets" onKeyDown={event=>{if(event.key==='Escape')close();}}>
+    <summary><svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m4 0h10M1 14h10m4 0h4"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Filters{count?' ('+count+')':''}</summary>
+    <div className="quadFacetPanel">{children}<button type="button" onClick={close}>Done</button></div>
+  </details>;
 }
 
 export default function Market({user,signIn,onSceneReady,soundCue}) {
@@ -245,7 +273,8 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     if(isBrowsing)window.scrollTo({top:returnScroll.current,behavior:'instant'});
     focusTarget.current='';
   },[isBrowsing,catalog,detailData]);
-  const shopProducts=shop?.products.filter(product=>owner || product.availability!=='Archived') || [];
+  const shopProducts=shop?.products.filter(product=>owner || product.availability!=='Archived')
+    .sort((a,b)=>Number(b._id===shop.coverProduct)-Number(a._id===shop.coverProduct)) || [];
   function listBusiness(){
     if(user)setForm('business');
     else {
@@ -259,7 +288,9 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   }
   function applyFiltersAndFocus(changes){
     changeFilters(changes);
-    document.getElementById('seller-index')?.focus();
+    const title=document.getElementById('seller-index');
+    title?.focus({preventScroll:true});
+    title?.scrollIntoView({block:'start'});
   }
   async function saved(refresh=true){
     setForm('');
@@ -283,17 +314,19 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
       : <section className="marketEmpty"><h1>Product unavailable</h1><p>This product may have been archived by the seller.</p><a className="marketPrimary" href={address(shop?.id)}>{shop?'Return to shop':'Browse marketplace'} ↗</a></section>
     : shop ? <>
       <button id="shop-back" className="back" onClick={()=>select(null)}>← Marketplace</button>
+      <PageCanvas key={shop.id} kind="shop" id={shop.id} editable={owner} title={shop.name}>
       <section className="detail seller"><div><small>{shop.category}</small><h1>{shop.name}</h1><p>{shop.description}</p>
       {shop.owner && <div className="sellerStudent"><span>Run by</span> <StudentPassLink handle={shop.owner} summary={shop.ownerPass}/></div>}
       {shop.contact && <a className="sellerContact" href={shop.contact} target="_blank" rel="noopener noreferrer">Contact seller ↗</a>}
       {owner && <button className="plain" onClick={()=>setForm('business')}>Edit business</button>}</div>
       <div style={{viewTransitionName:'shop-'+shop.id}}><Cover shop={shop}/></div></section>
-      <PageCanvas key={shop.id} kind="shop" id={shop.id} editable={owner}/>
+      <React.Fragment>
       <div className="row"><h2>Products & services</h2>{owner && <button onClick={()=>setForm('newProduct')}>+ Add product</button>}</div>
       {form==='business' && <BusinessForm user={user} shop={shop} categories={categories} cancel={()=>setForm('')} save={async f=>{await api('listings/'+shop.id+'/edit',f);await saved();}}/>}
       {form && form!=='business' && <ProductForm user={user} shopId={shop.id} key={form} item={shop.products.find(p=>p._id===form)} cancel={()=>setForm('')} save={async f=>{
         await api('listings/'+shop.id+'/products'+(form==='newProduct'?'':'/'+form+'/edit'),f);await saved();}}/>}
-      <div className="cards productCards">{shopProducts.map(p=><article key={p._id}>{p.hasPhoto && <ProductPhoto product={p}/>}
+      <div className="cards productCards">{shopProducts.map(p=><article key={p._id} data-reveal="">{p.hasPhoto && <ProductPhoto product={p}/>}
+        {p._id===shop.coverProduct && <span className="featuredPiece">Featured</span>}
         <small>{p.price}</small><h3><a href={address(shop.id,p._id)}>{p.name}</a></h3><p>{p.description}</p><span className="marketStock" data-stock={p.availability}>{p.availability}</span>
         <div className="cardActions">{p.availability!=='Archived' && <button className="plain" aria-pressed={p.saved} onClick={async()=>{
           if(!user)return signIn(address(shop.id));
@@ -305,20 +338,20 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
         {owner ? <button className="marketPrimary" type="button" onClick={()=>setForm('newProduct')}>Add your first product</button>
           : <button className="plain" type="button" onClick={()=>select(null)}>Return to marketplace ↗</button>}
       </div>}
+      </React.Fragment>
+      </PageCanvas>
     </> : !isBrowsing ? <section className="marketEmpty"><h1>Shop unavailable</h1><a className="marketPrimary" href={address()}>Browse marketplace ↗</a></section> : <>
       <MarketCover category={category} browse={browse} onSceneReady={onSceneReady} soundCue={soundCue}/>
       {form==='business' && categories && <BusinessForm user={user} categories={categories} cancel={()=>setForm('')} save={async f=>{
         const row=await api('listings',f);select(row.id);await saved(false);}}/>}
-      <div className="marketHeading">
+      <div className="marketHeading" data-reveal="">
         <h2 id="seller-index" tabIndex={-1}>The market</h2>
-        <button className="marketPrimary" type="button" onClick={listBusiness}>List a business</button>
+        {catalog?.hasShops!==false && form!=='business' && <button className="marketPrimary" type="button" onClick={listBusiness}>List a business <span aria-hidden="true">↗</span></button>}
       </div>
-      <div className="quadFilters">
+      {catalog?.hasShops!==false && <div className="quadFilters" role="search">
         <SearchBox value={search} onChange={changeSearch}/>
         {categories && <>
-          <details className="quadFacets">
-            <summary>Filters{activeFilters.length>0?' ('+activeFilters.length+')':''}</summary>
-            <div className="quadFacetPanel">
+          <Filters count={activeFilters.length}>
               <label htmlFor="market-category">Category</label>
               <select id="market-category" value={category} onChange={event=>changeFilters({category:event.target.value})}>{['All',...categories].map(value=><option key={value}>{value}</option>)}</select>
               <fieldset>
@@ -326,11 +359,10 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
                 <label><input type="checkbox" checked={filters.available} onChange={event=>changeFilters({available:event.target.checked})}/> Available now</label>
                 <label><input type="checkbox" checked={filters.budget} onChange={event=>changeFilters({budget:event.target.checked})}/> Under AED 50</label>
               </fieldset>
-            </div>
-          </details>
+          </Filters>
           <div className="quadSort"><label htmlFor="market-sort">Sort</label><select id="market-sort" value={filters.sort} onChange={event=>changeFilters({sort:event.target.value})}><option>Newest</option><option>Lowest AED price</option></select></div>
         </>}
-      </div>
+      </div>}
       {activeFilters.length>0 && <div className="marketActiveFilters" role="group" aria-label="Active filters">
         {activeFilters.map(([label,value,changes])=><button type="button" key={label} aria-label={'Remove '+label.toLowerCase()+' filter for '+value}
           onClick={()=>applyFiltersAndFocus(changes)}>{value} <span aria-hidden="true">×</span></button>)}
@@ -340,10 +372,10 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
           <Finds page={catalog?.products} failed={Boolean(error)} filters={filters}
             href={product=>address(product.shop,product._id)} pagination={pagination} loadMore={()=>loadMore('products')}/>
           <section className="marketSellers" aria-labelledby="market-shops">
-            <div className="marketShelfHeading">
-              <div><h2 id="market-shops">Shops</h2>{catalog && <p role="status">{catalog.sellers.items.length} {catalog.sellers.items.length===1?'shop':'shops'}</p>}</div>
+            <div className="marketShelfHeading" data-reveal="">
+              <h2 id="market-shops">Shops</h2>{catalog && <p role="status">{catalog.sellers.items.length}{catalog.sellers.next?'+':''}<span className="srOnly"> shops</span></p>}
             </div>
-            {catalog ? catalog.sellers.items.length ? <div className="index">{catalog.sellers.items.map(s=><button id={'seller-'+s.id} className="sellerRow" key={s.id} onClick={()=>select(s.id)}>
+            {catalog ? catalog.sellers.items.length ? <div className="index">{catalog.sellers.items.map(s=><button id={'seller-'+s.id} data-reveal="" className="sellerRow" key={s.id} onClick={()=>select(s.id)}>
               <span className="thumb" style={{viewTransitionName:'shop-'+s.id}}><Cover shop={s}/></span>
               <span><small>{s.category}</small><strong>{s.name}</strong><span>{s.description}</span></span><b aria-hidden="true">↗</b>
             </button>)}</div> : <div className="marketEmpty marketEmptyCompact">
@@ -352,8 +384,11 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
             {catalog?.sellers.next && <LoadMore shelf="sellers" pagination={pagination} onLoad={()=>loadMore('sellers')}/>}
           </section>
         </>}
-      {catalog?.hasShops===false && <section className="marketEmpty marketFirstSeller">
-          <h3>No shops yet.</h3>
+      {catalog?.hasShops===false && form!=='business' && <section className="marketEmpty marketFirstSeller" data-reveal="">
+          <div><h3>Be the first to set up shop.</h3>
+          <p>Share what you make with students on campus.</p>
+          <button type="button" className="marketPrimary" onClick={listBusiness}>List a business <span aria-hidden="true">↗</span></button></div>
+          <div className="shopPrints" aria-hidden="true">{['print-room.webp','textile-editorial.jpg','pastry-editorial.jpg'].map(file=><img key={file} alt="" loading="lazy" src={'/images/'+file}/>)}</div>
       </section>}
       {Boolean(catalog?.pickups.length) && <section className="weekStrip"><h2>This week on campus</h2>{catalog.pickups.map(p=>
         <a key={p._id} href={address(p.shop,p._id)}>{p.pickupDate} · {p.name} at {p.sellerName} →</a>)}</section>}

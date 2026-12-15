@@ -1,0 +1,124 @@
+/* The directory is a contact sheet, with the first listing given a full spread. */
+main[data-page=market] .marketHeading{
+  padding-block:clamp(15px,3vw,36px);gap:10px;border-block:1px solid var(--ink)
+}
+#seller-index{scroll-margin-top:145px;letter-spacing:-.055em;font-size:clamp(30px,6.7vw,96px)}
+main[data-page=market] .marketPrimary{gap:9px;background:#b62821;color:#fff;border-color:transparent}
+main[data-page=market] .marketPrimary:hover{background:#721811}
+.quadFilters{margin-top:20px}
+.quadFilters .searchBox input,.quadFacets summary,.quadSort{
+  background:transparent;border-color:var(--rule);border-radius:24px;min-height:48px;padding-inline:16px
+}
+.quadFilters .searchBox input{font:500 1rem var(--ui)}
+.quadFilters .searchBox kbd{right:15px}
+.quadFilters .searchBox input::placeholder{color:var(--muted-ink)}
+.quadFacets summary::after{content:none}
+.quadFacets[open] summary{background:var(--ink);color:var(--paper)}
+.quadFacets[open] summary::after{content:none}
+.quadFacetPanel{border-radius:16px;padding:17px;background:var(--field);color:var(--ink);box-shadow:0 14px 43px #19191521}
+.quadFacetPanel fieldset label{min-height:44px}
+.quadFacetPanel button{margin-top:10px;width:100%;min-height:44px;border-radius:24px;background:var(--ink);color:var(--paper)}
+.quadSort select{width:100%;min-width:0;font:500 1rem var(--ui)}
+.quadSort{min-width:0}
+.marketActiveFilters button{border-radius:22px;background:transparent;color:var(--ink)}
+.marketShelfHeading{justify-content:flex-start;align-items:center;gap:10px;border:0;padding-top:2px}
+main[data-page=market] .marketShelfHeading h2{font:700 clamp(23px,2.4vw,34px)/1.12 var(--ui);letter-spacing:-.04em}
+.marketShelfHeading p{margin:0;font:550 .85rem var(--ui);padding:3px 7px;border:1px solid var(--rule);border-radius:20px}
+.marketShelfHeading::after{content:"";height:1px;flex:1;margin-left:9px;background:var(--rule)}
+.marketShelf .findGrid,.marketSellers .index{--gap:clamp(14px,1.7vw,26px);gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.findGrid[data-layout=masonry]{display:block;columns:4;column-gap:var(--gap)}
+.findGrid[data-layout=masonry] a{margin-bottom:calc(var(--gap) * 1.4);break-inside:avoid;display:inline-block;width:100%;vertical-align:top}
+.findGrid a{display:block;min-width:0}
+.findPhoto{position:relative;overflow:hidden;background:var(--linen);border-radius:9px}
+.findPhoto .marketStock{position:absolute;top:9px;left:9px}
+.findPhoto img{display:block;aspect-ratio:1.15;border-radius:0}
+[data-layout=masonry] .findPhoto img{aspect-ratio:auto;min-height:120px;max-height:500px}
+.findLabel{display:grid;gap:3px;padding-top:12px}
+.findLabel strong{font:700 clamp(17px,1.65vw,24px)/1.15 var(--ui);letter-spacing:-.025em}
+.findLabel span{font-weight:550;font-size:.94rem;line-height:1.4}
+.findLabel small{font-size:.85rem}
+.findGrid a:hover strong{text-underline-offset:.16em}
+.findGrid[data-layout=single] a{
+  display:grid;align-content:center;grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr auto auto 1fr;column-gap:clamp(20px,5vw,84px)
+}
+[data-layout=single] .findPhoto{grid-row:1 / 5}
+[data-layout=single] .findPhoto img,[data-layout=single] .missingPhoto{height:100%;min-height:260px;max-height:440px;object-fit:contain}
+[data-layout=single] .findLabel{grid-row:2;padding:0;gap:10px}
+[data-layout=single] .findLabel strong{font:400 clamp(36px,5vw,82px)/1.05 var(--display);letter-spacing:-.04em}
+[data-layout=single] .findLabel span{font-size:1.2rem}
+.findLink{grid-row:3;width:fit-content;display:flex;align-items:center;gap:10px;min-height:44px;margin-top:14px;color:var(--accent);font-weight:650;border-bottom:1px solid}
+.marketSellers .sellerRow .thumb,.marketSellers .sellerRow img{border-radius:9px}
+.marketSellers .sellerRow strong{font:700 clamp(18px,2.1vw,29px)/1.13 var(--ui)}
+.marketSellers .sellerRow>span:nth-child(2){overflow-wrap:anywhere}
+.marketSellers .sellerRow>span:nth-child(2)>span{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.marketSellers .sellerRow:only-child{
+  display:grid;grid-template-columns:clamp(70px,13vw,168px) minmax(0,1fr) auto;gap:clamp(12px,3vw,42px)
+}
+.sellerRow:only-child>b{position:static}
+.sellerRow:only-child .thumb :is(img,.shopPrint){aspect-ratio:1.05}
+.sellerRow:only-child small{margin-top:0}
+.shopPrint.monogram{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#19191509 0 1px,transparent 1px 5px),#e8e4d9;color:#191915}
+.shopPrint.swatch1{background:var(--ink);color:#f7f5ee}
+.shopPrint.swatch2{background:#b62821;color:#fff}
+.shopPrint.swatch3{background:linear-gradient(115deg,#b6bec1,#f9f9fa 50%,#adb3b6)}
+.shopPrint.monogram b{font:400 clamp(27px,4vw,68px)/1 var(--display)}
+main[data-page=market] .detail.seller{border:0;border-radius:13px}
+main[data-page=market] .detail.seller h1{font-family:var(--canvasHeading,var(--display));letter-spacing:-.04em}
+.detail.seller .cover{display:block;aspect-ratio:1.45;max-height:410px;border-radius:8px}
+.seller .plain{margin:10px 10px 0 0}
+.cards.productCards article{position:relative;border-top:1px solid var(--rule)}
+.cards.productCards .inspectPhoto{width:100%;margin-bottom:14px}
+.cards.productCards .inspectPhoto .productPhoto{width:100%;aspect-ratio:1.15;object-fit:cover;border-radius:8px}
+.cards.productCards h3{font:600 clamp(21px,2vw,30px)/1.15 var(--ui);letter-spacing:-.03em}
+.cards.productCards p{margin-top:2px}
+.featuredPiece{position:absolute;top:29px;left:11px;background:#b62821;color:#fff;padding:4px 10px;font-size:.86rem;border-radius:20px;pointer-events:none}
+main[data-page=market] .productSpread{padding:clamp(20px,3vw,42px) 0;border:0;background:transparent}
+.productSpread .inspectPhoto img{object-fit:contain;max-width:none;border-radius:9px;background:var(--linen)}
+.productDetails h1{font:400 clamp(35px,5vw,76px)/1.03 var(--display);letter-spacing:-.045em}
+.productFacts strong{font-size:1.28rem}
+.marketProductActions button{border-radius:24px;min-height:44px}
+.marketFirstSeller{
+  grid-template-columns:1fr 1fr;align-items:center;gap:28px;overflow:hidden;
+  background:var(--linen);padding:clamp(26px,4vw,64px);text-align:left
+}
+.marketFirstSeller h3{font:400 clamp(32px,4vw,64px)/1.04 var(--display);letter-spacing:-.04em}
+.marketFirstSeller p{margin:14px 0 20px}
+.shopPrints{display:flex;justify-content:center;align-items:center;min-width:0;width:100%;padding:18px 0}
+.shopPrints img{
+  width:34%;max-width:175px;aspect-ratio:.84;object-fit:cover;rotate:-10deg;
+  border:6px solid #fff;border-bottom-width:17px;box-shadow:0 7px 18px #1919152e
+}
+.shopPrints img:nth-child(2){z-index:1;rotate:2deg;margin-inline:-6%;translate:0 -6%}
+.shopPrints img:last-child{rotate:13deg}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-motion=off]) .findPhoto img{transition:transform .55s var(--ease-out)}
+  html:not([data-motion=off]) .findGrid a:is(:hover,:focus-visible) img{transform:scale(1.045)}
+}
+@media(max-width:980px){.findGrid[data-layout=masonry]{columns:3}}
+@media(max-width:700px){
+  .quadFilters{grid-template-columns:auto minmax(0,1fr)}
+  .quadSort{justify-self:end;max-width:100%}
+  .quadSort select{flex:1}
+  .quadSort,.quadFacets summary{padding-inline:12px}
+  .marketShelf .findGrid:not([data-layout=single]),.marketSellers .index{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .marketSellers .sellerRow:only-child{grid-column:1/-1}
+  .marketSellers .sellerRow>span:nth-child(2){padding:0}
+  .marketSellers .sellerRow:not(:only-child)>b{display:none}
+  .findGrid[data-layout=masonry]{columns:2}
+  .marketFirstSeller{grid-template-columns:1fr;gap:10px}
+  .shopPrints{grid-row:1;max-width:360px}
+  .detail.seller{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:530px){
+  main[data-page=market] .marketHeading .marketPrimary{font-size:.84rem;padding-inline:11px;gap:6px}
+  .findGrid[data-layout=single] a{display:block}
+  [data-layout=single] .findLabel{margin-top:16px;gap:6px}
+  [data-layout=single] .findPhoto img{max-height:340px;min-height:195px}
+  .findLink{margin-top:4px}
+}
+@media(max-width:360px){
+  #seller-index{font-size:27px}
+  .marketHeading .marketPrimary span{display:none}
+  .quadSort select{font-size:.87rem}
+}

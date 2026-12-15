@@ -57,7 +57,7 @@ export function GroupInvite({group,refresh}){
 export function calendar(o){
  const escape=s=>String(s).replaceAll('\\','\\\\').replaceAll(';','\\;').replaceAll(',','\\,').replace(/\r?\n/g,'\\n');
  const time=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
- const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BSU Connect//Outings//EN','BEGIN:VEVENT','UID:'+o._id+'@bsu-connect','DTSTAMP:'+time(Date.now()),'DTSTART:'+time(o.time),'SUMMARY:'+escape(o.title),'LOCATION:'+escape(o.place),'DESCRIPTION:'+escape(o.note||''),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CLIP//Outings//EN','BEGIN:VEVENT','UID:'+o._id+'@bsu-connect','DTSTAMP:'+time(Date.now()),'DTSTART:'+time(o.time),'SUMMARY:'+escape(o.title),'LOCATION:'+escape(o.place),'DESCRIPTION:'+escape(o.note||''),'END:VEVENT','END:VCALENDAR'].join('\r\n');
  const url=URL.createObjectURL(new Blob([content],{type:'text/calendar'}));const a=document.createElement('a');a.href=url;a.download='campus-outing.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
 

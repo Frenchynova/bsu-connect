@@ -24,19 +24,21 @@ async function checkAccessibility(page,browserName){
   expect(violations.map(({id,nodes})=>({id,elements:nodes.map(node=>node.target)}))).toEqual([]);
 }
 
-test('the 320px marketplace keeps browsing available without loading 3D',async ({page,browserName})=>{
+test('the 320px marketplace keeps browsing available without loading WebGL when motion is reduced',async ({page,browserName})=>{
   await page.setViewportSize({width:320,height:740});
   const requests=[];
   page.on('request',request=>requests.push(request.url()));
   await page.goto('/');
-  const galleryPoster = page.locator('.quadPrints figure[data-slot="0"] img');
+  const galleryPoster = page.locator('.clipPhoto[data-slot="0"] img');
   await expect(galleryPoster).toBeVisible();
   expect((await galleryPoster.boundingBox()).width).toBeGreaterThan(100);
-  await page.getByRole('button',{name:'Explore in 3D'}).scrollIntoViewIfNeeded();
-  await expect(page.getByRole('button',{name:'Explore in 3D'})).toBeVisible();
-  const fashion=page.getByRole('group',{name:'Gallery departments'}).getByRole('button',{name:'Fashion'});
-  await fashion.focus();
-  await fashion.press('Enter');
+  await expect(page.locator('.wireClip canvas')).toBeHidden();
+  const gallery=page.getByRole('group',{name:'Gallery departments'});
+  const first=gallery.getByRole('button',{name:'Browse Fashion'});
+  await first.focus();
+  await first.press('ArrowRight');
+  await expect(gallery.getByRole('button',{name:'Browse Art & design'})).toBeVisible();
+  await gallery.getByRole('button',{name:'Browse Art & design'}).press('ArrowLeft');
   await expect(page.getByRole('button',{name:'Browse Fashion'})).toBeVisible();
   await page.getByRole('button',{name:'Browse Fashion'}).press('Enter');
   await expect(page).toHaveURL(/category=Fashion/);
@@ -48,7 +50,7 @@ test('the 320px marketplace keeps browsing available without loading 3D',async (
 test('filters persist on reload and archived photos leave the public catalogue',async ({page,browserName})=>{
   const seller=await register(page.request,'seller');
   await post(page.request,'profile/skip',{});
-  const search=`${browserName} press`;
+  const search=`${browserName} ${seller} press`;
   const shop=await post(page.request,'listings',{name:`${search} studio`,category:'Art & design',description:'Student prints'},201);
   const products=`listings/${shop.id}/products`;
   const print={name:`${search} postcard`,description:'Small edition',kind:'Fixed',amount:15,availability:'Available',alt:'Warm paper print'};

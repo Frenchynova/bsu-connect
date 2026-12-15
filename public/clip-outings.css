@@ -1,0 +1,129 @@
+main[data-page=outings]{
+  --trip-ink:#191915;--trip-purple:#a6221d;--trip-lavender:#ebe9e1;--trip-paper:#f7f5ee;--trip-lime:#fffdf5;--trip-orange:#b62821;
+  color:var(--trip-ink);font-family:var(--ui);width:min(92%,1320px);padding-block:clamp(14px,3vw,44px) 86px
+}
+.tripBoard{
+  display:grid;grid-template-columns:minmax(0,46fr) minmax(0,46fr) minmax(73px,8fr);position:relative;
+  border-radius:17px;background:var(--trip-orange);color:var(--trip-paper);overflow:hidden;
+  box-shadow:0 12px 23px -16px #35151048,0 3px 5px -4px #2a211d73;
+}
+.tripIntro{min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:clamp(21px,3vw,42px);gap:clamp(16px,2.8vw,44px)}
+.ticketTop,.ticketCounter,.ticketStub,.spotCards span,.calendarPlans small{
+  color:inherit;text-transform:uppercase;letter-spacing:.09em;font:600 clamp(11px,1vw,14px)/1.2 var(--ui);
+}
+.ticketTop,.ticketCounter,.ticketStub{display:flex;align-items:center;justify-content:space-between}
+.ticketTop{padding-bottom:13px;border-bottom:1px solid #f7f5ee80}
+.tripBoard .tripIntro h1{margin:0 0 3% -.033em;font:400 clamp(48px,9.1vw,131px)/1 var(--display);letter-spacing:-.043em;color:inherit;overflow-wrap:normal}
+.tripSelection{display:grid;justify-items:start;gap:13px;overflow-wrap:anywhere}
+.tripSelection small{color:inherit;line-height:1.2;font-size:clamp(1rem,1.6vw,1.32rem)}
+.tripBoard .tripAction,.tripMapTools button,.ticketCounter button{
+  display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:16px;
+  color:var(--trip-ink);background:var(--trip-paper);border:0;border-radius:100px;padding:12px 20px;box-shadow:none;
+  font:650 1rem/1.15 var(--ui);letter-spacing:-.01em;text-align:left;max-width:100%;overflow-wrap:anywhere
+}
+.tripBoard .tripAction span{font-size:1.22rem}
+.ticketCounter{justify-content:start;gap:15px;margin-top:auto;font-variant-numeric:tabular-nums}
+.ticketCounter button{justify-content:center;color:inherit;background:none;border:1px solid #ffffff88;font-size:1.25rem;width:44px;padding:0}
+.ticketCounter button:hover,.tripMapTools button[aria-pressed=true]{background:var(--trip-ink);color:var(--trip-paper)}
+main[data-page] .tripBoard :is(button,.tripViewport):focus-visible{outline:3px solid var(--trip-paper);box-shadow:0 0 0 3px var(--trip-ink)}
+.tripMap{position:relative;display:grid;min-width:0;isolation:isolate;background:#dedcd5}
+.tripMap .tripViewport{position:relative;height:100%;min-height:310px;overflow:hidden;touch-action:pan-y pinch-zoom}
+.tripMap .tripViewport:focus-visible{outline-offset:-6px}
+.ticketPhoto,.ticketPhoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.ticketPhoto img{filter:grayscale(1) contrast(1.12);mix-blend-mode:multiply}
+.ticketPhoto svg{position:absolute;bottom:8%;left:6%;width:39%;filter:drop-shadow(0 1px 1px #1115)}
+.tripMapTools{position:absolute;display:flex;gap:5px;top:14px;right:14px}
+.tripMapTools button{font-size:.85rem;padding:10px 14px}
+.tripMapNote{position:absolute;right:14px;top:62px;padding:4px 9px;background:var(--trip-paper);color:var(--trip-ink);font-size:.83rem}
+.ticketStub{flex-direction:column;gap:22px;position:relative;padding:clamp(21px,3vw,42px) 0;color:var(--trip-ink);background:var(--trip-paper);border-left:2px dashed #25251f55}
+.ticketStub i{width:52%;flex:1;background:repeating-linear-gradient(var(--trip-ink) 0 2px,transparent 2px 4px,var(--trip-ink) 4px 8px,transparent 8px 10px,var(--trip-ink) 10px 11px,transparent 11px 16px,var(--trip-ink) 16px 19px,transparent 19px 20px)}
+.ticketStub:before,.ticketStub:after{content:'';position:absolute;top:-14px;left:-15px;width:28px;height:28px;border-radius:50%;background:var(--paper);box-shadow:inset 0 -2px 3px #0002}
+.ticketStub:after{top:auto;bottom:-14px;transform:rotate(180deg)}
+.tripPlanner{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,.66fr);align-items:start;gap:clamp(24px,5vw,72px);margin-top:clamp(30px,4vw,54px)}
+main[data-page] .tripGroups .row:not(.loginForm .row){margin-top:0}
+.tripGroups .groupDirectory a{background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding-inline:0;overflow-wrap:anywhere;gap:12px;color:var(--trip-ink)}
+.tripGroups .groupDirectory i{flex:none;background:var(--trip-orange);color:var(--trip-paper);font:400 1.6rem var(--display);border-radius:8px;border:0}
+.tripGroups .groupDirectory strong{font:650 1.3rem var(--ui);letter-spacing:-.03em}
+main[data-page] .tripGroups h2,.tripSpots h2,.planCalendar h2,.tripPlanHeading h2{font:400 clamp(32px,4vw,55px)/1.1 var(--display);letter-spacing:-.031em;margin:0}
+.tripSpots{margin-block:clamp(28px,4vw,60px) 20px}
+.spotCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,30px);margin-top:22px}
+.tripSpots .spotCards button{
+  --sky:#f2dbba;--sun:#fdf7df;--ridge:#c54632;--near:#531f19;
+  display:grid;justify-items:start;align-content:start;gap:7px;background:#fffdf7;border:1px solid var(--rule);border-radius:5px;
+  padding:9px 9px 20px;color:var(--trip-ink);text-align:left;box-shadow:none;
+}
+.spotCards button:nth-child(2){--sky:#d9dedb;--sun:#b62821;--ridge:#8d9da4;--near:#233d48}
+.spotCards button:nth-child(3){--sky:#b62821;--sun:#fcebc8;--ridge:#d98861;--near:#351e19}
+.spotCards button svg{background:var(--sky);width:100%;display:block}
+.spotCards button[aria-pressed=true]{outline:2px solid var(--trip-orange);outline-offset:2px}
+.spotCards span{margin:10px 7px 0;color:var(--trip-purple)}
+.spotCards strong{margin-inline:7px;font:650 clamp(1.15rem,1.8vw,1.6rem)/1.1 var(--ui);letter-spacing:-.037em}
+.planCalendar{min-width:0;padding:19px;border:1px solid var(--rule);border-radius:14px;background:#fffdf8}
+.calendarHeader,.calendarPlans a,.calendarPlans{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.calendarHeader h2{font-size:clamp(21px,2vw,32px);margin-right:auto;letter-spacing:-.015em;word-spacing:.06em}
+.calendarHeader button,.monthGrid button{
+  display:grid;place-items:center;padding:0;min-height:40px;width:100%;font:600 .95rem var(--ui);
+  color:var(--trip-ink);border:0;border-radius:10px;background:none;box-shadow:none
+}
+.calendarHeader button{width:40px;font-size:1.3rem}
+.monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin-block:12px}
+.monthGrid span{font-size:.8rem;color:#55544f;padding:6px}
+.monthGrid button{position:relative;font-variant-numeric:tabular-nums}
+.monthGrid button[aria-current=date]{color:var(--trip-purple);font-weight:800}
+.monthGrid button[data-booked=true]::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--trip-orange);position:absolute;bottom:3px}
+.monthGrid button[data-booked=true][aria-pressed=true]::after{background:currentColor}
+.monthGrid button:disabled{opacity:.36;cursor:default}
+.monthGrid button:enabled:hover,.calendarHeader button:hover{background:var(--trip-lavender);color:var(--trip-ink)}
+.planCalendar .monthGrid button[aria-pressed=true]{background:var(--trip-orange);color:var(--trip-paper)}
+.calendarPlans{border-top:1px dashed var(--rule);padding-top:14px;justify-content:space-between}
+.calendarPlans small{color:var(--trip-purple)}
+.calendarPlans a{flex-basis:100%;min-width:0;text-decoration:none;color:var(--trip-ink);padding-block:7px;overflow-wrap:anywhere;justify-content:space-between}
+.calendarPlans a:hover{text-decoration:underline}
+.calendarPlans span{font-size:.86rem}
+.planPicker{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-radius:13px;padding:12px 16px;margin:0 auto;width:fit-content;max-width:100%;color:var(--trip-paper);background:var(--trip-ink);box-shadow:0 4px 15px #19191535}
+.planPicker form{display:flex;align-items:center;gap:8px;max-width:100%;flex-wrap:wrap}
+.planPicker select{font:1rem var(--ui);max-width:100%;min-width:0;flex:1 1 120px;height:44px;color:var(--trip-ink);background:var(--trip-paper)}
+.planPicker button{background:var(--trip-paper);color:var(--trip-ink);font-weight:650;min-height:44px;border-radius:9px;border:none}
+.planPicker button[aria-label]{font-size:1.45rem;width:44px;padding:0;color:var(--trip-paper);background:none}
+main[data-page=outings] .tripGroup,.inboxHeading{border:0;background:var(--trip-orange);color:var(--trip-paper);border-radius:14px}
+.inboxHeading h1,.inboxHeading h1 span,main[data-page=outings] .tripGroup h1,.tripGroup>small{color:inherit}
+main[data-page=outings] .tripGroup details[open]{background:#fffdf8;color:var(--trip-ink);padding:0 14px 15px;border-radius:10px;margin-bottom:6px}
+.tripGroup details:not([open]) summary{color:inherit}
+main[data-page] .outing{border-radius:14px;border-bottom:2px dashed var(--rule);background:#fffdf8}
+main[data-page] .outing .stamp{position:static;display:inline-block;margin-inline-start:14px}
+main[data-page] .outing h3{margin-block:12px}
+@media(max-width:800px){
+  .tripBoard{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}
+  .tripIntro{padding:20px;gap:15px}
+  .tripBoard .tripIntro h1{font-size:clamp(57px,17vw,106px);margin-bottom:0}
+  .tripSelection{gap:7px}
+  .ticketCounter{position:absolute;z-index:1;top:auto;bottom:68px;right:13px;background:var(--trip-ink);border-radius:45px;padding:1px;gap:6px}
+  .ticketCounter button{border:0}
+  .ticketCounter:not(:has(button)){display:none}
+  .tripMap .tripViewport{min-height:0;height:clamp(210px,59vw,340px)}
+  .tripMap[data-three=true] .tripViewport{height:clamp(300px,76vw,395px)}
+  .ticketStub{flex-direction:row;padding:13px 22px;border-left:0;border-top:2px dashed #25251f55;gap:14px}
+  .ticketStub i{height:24px;transform:none;background:repeating-linear-gradient(90deg,var(--trip-ink) 0 2px,transparent 2px 4px,var(--trip-ink) 4px 8px,transparent 8px 10px,var(--trip-ink) 10px 11px,transparent 11px 16px)}
+  .ticketStub:after{inset:-14px -14px auto auto}
+  .ticketStub:before{left:-14px}
+  .tripPlanner{grid-template-columns:minmax(0,1fr)}
+  .tripGroups .groupDirectory{margin-bottom:0}
+  .spotCards{grid-template-columns:1fr}
+  .tripSpots .spotCards button{grid-template-columns:38% minmax(0,1fr);align-content:center;padding:7px;gap:3px 6px}
+  .spotCards button svg{grid-row:1/3;align-self:stretch;height:100%;object-fit:cover;border-radius:3px}
+  .spotCards span{align-self:end;margin-top:2px;letter-spacing:.03em;font-size:.66rem}
+  .spotCards strong{font-size:clamp(1rem,4.6vw,1.45rem);align-self:start}
+  .planCalendar{padding:13px}
+  .planPicker{width:100%;justify-content:space-between;padding:11px 12px}
+  .planPicker strong{flex:1;overflow-wrap:anywhere}
+  .planPicker form,.planPicker>button:not([aria-label]){order:2;flex-basis:100%}
+  .planPicker form button{flex:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-motion=off]) .ticketPhoto{animation:ticketSwap .48s cubic-bezier(.22,.66,.23,1)}
+  html:not([data-motion=off]) .ticketPhoto path{stroke-dasharray:350;animation:ticketScribble .92s ease-out both}
+  html:not([data-motion=off]) .spotCards button{transition:transform .28s,box-shadow .3s}
+  html:not([data-motion=off]) .spotCards button:is(:hover,:focus-visible){transform:rotate(-1deg) translateY(-5px);box-shadow:0 9px 19px #2d211215}
+  @keyframes ticketSwap{from{opacity:.2;transform:scale(1.08)}to{opacity:1;transform:scale(1)}}
+  @keyframes ticketScribble{from{stroke-dashoffset:350}to{stroke-dashoffset:0}}
+}

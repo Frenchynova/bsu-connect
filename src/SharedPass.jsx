@@ -64,6 +64,7 @@ export default function SharedPass({handle,viewer}){
     <nav className="sharedPassPath" aria-label="Campus pass navigation">
       <a href="/groups">Outings</a><span aria-hidden="true">/</span><span>Campus pass</span>
     </nav>
+    <PageCanvas key={handle} kind="profile" id={handle} title={profile.display} editable={viewer===profile.handle}>
     <section id="campus-pass" className={'profileCover sharedPassCard'+(profile.coverUrl?' hasPassCover':'')} aria-labelledby="shared-pass-name">
       <ProfileCoverImage src={profile.coverUrl}/>
       <div className="profileImprint" aria-hidden="true"><i className="archMark"/></div>
@@ -73,12 +74,12 @@ export default function SharedPass({handle,viewer}){
           {(profile.course || profile.interest) && <p>{[profile.course,profile.interest].filter(Boolean).join(' · ')}</p>}
         </div>
       </div>
-      {profile.bio && <section className="sharedPassBio" aria-label="Bio"><h2>About</h2><p>{profile.bio}</p></section>}
       {viewer===profile.handle ? <>
         {profile.passHidden && <p role="status">Campus pass sharing is paused by moderation.</p>}
         <div className="profileLinks"><a className="plain" href="/account?edit=pass">Edit campus pass ↗</a></div>
       </> : <PassReport handle={profile.handle}/>}
     </section>
-    <PageCanvas key={handle} kind="profile" id={handle} editable={viewer===profile.handle}/>
+      {profile.bio && <section className="sharedPassBio" aria-label="Bio"><h2>About</h2><p>{profile.bio}</p></section>}
+    </PageCanvas>
   </div>;
 }
