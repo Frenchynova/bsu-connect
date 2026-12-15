@@ -4,6 +4,7 @@ import {productUrl} from './Finds';
 import {api} from './ui';
 import {displayName,ProfileAvatar,ProfileCoverImage,ProfileEditor} from './ProfileSetup';
 import {passAddress} from './SharedPass';
+import PageCanvas from './PageCanvas';
 
 export default function Account({user,logout}){
   const [identity,setIdentity]=useState(null);
@@ -58,6 +59,7 @@ export default function Account({user,logout}){
       }}/>
       {!googleAccount && !identity.recovery && <a className="back" href="#recover">Set up your recovery code ↓</a>}
     </section>}
+    {identity && <PageCanvas kind="profile" id={user} editable/>}
     {data ? <div className="accountGrid">
     <CampusDesk groups={data.groups} user={user} profile={identity}/><section id="profile-shops"><h2>My businesses</h2>{data.shops.map(s=><a className="accountLink" key={s.id} href={'/?shop='+s.id}>{s.name} ↗</a>)}
       <a className="back" href="/?new=1">+ List a business</a></section>

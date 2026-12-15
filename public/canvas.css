@@ -1,0 +1,160 @@
+.pageCanvas {
+  margin-block:clamp(18px,3vw,32px);
+  padding:clamp(14px,2.5vw,24px);
+  border:1px solid var(--rule,#a59683);
+  border-radius:12px;
+  background:var(--field,#fffaf2);
+  color:var(--ink,#24232b);
+}
+.canvasHeading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 16px;
+}
+.canvasHeading h2 {
+  margin:0;
+  font-size:clamp(1.5rem,3vw,2.15rem);
+  line-height:1.08;
+}
+.canvasHeading button,.canvasActions button,.canvasToolSet button,.canvasSelection button {
+  min-height:44px;
+}
+.canvasSurface {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  margin-top:14px;
+  width:100%;
+  aspect-ratio:16/7;
+  border:1px solid var(--rule,#a59683);
+  border-radius:8px;
+  background:var(--panel,#f4e9de);
+}
+.canvasSurface[data-editing=true] {
+  background-image:radial-gradient(currentColor .9px,transparent 1px);
+  background-size:18px 18px;
+  color:#39323740;
+}
+.canvasSurface[data-placing=true]{cursor:crosshair}
+.canvasBackdrop {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+}
+.canvasSticker {
+  position:absolute;
+  display:grid;
+  place-items:center;
+  isolation:isolate;
+  aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:5px;
+  background:transparent;
+  line-height:1;
+  user-select:none;
+  touch-action:none;
+}
+.canvasSurface button.canvasSticker {
+  cursor:grab;
+  box-shadow:none;
+  background:transparent;
+  container-type:inline-size;
+}
+.canvasSurface button.canvasSticker::before {
+  content:"";
+  position:absolute;
+  inset:-5px;
+}
+.canvasSurface button.canvasSticker:active{cursor:grabbing;transform:translate(-50%,-50%)}
+.canvasSticker img {
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:100%;
+  object-fit:contain;
+  pointer-events:none;
+}
+.canvasSurface button.canvasSticker:is(:focus-visible,[aria-pressed=true]) {
+  outline:2px solid #222325;
+  outline-offset:2px;
+  box-shadow:0 0 0 5px #fff4e6;
+}
+.canvasStickerShape {
+  width:90%;
+  height:90%;
+  display:grid;
+  place-items:center;
+  background:#ffcf4b;
+  color:#24232b;
+  border-radius:50%;
+  filter:drop-shadow(1px 2px 0 #26252630);
+  font:700 clamp(1rem,4vw,4rem)/1 system-ui,sans-serif;
+  pointer-events:none;
+}
+.canvasSticker:has(.canvasStickerShape) {container-type:inline-size}
+.canvasStickerShape[data-preset=spark]{color:#1d2251;background:#d8c9ff;font-size:65cqw}
+.canvasStickerShape[data-preset=star]{clip-path:polygon(50% 0,61% 33%,98% 36%,69% 58%,80% 95%,50% 73%,20% 95%,31% 58%,2% 36%,39% 33%);background:#ffcd36}
+.canvasStickerShape[data-preset=heart]{color:#761e47;background:#ffbadd;font-size:65cqw}
+.canvasStickerShape[data-preset=burst]{clip-path:polygon(50% 0,58% 23%,77% 7%,73% 32%,98% 24%,84% 45%,100% 53%,80% 62%,93% 85%,67% 79%,61% 100%,49% 81%,33% 100%,31% 78%,7% 86%,21% 64%,0 54%,18% 44%,5% 23%,31% 31%,29% 7%,43% 24%);background:#a9e87d}
+.canvasEditor fieldset {
+  min-width:0;
+  margin-top:12px;
+  padding:0;
+  border:0;
+}
+.canvasHint,.canvasNotice{margin:10px 0 0;font-size:.92rem}
+.canvasToolGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.canvasToolSet,.canvasSelection,.canvasActions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 12px;
+  min-width:0;
+}
+.canvasToolSet label,.canvasSelection label{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:.92rem}
+.canvasColor input {
+  width:44px;
+  height:44px;
+  min-width:44px;
+  padding:5px;
+  border:1px solid var(--rule,#a59683);
+  border-radius:8px;
+  background:var(--field,#fffaf2);
+  cursor:pointer;
+}
+.canvasToolSet select,.canvasUpload {
+  min-height:44px;
+  color:inherit;
+  background:var(--field,#fffaf2);
+  border:1px solid var(--rule,#a59683);
+  border-radius:7px;
+  padding:8px 11px;
+  font:inherit;
+}
+.canvasUpload{position:relative;overflow:hidden;font-weight:600;cursor:pointer}
+.canvasUpload input {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+}
+.canvasUpload:focus-within{outline:2px solid currentColor;outline-offset:2px}
+.canvasUpload:has(input:disabled){opacity:.7;cursor:default}
+.canvasSelection{margin-top:12px}
+.canvasSelection input[type=range]{min-width:min(160px,38vw);min-height:44px;accent-color:var(--accent,#382d65)}
+.canvasActions{margin-top:14px}
+@media(max-width:650px){
+  .canvasToolGrid{grid-template-columns:minmax(0,1fr)}
+  .canvasToolSet{gap:7px}
+  .canvasSelection label{flex:1 1 190px}
+}

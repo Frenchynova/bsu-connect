@@ -173,6 +173,31 @@ function createSound(Audio, reportState) {
   };
 }
 
+function createRecordedSound(reportState) {
+  const track = new Audio('/audio/quad-ambience.wav');
+  track.loop = true;
+  track.preload = 'none';
+  track.onpause = () => reportState('suspended');
+  track.onended = track.onpause;
+  return {
+    get running() { return !track.paused && !track.ended; },
+    wake() { return track.play(); },
+    play(startedAt) {
+      if (!Number.isFinite(track.duration) || !track.duration) return;
+      const phase = Math.max(0, (Date.now() - startedAt) / 1000) % track.duration;
+      if (Math.abs(track.currentTime - phase) > .25) track.currentTime = phase;
+    },
+    pause() { track.pause(); },
+    close() {
+      track.onpause = null;
+      track.onended = null;
+      track.pause();
+      track.removeAttribute('src');
+      track.load();
+    },
+  };
+}
+
 export function useSiteSound() {
   const [soundOn, showSound] = useState(false);
   const wanted = useRef(stored(preferenceKey) === 'on');
@@ -185,12 +210,12 @@ export function useSiteSound() {
       showSound(false);
       return;
     }
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
     try {
-      engine.current ??= createSound(Audio, state => {
-        if (state !== 'running') showSound(false);
-      });
+      if (!engine.current) {
+        const reportState = state => { if (state !== 'running') showSound(false); };
+        engine.current = AudioContext ? createSound(AudioContext, reportState) : createRecordedSound(reportState);
+      }
       const player = engine.current;
       player.wake().then(() => {
         if (engine.current !== player || !wanted.current || document.hidden || !player.running) return;
@@ -217,13 +242,13 @@ export function useSiteSound() {
 
     synchronize();
     document.addEventListener('visibilitychange', synchronize);
-    document.addEventListener('pointerdown', resumeOnGesture, {passive:true});
+    document.addEventListener('click', resumeOnGesture);
     document.addEventListener('keydown', resumeOnGesture);
     window.addEventListener('pageshow', synchronize);
     window.addEventListener('pagehide', quietPage);
     return () => {
       document.removeEventListener('visibilitychange', synchronize);
-      document.removeEventListener('pointerdown', resumeOnGesture);
+      document.removeEventListener('click', resumeOnGesture);
       document.removeEventListener('keydown', resumeOnGesture);
       window.removeEventListener('pageshow', synchronize);
       window.removeEventListener('pagehide', quietPage);
@@ -233,7 +258,7 @@ export function useSiteSound() {
   }, [synchronize]);
 
   const soundCue = useCallback(kind => {
-    if (wanted.current && !document.hidden) engine.current?.cue(kind);
+    if (wanted.current && !document.hidden) engine.current?.cue?.(kind);
   }, []);
 
   return {soundOn, setSound, soundCue};

@@ -1,6 +1,6 @@
-# BSU Connect
+# Quad
 
-A MERN student project for student businesses and private group outings. The interface uses a campus-pass sign-in page, a photographic marketplace and invite-only group pages.
+Quad is a MERN student project for Bath Spa RAK businesses and private group outings. Students can design a Canvas for their campus pass or shop with a background and movable stickers.
 
 ## Run it
 
@@ -20,7 +20,13 @@ Run `npm run demo`. Open the printed URL in two separate browser profiles. The f
 4. As maker, open a shop to edit its stock, pickup date, cover or maker story. The spotlight is opt-in. In database mode a shop owner can choose one of their uploaded product photographs.
 5. As friend, report a product. Maker can dismiss the report or archive the listing in My campus in demo mode. For persistent accounts, assign the exact handles of reviewers in MODERATOR_HANDLES on the server.
 
-Run `npm test` for the repeatable API checks, including catalogue search, group membership, archived photos and campus pass moderation. Run `npx playwright install chromium firefox webkit` once, then `npm run test:browser` for the browser checks. On a fresh Linux machine install the browser dependencies with `npx playwright install --with-deps chromium firefox webkit`. The checks use a disposable demo server. They exercise narrow layouts and keyboard controls in all three engines, and run automated accessibility scans in Chromium. The release-check workflow template is in `tests/release-checks.workflow.yml`.
+Open **Profile** or a shop you own and select **Design canvas**. Pick a background colour or upload an image, add a sticker and use the arrow keys, tapping or dragging to position it. Save the design to keep it across sessions in MongoDB mode. Profile Canvases follow the campus pass's sharing setting.
+
+Run `npm test` for repeatable API checks for catalogue search, group membership, archived photos, campus pass moderation and Canvas permissions. Run `npx playwright install chromium firefox webkit` once, then `npm run test:browser` for the browser checks. On a fresh Linux machine install the browser dependencies with `npx playwright install --with-deps chromium firefox webkit`. The checks use a disposable demo server. They exercise narrow layouts and keyboard controls in all three engines, and run automated accessibility scans in Chromium. The release-check workflow template is in `tests/release-checks.workflow.yml`.
+
+The market toolbar draws on mobile research about visible applied filters. Canvas editing takes inspiration from collage tools and supports keyboard and tap alternatives for dragging. [Baymard Institute](https://baymard.com/research-articles/mobile-ux-ecommerce#9-display-applied-filters-in-an-overview-66-dont) · [Pinterest Shuffles](https://help.pinterest.com/en/article/shuffles) · [W3C dragging guidance](https://www.w3.org/WAI/WCAG22/Techniques/general/G219.html)
+
+The display typefaces are Gloock by Duarte Pinto and Bricolage Grotesque by Mathieu Triay. Their open font licenses are in `public/fonts`. [Gloock](https://github.com/duartp/gloock) · [Bricolage Grotesque](https://ateliertriay.github.io/bricolage/)
 
 ## Host on Render with MongoDB Atlas
 

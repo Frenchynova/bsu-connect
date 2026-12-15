@@ -16,9 +16,9 @@ function PollForm({save,cancel,visit,visitUnavailable,poll}){
   return <Form title={poll?'Reschedule poll':'Ask the group'} submit={poll?'Save new options':'Open poll'} cancel={cancel} onSave={fields=>save({
     title:fields.title,options:Array.from({length:count},(_,i)=>({place:fields['place'+i],time:toUTC(fields['time'+i])}))
   })}>
-    {poll && <p>Replacing the options clears existing votes for <strong>{poll.title}</strong>. Members can vote again.</p>}
+    {poll && <p>New options reset the votes for <strong>{poll.title}</strong>.</p>}
     {visit && <p>Planning a visit for <strong>{visit.name}</strong>.</p>}
-    {visitUnavailable && <p role="status">The linked product is unavailable. You can still plan a visit.</p>}
+    {visitUnavailable && <p role="status">The linked product is unavailable.</p>}
     {!poll && <Field label="Poll title" name="title" defaultValue={visit?('Visit '+visit.name).slice(0,80):''} maxLength={80}/>}
     <p className="timeHelp">Choose times in Dubai (GST, UTC+4).</p>
     {Array.from({length:count},(_,i)=><div className="pollOption" key={i}>
@@ -88,18 +88,21 @@ export default function Groups({ user, signIn }) {
         }));
         return [...plans,...polls];
       });
-      const list=summaries.sort((a,b)=>a.time.localeCompare(b.time)).slice(0,6);
+      const list=summaries.filter(item=>item.time).sort((a,b)=>a.time.localeCompare(b.time)).slice(0,3);
       if(active)setFeatured(list.map(item=>({...item,open:()=>location.assign(item.href)})));
     });
     return ()=>{active=false;};
   },[groups,group?.id,user]);
-  function groupAction(action){if(!user)return signIn('/groups?action='+action);setForm(action);}
+  function startGroup(){if(!user)return signIn('/groups?action=create');setForm('create');}
+  useEffect(()=>{
+    if(form==='create')document.querySelector('#new-group input')?.focus();
+  },[form,opening]);
   const actions=[
-    {id:'create',title:'Start a group',meta:'Private planning',open:()=>groupAction('create')},
-    {id:'join',title:'Join your friends',meta:'Group invitation',open:()=>location.assign(invitesHref)},
-    {id:'groups',title:'Your groups',meta:'Group directory',open:()=>document.getElementById('my-groups')?.scrollIntoView()}
+    {id:'create',title:'Create group',pin:'Create',open:startGroup},
+    {id:'join',title:'Join with a code',pin:'Join',open:()=>location.assign(invitesHref)},
+    {id:'inbox',title:'Open inbox',pin:'Inbox',open:()=>location.assign('/groups?view=inbox')}
   ];
-  const stations=featured.length?[...featured.slice(0,3),...actions.slice(0,Math.max(0,3-featured.length))]:actions;
+  const stations=featured.length?featured:actions;
   useEffect(()=>{
     if(!group || !location.hash)return;
     const target=document.getElementById(location.hash.slice(1));
@@ -141,15 +144,12 @@ export default function Groups({ user, signIn }) {
     return handle.startsWith('g.')?'Campus student':'@'+handle;
   }
   return <>
-    <nav className="outingsQuick" aria-label="Outings shortcuts">
-      <a href="/groups?view=inbox" className="outingsInboxLink"><span aria-hidden="true">&#9993;</span> Outings inbox <b aria-hidden="true">↗</b></a>
-      <a href={invitesHref} className="plain">Invites ↗</a>
-    </nav>
     {error && <p role="alert">{error}</p>}
     {feedback && <div className="saveNotice" role="status">{feedback}<button aria-label="Dismiss confirmation" onClick={()=>setFeedback('')}>×</button></div>}
     {user && opening ? <p role="status">{groupId?'Opening group…':'Finding the linked product…'}</p> : group ? <>
-      <a className="back" href="/groups">← My groups</a>
-      <section className="detail"><small>Private group</small><h1>{group.name}</h1>
+      <nav className="tripLinks" aria-label="Group navigation"><a href="/groups">← My groups</a><a href="/groups?view=inbox">Inbox ↗</a></nav>
+      <section className="detail tripGroup"><small>Private group</small><h1>{group.name}</h1>
+      <details><summary>Members ({group.members.length})</summary>
       <ul className="studentRoster" aria-label="Group members">{group.members.map(handle=><li key={handle}>
         <StudentPassLink handle={handle} summary={group.passes?.[handle]} name={memberName(handle)}/>
       </li>)}</ul>
@@ -161,12 +161,16 @@ export default function Groups({ user, signIn }) {
             try{await api('groups/'+group.id+'/membership',{action,target:m});await open(group.id);}catch(e){setError(e.message);}
           }}>{action==='remove'?'Remove':'Transfer ownership'}</button>)}
       </div>)}
-      {group.owner!==user && <button onClick={async()=>{if(!confirm('Leave this group?'))return;try{await api('groups/'+group.id+'/membership',{action:'leave',target:user});location.assign('/groups');}catch(e){setError(e.message);}}}>Leave group</button>}</details>
-      {group.owner===user && <GroupInvite group={group} refresh={()=>open(group.id)}/>}</section>
-      {group.activity?.length>0 && <details><summary>Group timeline</summary>{group.activity.map((e,i)=><p key={i}>{e.text} · {new Date(e.at).toLocaleString()}</p>)}</details>}
+      {group.owner!==user && <button onClick={async()=>{if(!confirm('Leave this group?'))return;try{await api('groups/'+group.id+'/membership',{action:'leave',target:user});location.assign('/groups');}catch(e){setError(e.message);}}}>Leave group</button>}</details></details>
+      {group.owner===user && <GroupInvite group={group} refresh={()=>open(group.id)}/>}
+      <details><summary>Activity</summary><button type="button" className="back" onClick={()=>open(group.id).catch(e=>setError(e.message))}>Refresh plans</button>
+        {group.activity?.map((e,i)=><p key={i}>{e.text} · {new Date(e.at).toLocaleString()}</p>)}
+      </details></section>
       {outingId && <a className="back" href={'/groups?id='+group.id}>← All group plans</a>}
-      {!outingId && <><div className="row"><h2>Outing plans</h2><button onClick={() => {setEditing(null);setForm('outing');}}>+ Plan outing</button></div>
-      <div className="groupTools"><button className="plain" onClick={()=>setForm('poll')}>Start a poll</button> <button className="back" onClick={()=>open(group.id).catch(e=>setError(e.message))}>Refresh plans</button></div>
+      {!outingId && <><div className="row tripPlanHeading"><h2>Plans</h2><div className="groupTools">
+        <button className="plain" onClick={()=>setForm('poll')}>Start a poll</button>
+        <button onClick={() => {setEditing(null);setForm('outing');}}>Plan outing</button>
+      </div></div>
       {form==='poll' && <PollForm visit={visit} visitUnavailable={Boolean(visitId && !visit)} cancel={()=>setForm('')} save={async fields=>{await api('groups/'+group.id+'/polls',{...fields,product:visit?._id});await open(group.id);}}/>}
       {visiblePolls.map(p=><article key={p.id} id={'poll-'+p.id} className="outing pollCard" tabIndex={-1}>
         <small>{p.status==='closed'?'Closed poll':p.status==='expired'?'Options expired':'Group vote'}</small><h3>{p.title}</h3>
@@ -201,7 +205,7 @@ export default function Groups({ user, signIn }) {
       }}><Field label="Outing name" name="title" maxLength={80} defaultValue={editing?.title}/><Field label="Meeting place" name="place" maxLength={140} defaultValue={editing?.place}/>
       <Field label="Meeting note" name="note" required={false} maxLength={200} defaultValue={editing?.note}/><Field label="Dubai date and time (GST, UTC+4)" name="time" type="datetime-local" min={dubaiInputTime(Date.now())} defaultValue={editing?dubaiInputTime(editing.time):''}/></Form>}
       {!outingId && <button className="back" onClick={()=>setPast(!past)}>{past?'Upcoming plans':'Past and cancelled plans'}</button>}
-      {!visibleOutings.length && <p className="empty">{outingId?'Outing unavailable.':past?'No past or cancelled outings.':'No upcoming outings. Plan one or confirm a group poll.'}</p>}
+      {!visibleOutings.length && !visiblePolls.length && <p className="empty">{outingId?'Outing unavailable.':past?'No past plans.':'No upcoming outings.'}</p>}
       {visibleOutings.map(o => <article className={'outing'+(ticket===o._id?' newTicket':'')} key={o._id}><small>{displayTime(o.time)}</small>
         <h3><a href={'/groups?id='+group.id+'&outing='+o._id}>{o.title}</a></h3>{o.product && <a href={'/?product='+o.product}>View campus find →</a>}<div className="outingStudent">{o.place} <span aria-hidden="true">·</span> Planned by <StudentPassLink handle={o.owner} summary={group.passes?.[o.owner]} name={memberName(o.owner)} showPhoto={false}/></div>
         {o.note && <p>{o.note}</p>}{!o.cancelled && Date.parse(o.time)>Date.now() && <div className="buttonRail"><button onClick={()=>calendar(o)}>Add to calendar</button><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.place+' Ras Al Khaimah')}>Find meeting point ↗</a></div>}
@@ -222,16 +226,19 @@ export default function Groups({ user, signIn }) {
         </li>)}</ul>}
       </>}</article>)}
     </> : <>
-      <CounterScene items={stations}><button className="cream" onClick={() => user ? setForm('create') : signIn('/groups?action=create')}>+ Create a group</button></CounterScene>
-      {featured.some(s=>s.kind) && <section className="planLedger" aria-label="Group activity"><h2>On the board</h2><div>{featured.filter(s=>s.kind).map(s=><button key={s.id} onClick={s.open}><small>{s.kind==='poll'?'Open poll':dubaiDate.format(new Date(s.time))}</small><strong>{s.title}</strong><span>{s.groupName} ↗</span></button>)}</div></section>}
-      <div className="row"><h2 id="my-groups">My groups</h2><a className="plain" href={invitesHref}>Join with a code ↗</a></div>
+      <CounterScene items={stations}/>
       {!user && groupId && <button onClick={()=>signIn(location.pathname+location.search+location.hash)}>Sign in to open this group</button>}
-      {form==='create' && <Form title="Create a private group" submit="Create group" onSave={changeGroup} cancel={()=>setForm('')}>
-        <Field label="Group name" name="name" maxLength={60}/>
-      </Form>}
-      {!user ? <div className="empty">Your groups and invitations are private. {!groupId && <button className="plain" onClick={()=>signIn('/groups')}>Sign in to view groups</button>}</div> : groups.length ?
-        <div className="groupDirectory">{groups.map(g => <a key={g.id} href={'/groups?id='+g.id+(visit?'&visit='+encodeURIComponent(visit._id):'')}><i aria-hidden="true">{g.name.trim().slice(0,1)}</i><span><small>Private group</small><strong>{g.name}</strong></span><b aria-hidden="true">↗</b></a>)}</div>
-        : !error && <p className="empty">Your groups will appear here. Create one or join with a friend’s invite code.</p>}
+      {user && <section className="tripGroups" aria-labelledby="my-groups">
+        <div className="row"><h2 id="my-groups">My groups</h2><nav className="tripLinks" aria-label="Group actions">
+          {featured.length>0 && <button type="button" className="plain" onClick={startGroup}>Create group</button>}
+          <a href={invitesHref}>Invites</a><a href="/groups?view=inbox">Inbox</a>
+        </nav></div>
+        {form==='create' && <div id="new-group"><Form title="Create a private group" submit="Create group" onSave={changeGroup} cancel={()=>setForm('')}>
+          <Field label="Group name" name="name" maxLength={60}/>
+        </Form></div>}
+        {groups.length ? <div className="groupDirectory">{groups.map(g => <a key={g.id} href={'/groups?id='+g.id+(visit?'&visit='+encodeURIComponent(visit._id):'')}><i aria-hidden="true">{g.name.trim().slice(0,1)}</i><strong>{g.name}</strong><b aria-hidden="true">↗</b></a>)}</div>
+          : !error && form!=='create' && <p className="empty">No groups yet.</p>}
+      </section>}
     </>}
   </>;
 }

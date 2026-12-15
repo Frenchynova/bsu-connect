@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {api,Form} from './ui';
 import {ProfileAvatar,ProfileCoverImage} from './ProfileSetup';
+import PageCanvas from './PageCanvas';
 
 export function passAddress(handle){
   return '/pass/'+encodeURIComponent(handle);
@@ -78,5 +79,6 @@ export default function SharedPass({handle,viewer}){
         <div className="profileLinks"><a className="plain" href="/account?edit=pass">Edit campus pass ↗</a></div>
       </> : <PassReport handle={profile.handle}/>}
     </section>
+    <PageCanvas key={handle} kind="profile" id={handle} editable={viewer===profile.handle}/>
   </div>;
 }

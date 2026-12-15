@@ -66,6 +66,11 @@ app.post('/api/profile', (req, res, next) => {
   signed(req);
   next();
 }, express.json({ limit: '8400kb' }));
+app.post('/api/canvas/:type/:id', async (req, res, next) => {
+  privateResponse(res);
+  req.canvasPage = await canvasTarget(req, true);
+  next();
+}, express.json({ limit: '11mb' }));
 app.use('/api', express.json({ limit: '16kb' }));
 function signed(req) {
   if (!req.user) fail(401, 'Sign in to continue.');
@@ -709,9 +714,9 @@ async function passAccounts(handles) {
   return new Map(accounts.map(account => [account._id, { ...account, passHidden: hidden.has(account._id) }]));
 }
 
-async function readablePass(req) {
+async function readablePass(req, handle = req.params.handle) {
   const viewer = signed(req);
-  const account = await passWithVisibility(req.params.handle === viewer ? req.account : await store.get('users', req.params.handle));
+  const account = await passWithVisibility(handle === viewer ? req.account : await store.get('users', handle));
   if (!canReadPass(account, viewer)) fail(404, 'Campus pass unavailable.');
   return account;
 }
@@ -742,22 +747,128 @@ function optionalProfileField(value, max, label) {
   return value === null || (typeof value === 'string' && !value.trim()) ? '' : field(value, max, label);
 }
 async function profileImage(asset, value) {
-  const { width, height, label } = profileImages[asset];
   const version = `${asset}Version`;
   if (value === null) return { [asset]: null, [version]: null };
+  const image = await resizedWebp(value, profileImages[asset]);
+  return { [asset]: image, [version]: randomBytes(8).toString('hex') };
+}
+async function resizedWebp(value, {width, height, label, limitMB = 3, fit = 'cover'}) {
   const match = typeof value === 'string' && /^data:image\/(jpeg|png|webp);base64,([a-z0-9+/]+={0,2})$/i.exec(value);
   if (!match || match[2].length % 4 !== 0) fail(400, `Choose a JPEG, PNG or WebP ${label}.`);
   const bytes = Buffer.from(match[2], 'base64');
-  if (bytes.length > 3 * 1024 * 1024) fail(413, `Choose a ${label} of 3 MB or less.`);
+  if (bytes.length > limitMB * 1024 * 1024) fail(413, `Choose a ${label} of ${limitMB} MB or less.`);
   try {
     const image = sharp(bytes, { limitInputPixels: 25000000 });
     if ((await image.metadata()).format !== match[1].toLowerCase()) throw new Error('Image format does not match.');
-    const resized = await image.autoOrient().resize(width, height, { fit: 'cover' }).webp({ quality: 82 }).toBuffer();
-    return { [asset]: resized.toString('base64'), [version]: randomBytes(8).toString('hex') };
+    const resized = await image.autoOrient().resize(width, height, { fit, withoutEnlargement: fit === 'inside' }).webp({ quality: 82 }).toBuffer();
+    return resized.toString('base64');
   } catch {
     fail(400, `Choose a readable JPEG, PNG or WebP ${label} under 25 megapixels.`);
   }
 }
+
+async function canvasTarget(req, write = false) {
+  const {type, id} = req.params;
+  const owner = write ? signed(req) : null;
+  if (type === 'profile') {
+    if (write && id !== owner) fail(403, 'Only the profile owner can edit this canvas.');
+    if (!write) await readablePass(req, id);
+  } else if (type === 'shop') {
+    const shop = await store.get('listings', id);
+    if (!shop) fail(404, 'Shop unavailable.');
+    if (write && shop.owner !== owner) fail(403, 'Only the shop owner can edit this canvas.');
+  } else {
+    fail(404, 'Canvas unavailable.');
+  }
+  return {key: `${type}:${id}`, path: `/api/canvas/${type}/${encodeURIComponent(id)}`};
+}
+
+const stickerPresets = new Set(['spark', 'star', 'heart', 'burst', 'image']);
+const canvasBackground = {width: 1440, height: 960, label: 'canvas background', limitMB: 2, fit: 'inside'};
+const canvasSticker = {width: 560, height: 560, label: 'sticker image', limitMB: 1, fit: 'inside'};
+const roundCanvas = number => Math.round(number * 100) / 100;
+
+function canvasSummary(canvas, path) {
+  const revision = canvas?.revision || 0;
+  const imageUrl = name => `${path}/image/${name}?v=${revision}`;
+  return {
+    revision,
+    color: canvas?.color || null,
+    backgroundUrl: canvas?.background ? imageUrl('background') : null,
+    stickers: (canvas?.stickers || []).map(({image, ...sticker}) => ({
+      ...sticker,
+      imageUrl: image ? imageUrl('sticker-' + sticker.id) : null,
+    })),
+  };
+}
+
+async function canvasChanges(body, current) {
+  const { color, background, stickers } = body || {};
+  if (color !== null && (typeof color !== 'string' || !/^#[a-f\d]{6}$/i.test(color))) {
+    fail(400, 'Choose a canvas colour.');
+  }
+  if (!Array.isArray(stickers) || stickers.length > 6) fail(400, 'Use up to six stickers.');
+  const previous = new Map((current?.stickers || []).map(sticker => [sticker.id, sticker]));
+  const ids = new Set();
+  const layout = [];
+  for (const sticker of stickers) {
+    const {id, preset, image, x, y, size} = sticker || {};
+    if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(id) || ids.has(id) || !stickerPresets.has(preset)) {
+      fail(400, 'Check the stickers on your canvas.');
+    }
+    if (![x,y,size].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || size < 6 || size > 40) {
+      fail(400, 'Keep sticker positions and sizes within the canvas controls.');
+    }
+    ids.add(id);
+    const saved = {id, preset, x: roundCanvas(x), y: roundCanvas(y), size: roundCanvas(size)};
+    if (preset === 'image') {
+      saved.image = image === undefined ? previous.get(id)?.image : await resizedWebp(image, canvasSticker);
+      if (!saved.image) fail(400, 'Choose an image for this sticker.');
+    }
+    layout.push(saved);
+  }
+  return {
+    color: color?.toUpperCase() || null,
+    background: background === undefined ? current?.background || null
+      : background === null ? null : await resizedWebp(background, canvasBackground),
+    stickers: layout,
+  };
+}
+
+app.get('/api/canvas/:type/:id', async (req, res) => {
+  privateResponse(res);
+  const {key, path} = await canvasTarget(req);
+  res.json(canvasSummary(await store.get('canvases', key), path));
+});
+app.get('/api/canvas/:type/:id/image/:asset', async (req, res) => {
+  privateResponse(res);
+  const {key} = await canvasTarget(req);
+  const canvas = await store.get('canvases', key);
+  const {asset} = req.params;
+  const image = asset === 'background' ? canvas?.background
+    : asset.startsWith('sticker-') ? canvas?.stickers?.find(sticker => sticker.id === asset.slice(8))?.image : null;
+  if (!image) fail(404, 'Image unavailable.');
+  res.type('image/webp').send(Buffer.from(image, 'base64'));
+});
+app.post('/api/canvas/:type/:id', async (req, res) => {
+  const {key, path} = req.canvasPage;
+  const current = await store.get('canvases', key);
+  const revision = req.body?.revision;
+  if (!Number.isSafeInteger(revision) || revision < 0) fail(400, 'Reload this canvas before saving.');
+  if (revision !== (current?.revision || 0)) fail(409, 'This canvas changed. Reload it before saving again.');
+  const fields = await canvasChanges(req.body, current);
+  if (current) {
+    if (!await store.revise('canvases', current, fields)) fail(409, 'This canvas changed. Reload it before saving again.');
+  } else {
+    try { await store.add('canvases', { _id: key, ...fields, revision: 1 }); }
+    catch (error) {
+      if (error.code === 11000) fail(409, 'This canvas changed. Reload it before saving again.');
+      throw error;
+    }
+  }
+  res.json(canvasSummary({...fields, revision: revision + 1}, path));
+});
+
 app.get('/api/profile', async (req, res) => {
   privateResponse(res);
   signed(req);

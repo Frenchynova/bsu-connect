@@ -144,7 +144,7 @@ export function ProfileEditor({profile,user,onSave,cancel,onSkip}){
             <input id={fieldId+'-share'} type="checkbox" checked={sharePass} onChange={event=>setSharePass(event.target.checked)} aria-describedby={fieldId+'-share-help'}/>
             Share my campus pass
           </label>
-          <small id={fieldId+'-share-help'}>Signed-in students can open your pass and see the name, photos, and details you add.</small>
+          <small id={fieldId+'-share-help'}>Signed-in students can see your pass, photos and canvas.</small>
         </div>
       </div>
       {skipError && <p role="alert">{skipError}</p>}
@@ -168,7 +168,7 @@ export default function ProfileSetup({user,finish}){
   return <section className="profileSetup" aria-labelledby="welcome-title">
     <div className="profileSetupIntro">
       <h1 id="welcome-title">Set up your <em>campus pass.</em></h1>
-      <p>Pick a name, add a photo, and share a little about yourself. You can edit these details from My campus anytime.</p>
+      <p>Pick a name and photo. You can design your canvas later from your profile.</p>
     </div>
     {error && <div role="alert"><p>{error}</p><button type="button" onClick={()=>setAttempt(attempt+1)}>Retry</button></div>}
     {profile?<ProfileEditor profile={profile} user={user} onSave={finish} onSkip={finish}/>:

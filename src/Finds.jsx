@@ -92,16 +92,11 @@ export function LoadMore({shelf,pagination,onLoad}){
   </button>;
 }
 
-export function Finds({page,failed,filters,changeFilters,href,pagination,loadMore}){
-  const {available,budget,sort}=filters;
+export function Finds({page,failed,filters,href,pagination,loadMore}){
+  const {available,budget}=filters;
   return <section className="finds marketShelf" aria-labelledby="market-products">
     <div className="marketShelfHeading">
-      <div><h2 id="market-products">Products & services</h2>{page && <p role="status">Showing {page.items.length} {page.items.length===1?'result':'results'}</p>}</div>
-      <label>Sort <select value={sort} onChange={event=>changeFilters({sort:event.target.value})}><option>Newest</option><option>Lowest AED price</option></select></label>
-    </div>
-    <div className="buttonRail" role="group" aria-label="Filter products">
-      <button type="button" aria-pressed={available} onClick={()=>changeFilters({available:!available})}>Available now</button>
-      <button type="button" aria-pressed={budget} onClick={()=>changeFilters({budget:!budget})}>Under AED 50</button>
+      <div><h2 id="market-products">Products</h2>{page && <p role="status">{page.items.length} {page.items.length===1?'result':'results'}</p>}</div>
     </div>
     {page ? page.items.length ? <div className="findGrid">{page.items.map(product=><a key={product._id} href={href(product)}>
       {product.hasPhoto?<img src={'/api/products/'+product._id+'/image'} alt={product.alt} loading="lazy"/>:<MissingPhoto name={product.name}/>}
@@ -109,7 +104,6 @@ export function Finds({page,failed,filters,changeFilters,href,pagination,loadMor
     </a>)}</div>:
       <div className="marketEmpty marketEmptyCompact">
         <p>{available || budget || filters.search.trim() ? 'No products match your search and filters.' : 'There are no products in this selection yet.'}</p>
-        {(budget || available) && <button type="button" className="plain" onClick={()=>changeFilters({budget:false,available:false})}>Show all prices and stock</button>}
       </div> : !failed && <p role="status">Loading products…</p>}
     {page?.next && <LoadMore shelf="products" pagination={pagination} onLoad={loadMore}/>}
   </section>;

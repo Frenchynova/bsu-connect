@@ -1,138 +1,98 @@
 import React,{useEffect,useRef,useState} from 'react';
 
-const departments=['Art & design','Fashion','Food'];
-const canAnimate=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion!=='off';
+const exhibits=[
+  {id:'Art & design',title:'Art & design',meta:'Browse prints and artwork',photo:'/images/elephant-study.webp',alt:'A print of three elephants on a rust hillside'},
+  {id:'Fashion',title:'Fashion',meta:'Browse clothes and accessories',photo:'/images/atelier-rail.webp',alt:'Clothing on a brass rail'},
+  {id:'Food',title:'Food',meta:'Browse food and drinks',photo:'/images/pastry-case.webp',alt:'Chocolate-topped croissants'},
+];
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionOn=()=>!reduced() && document.documentElement.dataset.motion!=='off';
 
-export default function MarketCover({category,browse,onSceneReady,soundCue,children}){
-  const section=useRef(null),stage=useRef(null),canvas=useRef(null),engine=useRef(null);
-  const destination=useRef('overview');
-  const [selected,setSelected]=useState(Math.max(0,departments.indexOf(category)));
-  const [page,setPage]=useState('market');
-  const [motion,setMotion]=useState(canAnimate);
+export default function MarketCover({category,browse,onSceneReady,soundCue}){
+  const initial=Math.max(exhibits.findIndex(item=>item.id===category),0);
+  const [index,setIndex]=useState(initial);
+  const [use3D,setUse3D]=useState(()=>matchMedia('(pointer: fine)').matches && motionOn() && !navigator.connection?.saveData);
   const [ready,setReady]=useState(false),[failed,setFailed]=useState(false);
-  const [enabled,setEnabled]=useState(()=>canAnimate() && matchMedia('(pointer: fine)').matches && !navigator.connection?.saveData);
-  const [opened,setOpened]=useState(false);
+  const canvas=useRef(null),engine=useRef(null),selection=useRef(initial),open=useRef(browse),gesture=useRef(null);
+  open.current=browse;
 
   useEffect(()=>{
-    const preference=matchMedia('(prefers-reduced-motion: reduce)');
-    function syncMotion(){
-      const active=canAnimate();
-      setMotion(active);
-      engine.current?.setMotion(active);
-    }
-    window.addEventListener('bsu-motion-change',syncMotion);
-    preference.addEventListener('change',syncMotion);
-    return ()=>{
-      window.removeEventListener('bsu-motion-change',syncMotion);
-      preference.removeEventListener('change',syncMotion);
-    };
-  },[]);
-
-  useEffect(()=>{
-    if(!enabled)return;
+    if(!use3D){onSceneReady?.(true);return;}
     let active=true;
-    import('/campus-folio.js').then(({makeCampusFolio})=>{
+    const preference=matchMedia('(prefers-reduced-motion: reduce)');
+    const sync=()=>engine.current?.setMotion(motionOn());
+    function fallback(){if(active){setFailed(true);setReady(false);onSceneReady?.(true);}}
+    import('/campus-counter.js').then(({makeCounter})=>{
       if(!active)return;
-      const scene=makeCampusFolio(canvas.current,{onReady:()=>{
-        if(active){setReady(true);onSceneReady?.(true);}
-      }});
-      engine.current=scene;
-      scene.setMotion(canAnimate());
-      scene.select(destination.current);
-    }).catch(()=>{
-      if(active){setFailed(true);onSceneReady?.(true);}
-    });
+      engine.current=makeCounter(canvas.current,exhibits,false,next=>{
+        selection.current=next;
+        setIndex(next);
+      },next=>open.current(exhibits[next].id));
+      engine.current.select(selection.current);
+      sync();
+      setReady(true);
+      onSceneReady?.(true);
+    }).catch(fallback);
+    preference.addEventListener('change',sync);
+    window.addEventListener('bsu-motion-change',sync);
     return ()=>{
       active=false;
+      preference.removeEventListener('change',sync);
+      window.removeEventListener('bsu-motion-change',sync);
       engine.current?.dispose();
       engine.current=null;
     };
-  },[enabled,onSceneReady]);
+  },[use3D,onSceneReady]);
 
-  useEffect(()=>{
-    if(!ready)return;
-    let frame=0;
-    function update(){
-      const space=section.current.offsetHeight-stage.current.offsetHeight;
-      const progress=space>0 ? Math.min(1,Math.max(0,-section.current.getBoundingClientRect().top/space)) : 0;
-      engine.current?.setProgress(opened ? 1 : motion ? progress : 0);
-    }
-    function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(update);}
-    update();
-    window.addEventListener('scroll',schedule,{passive:true});
-    window.addEventListener('resize',schedule);
-    return ()=>{
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll',schedule);
-      window.removeEventListener('resize',schedule);
-    };
-  },[ready,motion,opened]);
-
-  function choose(next){
-    destination.current=next;
-    setPage(next);
-    setOpened(true);
-    engine.current?.select(next);
-    soundCue?.('turn');
+  function select(next){
+    const value=(next+exhibits.length)%exhibits.length;
+    selection.current=value;
+    setIndex(value);
+    if(ready)engine.current?.select(value);
+    soundCue?.('select');
   }
-  function chooseDepartment(index){
-    setSelected((index+departments.length)%departments.length);
-    choose('market');
-  }
-  function stop3D(){
-    setReady(false);
-    setFailed(true);
-    setEnabled(false);
-    onSceneReady?.(true);
-  }
-  const department=departments[selected];
-  const poster=opened?'campus-folio-open':'campus-folio';
-  return <section className="folioExperience" ref={section} data-immersive={ready && motion} aria-labelledby="folio-title">
-    <div className="folioStage" ref={stage}>
-      <div className="counterViewport folioViewport" role="group" aria-label="Campus folio" tabIndex={0}
+  const current=exhibits[index];
+  return <section className="quadHero" aria-labelledby="quad-title">
+    <div className="quadIntro">
+      <p className="quadCampus">Bath Spa RAK</p>
+      <h1 id="quad-title">Made<br/><span>here.</span></h1>
+      <p>Student shops and good plans.</p>
+      <div className="quadHeroLinks"><a href="#seller-index">Explore market <span aria-hidden="true">↓</span></a><a href="/groups">Make a plan <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div className="quadGallery" data-ready={ready}>
+      <div className="quadStage counterViewport" tabIndex={0} role="group" aria-label="Market turntable"
         onKeyDown={event=>{
-          if(page!=='market' || !['ArrowLeft','ArrowRight'].includes(event.key))return;
-          event.preventDefault();
-          chooseDepartment(selected+(event.key==='ArrowRight'?1:-1));
+          if(event.target!==event.currentTarget || !['ArrowLeft','ArrowRight'].includes(event.key))return;
+          event.preventDefault();select(index+(event.key==='ArrowRight'?1:-1));
+        }}
+        onPointerDown={event=>{
+          if(event.isPrimary && event.pointerType==='touch' && !ready)gesture.current={x:event.clientX,y:event.clientY};
+        }}
+        onPointerCancel={()=>{gesture.current=null;}}
+        onPointerUp={event=>{
+          if(!gesture.current)return;
+          const dx=event.clientX-gesture.current.x,dy=event.clientY-gesture.current.y;
+          gesture.current=null;
+          if(Math.abs(dx)>Math.max(32,Math.abs(dy)))select(index+(dx<0?1:-1));
         }}>
-        <picture className="folioPoster" aria-hidden="true" data-hidden={ready}>
-          <source media="(max-width: 760px)" srcSet={'/images/'+poster+'-phone.webp'}/>
-          <img src={'/images/'+poster+'.webp'} alt="" fetchPriority="high"
-            onLoad={()=>{if(!enabled)onSceneReady?.(true);}} onError={()=>onSceneReady?.(true)}/>
-        </picture>
-        {enabled && <canvas ref={canvas} aria-hidden="true" onWebGLContextLost={stop3D} style={{visibility:ready?'visible':'hidden'}}/>}
+        <div className="quadPlinth" aria-hidden="true"/>
+        {use3D && !failed && <canvas ref={canvas} aria-hidden="true" style={{visibility:ready?'visible':'hidden'}} onWebGLContextLost={()=>{
+          setFailed(true);setReady(false);onSceneReady?.(true);
+        }}/>}
+        {!ready && <div className="quadPrints">
+          {exhibits.map((item,number)=><figure key={item.id} data-slot={(number-index+exhibits.length)%exhibits.length}>
+            <img src={item.photo} alt={number===index?item.alt:''} loading={number===0?'eager':'lazy'} draggable="false"/>
+            <figcaption aria-hidden="true">{item.title}</figcaption>
+          </figure>)}
+        </div>}
       </div>
-      <div className="folioLayout">
-        <div className="folioIntro">
-          <p className="folioLabel">Bath Spa RAK</p>
-          <h1 id="folio-title">Meet on<br/><em>campus.</em></h1>
-          <p className="folioLead">Shop student businesses and make plans with friends.</p>
-          <div className="folioLinks">
-            <a href="#seller-index" onClick={()=>soundCue?.('select')}>Browse marketplace <span aria-hidden="true">↓</span></a>
-            <a href="/groups" onClick={()=>soundCue?.('page')}>Plan an outing <span aria-hidden="true">↗</span></a>
-          </div>
+      <div className="quadGalleryTools">
+        <div role="group" aria-label="Gallery departments">
+          {exhibits.map((item,number)=><button type="button" aria-pressed={number===index} key={item.id} onClick={()=>select(number)}>{item.title}</button>)}
         </div>
-        <div className="folioDirectory">
-          <div className="folioSpreads" role="group" aria-label="Campus folio pages">
-            <button type="button" aria-pressed={page==='market'} onClick={()=>choose('market')}>Marketplace</button>
-            <button type="button" aria-pressed={page==='outings'} onClick={()=>choose('outings')}>Outings</button>
-          </div>
-          {page==='market' ? <div className="folioPage">
-            <div className="folioDepartments" role="group" aria-label="Gallery departments">
-              {departments.map((name,index)=><button key={name} type="button" aria-pressed={selected===index} onClick={()=>chooseDepartment(index)}>{name}</button>)}
-            </div>
-            <button className="folioOpen" type="button" onClick={()=>{soundCue?.('select');browse(department);}}>Browse {department} <span aria-hidden="true">↗</span></button>
-            {children}
-          </div> : <div className="folioPage folioPlans">
-            <p>Pick a place and find a time that works for your group.</p>
-            <a className="folioOpen" href="/groups" onClick={()=>soundCue?.('page')}>Open group outings <span aria-hidden="true">↗</span></a>
-          </div>}
-          <div className="folioMode">
-            {!enabled && !failed && <button type="button" onClick={()=>setEnabled(true)}>Explore in 3D</button>}
-            {ready && !opened && <button type="button" onClick={()=>choose(page)}>Open the folio</button>}
-            {failed && <p role="status">3D is unavailable here. Browse using the links above.</p>}
-          </div>
-        </div>
+        <button className="quadBrowse" type="button" onClick={()=>browse(current.id)}>Browse {current.title} <span aria-hidden="true">↗</span></button>
+        {!use3D && <button className="quadDimension" type="button" onClick={()=>setUse3D(true)}>Explore in 3D</button>}
+        {failed && <span className="srOnly" role="status">3D is unavailable. The market choices still work.</span>}
       </div>
     </div>
   </section>;

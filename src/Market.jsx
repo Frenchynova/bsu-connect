@@ -4,6 +4,7 @@ import {Finds,LoadMore,ProductPage} from './Finds';
 import { flushSync } from 'react-dom';
 import { api, Field, Form } from './ui';
 import MarketCover from './MarketCover';
+import PageCanvas from './PageCanvas';
 import { ProductPhoto, SearchBox } from './Interactions';
 
 function Cover({ shop }) {
@@ -267,12 +268,11 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     if(refresh)await loadDetail().catch(e=>setActionError(e.message));
   }
   const activeFilters=[
-    search.trim() && ['Search',search.trim(),{search:''}],
     category!==defaults.category && ['Category',category,{category:defaults.category}],
     filters.available && ['Stock','Available now',{available:false}],
     filters.budget && ['Price','Under AED 50',{budget:false}],
-    filters.sort!==defaults.sort && ['Sort',filters.sort,{sort:defaults.sort}],
   ].filter(Boolean);
+  function resetFilters(){applyFiltersAndFocus({category:defaults.category,available:false,budget:false});}
   return <>
     {error && <p role="alert">{error} <button type="button" onClick={retry}>Retry</button></p>}
     {actionError && <p role="alert">{actionError}</p>}
@@ -288,46 +288,60 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
       {shop.contact && <a className="sellerContact" href={shop.contact} target="_blank" rel="noopener noreferrer">Contact seller ↗</a>}
       {owner && <button className="plain" onClick={()=>setForm('business')}>Edit business</button>}</div>
       <div style={{viewTransitionName:'shop-'+shop.id}}><Cover shop={shop}/></div></section>
+      <PageCanvas key={shop.id} kind="shop" id={shop.id} editable={owner}/>
       <div className="row"><h2>Products & services</h2>{owner && <button onClick={()=>setForm('newProduct')}>+ Add product</button>}</div>
       {form==='business' && <BusinessForm user={user} shop={shop} categories={categories} cancel={()=>setForm('')} save={async f=>{await api('listings/'+shop.id+'/edit',f);await saved();}}/>}
       {form && form!=='business' && <ProductForm user={user} shopId={shop.id} key={form} item={shop.products.find(p=>p._id===form)} cancel={()=>setForm('')} save={async f=>{
         await api('listings/'+shop.id+'/products'+(form==='newProduct'?'':'/'+form+'/edit'),f);await saved();}}/>}
-      {owner && <details><summary>Manage stock ({shop.products.length})</summary>{shop.products.map(p=><p key={p._id}>{p.name} · {p.availability || 'Available'} <button onClick={()=>setForm(p._id)}>Manage</button></p>)}</details>}
       <div className="cards productCards">{shopProducts.map(p=><article key={p._id}>{p.hasPhoto && <ProductPhoto product={p}/>}
         <small>{p.price}</small><h3><a href={address(shop.id,p._id)}>{p.name}</a></h3><p>{p.description}</p><span className="marketStock" data-stock={p.availability}>{p.availability}</span>
-        <div className="cardActions"><a className="marketPrimary" href={address(shop.id,p._id)}>View product ↗</a>{p.availability!=='Archived' && <button className="plain" aria-pressed={p.saved} onClick={async()=>{
+        <div className="cardActions">{p.availability!=='Archived' && <button className="plain" aria-pressed={p.saved} onClick={async()=>{
           if(!user)return signIn(address(shop.id));
           try{await api('products/'+p._id+'/bookmark',{saved:!p.saved});await loadDetail();}
           catch(e){setActionError(e.message);}
-        }}>{p.saved?'Unsave product':'Save to bookmarks'}</button>}{owner && <button className="back" onClick={()=>setForm(p._id)}>Edit product</button>}</div></article>)}</div>
+        }}>{p.saved?'Saved':'Save'}</button>}{owner && <button className="back" onClick={()=>setForm(p._id)}>Edit</button>}</div></article>)}</div>
       {!shopProducts.length && <div className="marketEmpty">
         <h3>{owner?'Your shelf is ready':'There are no products on this shelf yet'}</h3>
         {owner ? <button className="marketPrimary" type="button" onClick={()=>setForm('newProduct')}>Add your first product</button>
           : <button className="plain" type="button" onClick={()=>select(null)}>Return to marketplace ↗</button>}
       </div>}
     </> : !isBrowsing ? <section className="marketEmpty"><h1>Shop unavailable</h1><a className="marketPrimary" href={address()}>Browse marketplace ↗</a></section> : <>
-      <MarketCover category={category} browse={browse} onSceneReady={onSceneReady} soundCue={soundCue}><button type="button" onClick={listBusiness}>List a business ↗</button></MarketCover>
+      <MarketCover category={category} browse={browse} onSceneReady={onSceneReady} soundCue={soundCue}/>
       {form==='business' && categories && <BusinessForm user={user} categories={categories} cancel={()=>setForm('')} save={async f=>{
         const row=await api('listings',f);select(row.id);await saved(false);}}/>}
       <div className="marketHeading">
-        <h2 id="seller-index" tabIndex={-1}>Marketplace</h2>
-        <SearchBox value={search} onChange={changeSearch}/>
+        <h2 id="seller-index" tabIndex={-1}>The market</h2>
+        <button className="marketPrimary" type="button" onClick={listBusiness}>List a business</button>
       </div>
-      {categories && <div className="catalog marketFilterBar">
-        <div className="chips" role="group" aria-label="Filter by category">{['All',...categories].map(c=><button key={c} type="button" aria-pressed={c===category} onClick={()=>changeFilters({category:c})}>{c}</button>)}</div>
-      </div>}
+      <div className="quadFilters">
+        <SearchBox value={search} onChange={changeSearch}/>
+        {categories && <>
+          <details className="quadFacets">
+            <summary>Filters{activeFilters.length>0?' ('+activeFilters.length+')':''}</summary>
+            <div className="quadFacetPanel">
+              <label htmlFor="market-category">Category</label>
+              <select id="market-category" value={category} onChange={event=>changeFilters({category:event.target.value})}>{['All',...categories].map(value=><option key={value}>{value}</option>)}</select>
+              <fieldset>
+                <legend>Product filters</legend>
+                <label><input type="checkbox" checked={filters.available} onChange={event=>changeFilters({available:event.target.checked})}/> Available now</label>
+                <label><input type="checkbox" checked={filters.budget} onChange={event=>changeFilters({budget:event.target.checked})}/> Under AED 50</label>
+              </fieldset>
+            </div>
+          </details>
+          <div className="quadSort"><label htmlFor="market-sort">Sort</label><select id="market-sort" value={filters.sort} onChange={event=>changeFilters({sort:event.target.value})}><option>Newest</option><option>Lowest AED price</option></select></div>
+        </>}
+      </div>
       {activeFilters.length>0 && <div className="marketActiveFilters" role="group" aria-label="Active filters">
         {activeFilters.map(([label,value,changes])=><button type="button" key={label} aria-label={'Remove '+label.toLowerCase()+' filter for '+value}
           onClick={()=>applyFiltersAndFocus(changes)}>{value} <span aria-hidden="true">×</span></button>)}
-        <button className="plain" type="button" onClick={()=>applyFiltersAndFocus(defaults)}>Clear all filters</button>
+        {activeFilters.length>1 && <button className="plain" type="button" onClick={resetFilters}>Clear filters</button>}
       </div>}
       {categories && catalog?.hasShops!==false && <>
-          <Finds page={catalog?.products} failed={Boolean(error)} filters={filters} changeFilters={changeFilters}
+          <Finds page={catalog?.products} failed={Boolean(error)} filters={filters}
             href={product=>address(product.shop,product._id)} pagination={pagination} loadMore={()=>loadMore('products')}/>
           <section className="marketSellers" aria-labelledby="market-shops">
             <div className="marketShelfHeading">
-              <div><h2 id="market-shops">Seller directory</h2>{catalog && <p role="status">Showing {catalog.sellers.items.length} {catalog.sellers.items.length===1?'seller':'sellers'}</p>}</div>
-              <button className="plain" type="button" onClick={listBusiness}>List a business ↗</button>
+              <div><h2 id="market-shops">Shops</h2>{catalog && <p role="status">{catalog.sellers.items.length} {catalog.sellers.items.length===1?'shop':'shops'}</p>}</div>
             </div>
             {catalog ? catalog.sellers.items.length ? <div className="index">{catalog.sellers.items.map(s=><button id={'seller-'+s.id} className="sellerRow" key={s.id} onClick={()=>select(s.id)}>
               <span className="thumb" style={{viewTransitionName:'shop-'+s.id}}><Cover shop={s}/></span>
@@ -339,9 +353,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
           </section>
         </>}
       {catalog?.hasShops===false && <section className="marketEmpty marketFirstSeller">
-          <h3>Be the first to list a business</h3>
-          <p>Give your Bath Spa RAK classmates a place to discover your work.</p>
-          <button className="marketPrimary" type="button" onClick={listBusiness}>List your business ↗</button>
+          <h3>No shops yet.</h3>
       </section>}
       {Boolean(catalog?.pickups.length) && <section className="weekStrip"><h2>This week on campus</h2>{catalog.pickups.map(p=>
         <a key={p._id} href={address(p.shop,p._id)}>{p.pickupDate} · {p.name} at {p.sellerName} →</a>)}</section>}

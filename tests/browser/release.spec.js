@@ -29,9 +29,9 @@ test('the 320px marketplace keeps browsing available without loading 3D',async (
   const requests=[];
   page.on('request',request=>requests.push(request.url()));
   await page.goto('/');
-  const folioPoster = page.locator('.folioPoster img');
-  await expect(folioPoster).toBeVisible();
-  expect((await folioPoster.boundingBox()).width).toBeGreaterThan(200);
+  const galleryPoster = page.locator('.quadPrints figure[data-slot="0"] img');
+  await expect(galleryPoster).toBeVisible();
+  expect((await galleryPoster.boundingBox()).width).toBeGreaterThan(100);
   await page.getByRole('button',{name:'Explore in 3D'}).scrollIntoViewIfNeeded();
   await expect(page.getByRole('button',{name:'Explore in 3D'})).toBeVisible();
   const fashion=page.getByRole('group',{name:'Gallery departments'}).getByRole('button',{name:'Fashion'});
@@ -41,7 +41,7 @@ test('the 320px marketplace keeps browsing available without loading 3D',async (
   await page.getByRole('button',{name:'Browse Fashion'}).press('Enter');
   await expect(page).toHaveURL(/category=Fashion/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
-  expect(requests.some(url=>/\/campus-(counter|folio)\.js$/.test(url))).toBe(false);
+  expect(requests.some(url=>url.endsWith('/campus-counter.js'))).toBe(false);
   await checkAccessibility(page,browserName);
 });
 
@@ -62,13 +62,16 @@ test('filters persist on reload and archived photos leave the public catalogue',
   const poster=page.getByRole('link',{name:new RegExp(`${search} poster`,'i')});
   await expect(printLink).toBeVisible();
   await expect(poster).toBeVisible();
-  const budget=page.getByRole('group',{name:'Filter products'}).getByRole('button',{name:'Under AED 50'});
-  await budget.click();
+  await page.locator('.quadFacets summary').click();
+  const budget=page.getByRole('checkbox',{name:'Under AED 50'});
+  await budget.check();
   await expect(printLink).toBeVisible();
   await expect(poster).toHaveCount(0);
   await page.reload();
   await expect(query).toHaveValue(search);
-  await expect(budget).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByRole('group',{name:'Active filters'}).getByText('Under AED 50')).toBeVisible();
+  await page.locator('.quadFacets summary').click();
+  await expect(budget).toBeChecked();
   await expect(printLink).toBeVisible();
   const asset=`/api/products/${product._id}/image`;
   expect((await page.request.get(asset)).status()).toBe(200);

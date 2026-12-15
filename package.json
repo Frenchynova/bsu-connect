@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "esbuild src/main.jsx --bundle --minify --external:/campus-counter.js --external:/campus-folio.js --external:/pass-motion.js --format=esm --splitting --outdir=public --entry-names=app --chunk-names=chunks/[name]-[hash] && esbuild src/passMotion.js --format=esm --minify --outfile=public/pass-motion.js && esbuild src/counter3d.js --bundle --minify --format=esm --outfile=public/campus-counter.js && esbuild src/campusFolio3d.js --bundle --minify --format=esm --outfile=public/campus-folio.js",
+    "build": "esbuild src/main.jsx --bundle --minify --external:/campus-counter.js --external:/pass-motion.js --format=esm --splitting --outdir=public --entry-names=app --chunk-names=chunks/[name]-[hash] && esbuild src/passMotion.js --format=esm --minify --outfile=public/pass-motion.js && esbuild src/counter3d.js --bundle --minify --format=esm --outfile=public/campus-counter.js",
     "start": "npm run build && node --env-file-if-exists=.env server.js",
     "demo": "npm run build && node server.js --demo",
     "test": "node --test \"tests/*.test.js\"",

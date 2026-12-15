@@ -63,9 +63,9 @@ export function Arrival({ready, onEnter}) {
     }}>
     <div className="siteArrivalContent">
       <i className="archMark arrivalMark" aria-hidden="true"/>
-      <h2 id="arrival-title" tabIndex={-1}>BSU <em>Connect</em></h2>
+      <h2 id="arrival-title" tabIndex={-1}>Quad</h2>
       <div className="arrivalStatus" data-loading={!ready} role="status">
-        {ready ? 'The campus folio is ready.' : 'Opening the campus folio…'}
+        {ready ? 'Bath Spa RAK' : 'Loading Quad…'}
       </div>
       <div className="arrivalActions">
         <button type="button" className="arrivalSound" onClick={() => enter(true)} disabled={!ready || leaving}>Enter with sound</button>

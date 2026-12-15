@@ -63,9 +63,18 @@ test('pass moderation hides shared links and images until reviewers remove their
   assert.equal((await request(reports, student, { pass: 'friend', reason: 'Private' })).code, 404);
 
   const image = await photo();
+  const canvas = '/api/canvas/profile/friend';
+  const decorated = await request(canvas, owner, {
+    revision: 0, color: null, background: image, stickers: [],
+  });
+  assert.equal(decorated.code, 200);
+  assert.equal((await request(canvas, student)).code, 404);
+  assert.equal((await request(decorated.body.backgroundUrl, student)).code, 404);
   assert.equal((await request('/api/profile', owner, { sharePass: true, avatar: image, cover: image, bio: 'My portfolio' })).code, 200);
   const publicPass = await request(pass, student);
   assert.equal(publicPass.code, 200);
+  assert.equal((await request(canvas, student)).body.backgroundUrl, decorated.body.backgroundUrl);
+  assert.equal((await request(decorated.body.backgroundUrl, student)).code, 200);
   assertPrivate(publicPass);
   for (const url of [publicPass.body.avatarUrl, publicPass.body.coverUrl]) {
     const reply = await request(url, student);
@@ -112,6 +121,11 @@ test('pass moderation hides shared links and images until reviewers remove their
   assert.ok(Number.isFinite(Date.parse(hidden.decisions[0].at)));
   assert.equal((await review(report, 'dismiss', 'Stale review')).code, 409);
   assert.equal((await request(pass, student)).code, 404);
+  assert.equal((await request(canvas, student)).code, 404);
+  const hiddenCanvasImage = await request(decorated.body.backgroundUrl, student);
+  assert.equal(hiddenCanvasImage.code, 404);
+  assertPrivate(hiddenCanvasImage);
+  assert.equal((await request(canvas, owner)).code, 200);
   assert.equal(await ownerPass(), null);
   assert.equal((await request(group, reviewer)).body.passes.friend, null);
   for (const url of [publicPass.body.avatarUrl, publicPass.body.coverUrl]) {
@@ -147,6 +161,49 @@ test('pass moderation hides shared links and images until reviewers remove their
   assert.equal(reviewed.decisions[0].reportedReason, 'Inappropriate imagery');
   assert.equal(reviewed.decisions.at(-1).reason, 'Content now meets guidelines');
   assert.equal((await request(pass, student)).code, 200);
+});
+
+test('shop canvas saves photos and movable stickers with owner and revision checks', async t => {
+  const { request, login } = await startDemo(t);
+  const [owner, visitor] = await Promise.all([login('maker'), login('friend')]);
+  const {body: shop} = await request('/api/listings', owner, {
+    name: 'Paper studio', category: 'Art & design', description: 'Campus studio',
+  });
+  const path = '/api/canvas/shop/' + shop.id;
+  const empty = await request(path);
+  assert.equal(empty.code, 200);
+  assert.deepEqual(empty.body, {revision: 0, color: null, backgroundUrl: null, stickers: []});
+
+  const image = await photo();
+  const placement = {id: 'first', preset: 'image', x: 30.456, y: 75, size: 23};
+  const design = {
+    revision: 0, color: '#f7eadd', background: image, stickers: [{...placement, image}],
+  };
+  assert.equal((await request(path, visitor, design)).code, 403);
+  assert.equal((await request(path, '', design)).code, 401);
+  assert.equal((await request(path, owner, {...design, stickers: [{...placement, x: 400}]})).code, 400);
+
+  const attempts = await Promise.all([request(path, owner, design), request(path, owner, design)]);
+  assert.deepEqual(attempts.map(result => result.code).sort(), [200, 409]);
+  const saved = attempts.find(result => result.code === 200).body;
+  assert.equal(saved.revision, 1);
+  assert.equal(saved.color, '#F7EADD');
+  assert.equal(saved.stickers[0].x, 30.46);
+  assert.equal(Object.hasOwn(saved.stickers[0], 'image'), false);
+  assert.deepEqual((await request(path)).body, saved);
+  const sticker = await request(saved.stickers[0].imageUrl);
+  assert.equal(sticker.headers.get('content-type'), 'image/webp');
+  assert.equal((await request(saved.backgroundUrl)).code, 200);
+
+  const moved = await request(path, owner, {
+    revision: 1, color: saved.color, background: null, stickers: [{...placement, x: 50}],
+  });
+  assert.equal(moved.code, 200);
+  assert.equal(moved.body.revision, 2);
+  assert.equal(moved.body.backgroundUrl, null);
+  assert.equal(moved.body.stickers[0].x, 50);
+  assert.deepEqual((await request(moved.body.stickers[0].imageUrl)).body, sticker.body);
+  assert.equal((await request(saved.backgroundUrl)).code, 404);
 });
 
 test('archiving a reported product revokes old image links for every nonowner', async t => {

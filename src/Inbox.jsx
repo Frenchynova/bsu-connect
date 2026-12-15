@@ -54,9 +54,8 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
   }
 
   if (!user) {
-    return <div className="inboxEmpty"><h2>Private group invitations</h2>
-      <p>Sign in to preview an invitation or join with a code.</p>
-      <button onClick={() => signIn(location.pathname+location.search)}>Sign in to view invites</button>
+    return <div className="inboxEmpty"><h2>Sign in for invites</h2>
+      <button onClick={() => signIn(location.pathname+location.search)}>Sign in</button>
     </div>;
   }
 
@@ -65,20 +64,19 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
       {loading && <p role="status">Looking up your invitation…</p>}
       {error && <p role="alert">{error}</p>}
       {preview ? <article className="inviteTicket">
-        <small>Group invitation</small><h2>{preview.name}</h2>
-        <p>{preview.alreadyMember?'You’re already a member of this group.':'Accept to see the group’s plans and updates.'}</p>
+        <h2>{preview.name}</h2>
+        {preview.alreadyMember && <p>You’re already a member.</p>}
         {preview.expiresAt && <p className="timeHelp">Link expires {updateDate.format(new Date(preview.expiresAt))} GST.</p>}
         <div className="inboxActions">
           <button disabled={joining} onClick={join}>{joining?'Opening group…':preview.alreadyMember?'Open group':'Accept invitation'}</button>
-          <button className="plain" disabled={joining} onClick={() => {setPreview(null);setError('');}}>Use another code</button>
+          <button className="plain" disabled={joining} onClick={() => {setPreview(null);setError('');}}>Another code</button>
         </div>
-      </article> : !loading && <Form title="Check an invitation" submit="Preview invite" pending="Checking invite…" onSave={inspect}>
+      </article> : !loading && <Form title="Join a group" submit="Preview invite" pending="Checking invite…" onSave={inspect}>
         <Field label="Invite code or link" name="invitation" autoComplete="off" spellCheck={false} maxLength={2048}/>
       </Form>}
     </section>
     <section className="ownerInviteRail" aria-labelledby="owner-invites">
-      <h2 id="owner-invites">Share an invitation</h2>
-      <p>Choose a group you organise to manage its link, code, and QR.</p>
+      <h2 id="owner-invites">Invite friends</h2>
       {groupError && <p role="alert">{groupError}</p>}
       {ownedGroups.map(group => <a className="accountLink" key={group.id} href={'/groups?id='+encodeURIComponent(group.id)+'#group-invite'}>{group.name} ↗</a>)}
       {!groupError && !ownedGroups.length && <a className="plain" href="/groups?action=create">Create a group ↗</a>}
@@ -138,9 +136,8 @@ function PlanUpdates({user, signIn}) {
     }
   }
 
-  if (!user) return <div className="inboxEmpty"><h2>Your group updates</h2>
-    <p>Sign in to see polls, invitations and changes to your plans.</p>
-    <button onClick={() => signIn(inboxUrl)}>Sign in to view updates</button>
+  if (!user) return <div className="inboxEmpty"><h2>Sign in for updates</h2>
+    <button onClick={() => signIn(inboxUrl)}>Sign in</button>
   </div>;
 
   return <>
@@ -160,8 +157,8 @@ function PlanUpdates({user, signIn}) {
         <time dateTime={event.at}>{updateDate.format(new Date(event.at))} GST</time>
       </li>)}
     </ol>}
-    {page && !page.events.length && <div className="inboxEmpty"><h2>No plan updates yet</h2>
-      <p>Polls, confirmed outings and changes from your groups appear here.</p><a className="plain" href="/groups#my-groups">Open my groups ↗</a>
+    {page && !page.events.length && <div className="inboxEmpty"><h2>No updates yet</h2>
+      <a className="plain" href="/groups#my-groups">My groups ↗</a>
     </div>}
     {page?.nextCursor && <button className="plain inboxMore" disabled={Boolean(pending)} onClick={() => refresh(true)}>Load older updates</button>}
   </>;
@@ -175,13 +172,12 @@ export default function Inbox({user, signIn}) {
   const visit = visitId ? '&visit='+encodeURIComponent(visitId) : '';
 
   return <section className="outingsInbox" aria-labelledby="inbox-title">
-    <a className="back inboxBack" href="/groups">← Back to Outings</a>
+    <a className="back inboxBack" href="/groups">← Outings</a>
     <div className="inboxHeading">
-      <div><h1 id="inbox-title">Outings <em>inbox.</em></h1><p>Group invitations and changes to your plans.</p></div>
-      <div className="inboxSeal" aria-hidden="true"><i className="archMark"/></div>
+      <h1 id="inbox-title">Inbox<span aria-hidden="true">.</span></h1>
     </div>
     <nav className="inboxTabs" aria-label="Outings inbox">
-      <a href={inboxUrl+visit} aria-current={!invites?'page':undefined}>Plan updates</a>
+      <a href={inboxUrl+visit} aria-current={!invites?'page':undefined}>Updates</a>
       <a href={inboxUrl+'&tab=invites'+visit} aria-current={invites?'page':undefined}>Invites</a>
     </nav>
     <div className="inboxContent">

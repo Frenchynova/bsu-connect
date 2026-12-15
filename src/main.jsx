@@ -88,13 +88,15 @@ function App(){
     window.addEventListener('session-expired',expired);return ()=>window.removeEventListener('session-expired',expired);
   },[]);
   async function logout(){try{await api('auth/logout',{});sessionStorage.removeItem('bsu-next');location.replace('/login');}catch(e){setError(e.message);}}
-  return <><a className="skipLink" href="#content">Skip to content</a><header><div className="nav"><a className="brand" href="/"><i className="archMark" aria-hidden="true"/><span><strong>BSU <em>Connect</em></strong><small>Bath Spa RAK</small></span></a>
-    {!setup && <nav aria-label="Main navigation"><a href="/" onClick={()=>soundCue('page')} aria-current={path==='/'?'page':undefined}>Marketplace</a>
+  return <><a className="skipLink" href="#content">Skip to content</a><header><div className="nav"><a className="brand" href="/" aria-label="Quad home"><i className="archMark" aria-hidden="true"/><strong>Quad</strong></a>
+    {!setup && <nav aria-label="Main navigation"><a href="/" onClick={()=>soundCue('page')} aria-current={path==='/'?'page':undefined}>Market</a>
     <a href="/groups" onClick={()=>soundCue('page')} aria-current={path==='/groups'?'page':undefined}>Outings</a></nav>}
-    <div className="navTools"><button type="button" className="motionToggle" disabled={reduced} title={reduced?'Reduced motion is enabled on your device':undefined} aria-pressed={motion && !reduced} onClick={()=>setMotion(!motion)}>Motion <span>{motion && !reduced?'on':'off'}</span></button>
-    <button type="button" className="soundToggle" aria-pressed={soundOn} onClick={()=>setSound(!soundOn)}>Sound <span>{soundOn?'on':'off'}</span></button>
-    {setup && session?.user?<button type="button" className="navAccount" onClick={logout}>Sign out</button>:<a className="navAccount" href={session?.user?'/account':'/login'}>{session?.user?'My campus':'Sign in'} ↗</a>}</div></div></header>
-    <main data-page={setup?"setup":login?"access":pass?"pass":path==="/account"?"account":path==="/groups"?"outings":"market"} id="content" tabIndex={-1}>{!setup && session?.user && recoveryPrompt && <aside className="setupPrompt"><a href="/account#recover">Save a recovery code for your new campus pass →</a><button aria-label="Dismiss setup reminder" onClick={()=>{sessionStorage.removeItem('recovery-prompt');setPrompt(false);}}>×</button></aside>}{error && <p role="alert">{error}</p>}<Suspense fallback={<RouteLoading/>}>{!session ? error ? <button type="button" onClick={()=>location.reload()}>Retry connection</button> : <RouteLoading label="Opening BSU Connect…"/> : setup ?
+    <div className="navTools"><details className="quadSettings"><summary>Settings</summary><div>
+      <button type="button" className="motionToggle" disabled={reduced} title={reduced?'Reduced motion is enabled on your device':undefined} aria-pressed={motion && !reduced} onClick={()=>setMotion(!motion)}>Motion {motion && !reduced?'on':'off'}</button>
+      <button type="button" className="soundToggle" aria-pressed={soundOn} onClick={()=>setSound(!soundOn)}>Sound {soundOn?'on':'off'}</button>
+    </div></details>
+    {setup && session?.user?<button type="button" className="navAccount" onClick={logout}>Sign out</button>:<a className="navAccount" href={session?.user?'/account':'/login'}>{session?.user?'Profile':'Sign in'}</a>}</div></div></header>
+    <main data-page={setup?"setup":login?"access":pass?"pass":path==="/account"?"account":path==="/groups"?"outings":"market"} id="content" tabIndex={-1}>{!setup && session?.user && recoveryPrompt && <aside className="setupPrompt"><a href="/account#recover">Save a recovery code →</a><button aria-label="Dismiss setup reminder" onClick={()=>{sessionStorage.removeItem('recovery-prompt');setPrompt(false);}}>×</button></aside>}{error && <p role="alert">{error}</p>}<Suspense fallback={<RouteLoading/>}>{!session ? error ? <button type="button" onClick={()=>location.reload()}>Retry connection</button> : <RouteLoading label="Loading Quad…"/> : setup ?
     session.user?<ProfileSetup user={session.user} finish={finishLogin}/>:<button type="button" onClick={()=>signIn(returnAddress(next))}>Sign in again</button>
     : login ?
     <section className="loginLayout"><div className="loginIntro"><Pass/></div>

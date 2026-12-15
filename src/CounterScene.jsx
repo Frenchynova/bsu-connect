@@ -1,151 +1,123 @@
 import React, {useEffect, useRef, useState} from 'react';
 
-export default function CounterScene({items, children}) {
+const pins = [
+  {x:20,y:72},
+  {x:52,y:47},
+  {x:80,y:25},
+];
+
+export default function CounterScene({items}) {
   const canvas = useRef(null);
-  const stage = useRef(null);
   const engine = useRef(null);
-  const callbacks = useRef(items);
-  const current = useRef(0);
-  const gesture = useRef(null);
-  callbacks.current = items;
+  const actions = useRef(items);
+  const choice = useRef(0);
+  actions.current = items;
 
   const [index, setIndex] = useState(0);
+  const [want3D, setWant3D] = useState(false);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [plan, setPlan] = useState(false);
-  const [want3D,setWant3D]=useState(()=>!matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData);
-  const [failed,setFailed]=useState(false);
-  const [motion, setMotion] = useState(false);
-  const signature = JSON.stringify(items.map(({id,title,meta,photo}) => [id,title,meta,photo]));
+  const signature = JSON.stringify(items.map(({id,title,meta}) => [id,title,meta]));
+
   useEffect(() => {
-    let dead = false;
-    const preference = matchMedia('(prefers-reduced-motion: reduce)');
-    const motionEnabled = () => !preference.matches && document.documentElement.dataset.motion !== 'off';
-    function syncMotion() {
-      const enabled = motionEnabled();
-      setMotion(enabled);
-      engine.current?.setMotion?.(enabled);
-    }
-    function followScroll() {
-      const bounds = stage.current.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, -bounds.top / bounds.height));
-      engine.current?.setScroll?.(motionEnabled() ? progress : 0);
-    }
+    if (!want3D) return;
+    let active = true;
     setReady(false);
-    setFailed(false);
     setPlan(false);
-    syncMotion();
-    if(!want3D){
-      preference.addEventListener('change',syncMotion);
-      window.addEventListener('bsu-motion-change',syncMotion);
-      return ()=>{
-        preference.removeEventListener('change',syncMotion);
-        window.removeEventListener('bsu-motion-change',syncMotion);
-      };
-    }
-    window.addEventListener('bsu-motion-change', syncMotion);
-    preference.addEventListener('change', syncMotion);
-    window.addEventListener('scroll', followScroll, {passive:true});
-    const observer=new IntersectionObserver(([entry])=>{
-      if(!entry.isIntersecting)return;
-      observer.disconnect();
-      import('/campus-counter.js').then(({makeCounter}) => {
-        if (dead) return;
-        engine.current = makeCounter(canvas.current, callbacks.current, true, next => {
-          current.current = next;
-          setIndex(next);
-        }, next => callbacks.current[next]?.open());
-        engine.current.select(Math.min(current.current,callbacks.current.length-1));
-        syncMotion();
-        followScroll();
-        setReady(true);
-      }).catch(() => { if (!dead) {setReady(false);setFailed(true);} });
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => engine.current?.setMotion(!reduced.matches && document.documentElement.dataset.motion !== 'off');
+    import('/campus-counter.js').then(({makeCounter}) => {
+      if (!active) return;
+      engine.current = makeCounter(canvas.current, actions.current, true, next => {
+        choice.current = next;
+        setIndex(next);
+      }, next => actions.current[next]?.open());
+      engine.current.select(Math.min(choice.current, actions.current.length - 1));
+      syncMotion();
+      setReady(true);
+    }).catch(() => {
+      if (active) {
+        setReady(false);
+        setFailed(true);
+        setWant3D(false);
+      }
     });
-    observer.observe(stage.current);
+    reduced.addEventListener('change', syncMotion);
+    window.addEventListener('bsu-motion-change', syncMotion);
     return () => {
-      dead = true;
-      observer.disconnect();
+      active = false;
+      reduced.removeEventListener('change', syncMotion);
       window.removeEventListener('bsu-motion-change', syncMotion);
-      window.removeEventListener('scroll', followScroll);
-      preference.removeEventListener('change', syncMotion);
       engine.current?.dispose();
       engine.current = null;
     };
   }, [signature, want3D]);
 
-  function select(index) {
-    const next = (index + items.length) % items.length;
-    if (ready && engine.current) engine.current.select(next);
-    else {
-      current.current = next;
-      setIndex(next);
-    }
+  const selected = Math.min(index, items.length - 1);
+  const current = items[selected];
+  const in3D = want3D && ready && !failed;
+
+  function select(next) {
+    const target = (next + items.length) % items.length;
+    choice.current = target;
+    setIndex(target);
+    engine.current?.select(target);
   }
 
-  const item = items[index] || items[0];
-  const viewport = <div className="counterViewport" tabIndex={0} role="group" aria-label="Interactive outings atlas"
-        onKeyDown={event => {
-          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-            event.preventDefault();
-            select(current.current + (event.key === 'ArrowRight' ? 1 : -1));
-          } else if (event.key === 'Enter') {
-            event.preventDefault();
-            item.open();
-          }
-        }}>
-        {want3D && <canvas key={signature} ref={canvas} aria-hidden="true" onWebGLContextLost={() => {setReady(false);setFailed(true);}} style={{visibility:ready?'visible':'hidden'}}/>}
-        {!ready && <div className="paperDeck" onPointerDown={event => {
-          gesture.current = event.clientX;
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }} onPointerCancel={() => { gesture.current = null; }} onPointerUp={event => {
-          if (gesture.current === null) return;
-          const distance = event.clientX - gesture.current;
-          gesture.current = null;
-          if (Math.abs(distance) > 24) select(index + (distance < 0 ? 1 : -1));
-          else item.open();
-        }}>
-          <div className="deckRing" style={{transform:'rotateY('+(-index*360/items.length)+'deg)'}}>
-            {items.map((entry, i) => <div aria-hidden="true" className="deckCard" key={entry.id}
-              style={{transform:'rotateY('+(i*360/items.length)+'deg) translateZ(var(--depth))'}}>
-              {entry.photo?<img src={entry.photo} alt="" className="deckPhoto"/>:<i className="archMark"/>}
-              <strong>{entry.title}</strong><small>{entry.meta}</small>
-            </div>)}
-          </div>
-        </div>}
-      </div>;
+  function toggle3D() {
+    setReady(false);
+    setFailed(false);
+    setPlan(false);
+    setWant3D(!want3D);
+  }
 
-  return <section className="counterScene immersiveScene mapScene" ref={stage} aria-labelledby="scene-title">
-    <div className="sceneArchitecture" aria-hidden="true"><i/><i/><i/></div>
-    <div className="counterCopy">
-      <h1 id="scene-title">Group <em>outings.</em></h1>
-      <p>Private plans for getting together.</p>
-    </div>
-
-    <div className="counterExhibit">
-      {viewport}
-
-      <div className="stageConsole">
-        <div className="sceneSelector" role="group" aria-label="Map stops">
-          {items.map((entry,i) => <button key={entry.id} type="button" aria-pressed={index===i} onClick={() => select(i)}>
-            {entry.photo && <img src={entry.photo} alt="" width="30" height="36"/>}
-            <span className="stopNumber">{i+1}</span>
-            <span>{entry.title}</span>
-          </button>)}
-        </div>
-        <div className="counterRail">
-          <div className="counterCaption" aria-live="polite"><small>{item.meta}</small><button type="button" onClick={() => item.open()}>{item.title} <span aria-hidden="true">↗</span></button></div>
-          <div className="counterControls"><button type="button" onClick={() => select(index-1)} aria-label="Previous exhibit">←</button><button type="button" onClick={() => select(index+1)} aria-label="Next exhibit">→</button></div>
-        </div>
+  return <section className="tripBoard" aria-labelledby="scene-title">
+    <div className="tripIntro">
+      <h1 id="scene-title">Outings<span aria-hidden="true">.</span></h1>
+      <p>Make plans with your people.</p>
+      <div className="tripSelection" aria-live="polite">
+        {current.meta && <small>{current.meta}</small>}
+        <button type="button" className="tripAction" onClick={current.open}>{current.title} <span aria-hidden="true">↗</span></button>
       </div>
-
-      {!want3D && <div className="sceneTools"><button type="button" onClick={()=>setWant3D(true)}>Explore in 3D</button></div>}
-      {failed && <p className="sceneFallbackNote" role="status">3D is unavailable here. You can still explore using the buttons above.</p>}
-      {ready && <div className="sceneTools" role="group" aria-label="Atlas camera">
-          <button type="button" aria-label="Rotate atlas left" onClick={() => engine.current?.rotate(-1)}>↶</button>
-          <button type="button" aria-label="Rotate atlas right" onClick={() => engine.current?.rotate(1)}>↷</button>
-          <button type="button" aria-pressed={plan} onClick={() => { engine.current?.setPlan(!plan);setPlan(!plan); }}>Top-down view</button>
-        {motion && <button type="button" onClick={() => engine.current?.replay?.()}>Replay entrance</button>}
-      </div>}
     </div>
-    <div className="counterActions">{children}<a href="#my-groups">My groups ↓</a></div>
+    <div className="tripMap" data-three={in3D} data-stops={items.length}>
+      <div className="counterViewport tripViewport" role="group" aria-label="Outings map" tabIndex={0} onKeyDown={event => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          select(selected + (event.key === 'ArrowRight' ? 1 : -1));
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          current.open();
+        }
+      }}>
+        <div className="tripPlan" aria-hidden="true">
+          <div className="tripBlocks"><i/><i/><i/><i/><i/></div>
+          <div className="tripRoute"><i/><i/></div>
+          <div className="tripCompass">N<span>↑</span></div>
+        </div>
+        {want3D && !failed && <canvas ref={canvas} key={signature} aria-hidden="true"
+          style={{visibility:in3D?'visible':'hidden'}}
+          onWebGLContextLost={() => {setReady(false);setFailed(true);setWant3D(false);}}/>}
+      </div>
+      <div className="tripStops" role="group" aria-label="Map stops">
+        {items.map((entry, i) => <button key={entry.id} type="button" className="tripPin" aria-pressed={selected===i}
+          aria-label={entry.title} onClick={() => select(i)} style={{'--pin-x':pins[i].x+'%','--pin-y':pins[i].y+'%'}}>
+          <span className="tripPinDot" aria-hidden="true"><i/></span>
+          <span className="tripPinLabel">{entry.pin || entry.title}</span>
+        </button>)}
+      </div>
+      <div className="tripMapTools">
+        {in3D && <button type="button" aria-pressed={plan} onClick={() => {
+          engine.current?.setPlan(!plan);
+          setPlan(!plan);
+        }}>Top-down view</button>}
+        <button type="button" onClick={toggle3D} disabled={want3D && !ready && !failed}>
+          {failed ? 'Retry 3D' : in3D ? '2D map' : want3D ? 'Loading map…' : 'Explore in 3D'}
+        </button>
+      </div>
+      {failed && <p className="tripMapNote" role="status">Showing the 2D map.</p>}
+    </div>
   </section>;
 }

@@ -63,7 +63,7 @@ export default function Pass() {
         <div className="accessPassSleeve">
           <div className="accessPassClip"/>
           <div className="accessPassCard">
-            <span className="accessPassBrand"><i className="archMark"/>BSU Connect</span>
+            <span className="accessPassBrand"><i className="archMark"/>Quad</span>
             <div className="accessPassStamp"><i/><i/><i/><i/></div>
             <div className="accessPassType"><strong>Campus pass</strong><small>Bath Spa RAK</small></div>
           </div>
