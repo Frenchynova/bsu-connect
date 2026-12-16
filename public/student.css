@@ -135,3 +135,50 @@ main[data-page] .memberCard h1{margin:0;font-size:clamp(38px,5.1vw,76px);letter-
   html:not([data-motion=off]) .memberCard .profileSeal{transition:rotate .35s var(--ease-out)}
   html:not([data-motion=off]) .memberCard .profileSeal:hover{rotate:0deg}
 }
+
+.studentDesk>section,.memberCard,.profileEditor{scroll-margin-top:20px}
+.memberCard .studentButtons{min-width:0}
+.memberCard .studentButtons input{width:100%;min-width:0;max-width:260px;font-size:1rem}
+.studentDesk .back,.memberCard .studentButtons .back,.memberCard .profileLinks .plain,
+.sharedPassPath a,.editPassNav .back{display:inline-flex;align-items:center;gap:5px;min-height:44px}
+.passShortcuts .clipIcon{font-size:1.14rem}
+.studentDesk .nextPlan{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px}
+.nextPlan>span{grid-column:1/-1;font-size:.94rem;color:var(--muted-ink);line-height:1.4;font-weight:450}
+.agendaLinks{display:flex;gap:0 18px;flex-wrap:wrap;margin-top:8px}
+.agendaLinks .plain{display:inline-flex;align-items:center;min-height:44px;gap:5px;padding:0;border:0;color:var(--accent-deep);font:600 .92rem var(--ui)}
+.studentDesk .savedRow button{flex:none}
+.savedInfo{position:relative}
+.savedInfo a:first-child::after{content:"";position:absolute;inset:0}
+.savedInfo .businessName{position:relative}
+.profileEditor .profileStudio .panel legend{font:400 clamp(27px,3.3vw,42px)/1.1 var(--display)}
+.studentDesk .deskRow{align-items:center;flex-wrap:nowrap}
+.studentDesk .deskRow strong{min-width:0}
+.studentDesk .passReturn{width:fit-content;justify-self:start}
+.sharedPassShell .sharedPassPath{margin:0 0 10px}
+.sharedPassShell .sharedPassBio h2{font:400 clamp(27px,3vw,39px)/1.12 var(--display)}
+.editPassNav{margin-bottom:10px}
+.studentDesk .security .row{align-items:center;gap:6px}
+.studentDesk .security h2{margin:0;font-size:clamp(23px,3vw,38px)}
+.studentDesk .security .row button.back{justify-content:center;text-decoration:none;min-height:44px;padding-inline:16px}
+@media(max-width:700px){
+  .memberCard .studentButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin-top:18px}
+  .memberCard .studentButtons :is(button:not(.back),input){grid-column:1/-1;max-width:none}
+  .memberCard .studentButtons .back{justify-content:center;text-align:center;font-size:clamp(.79rem,3.5vw,.92rem)}
+  .memberCard .studentButtons a:last-child{grid-column:1/-1}
+  .memberCard .passShortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:10px 4px}
+  .memberCard .passShortcuts a{
+    min-width:0;min-height:52px;margin:0;flex-direction:column;justify-content:center;
+    font:600 clamp(.76rem,3.25vw,.9rem)/1.2 var(--ui);gap:5px
+  }
+  .memberCard .passShortcuts a+a{border-left:1px solid var(--rule)}
+  .memberCard .passShortcuts b,.memberCard .passShortcuts .clipIcon{font-size:1.22rem;line-height:1}
+  .memberCard .passShortcuts b{font-family:var(--ui);font-weight:650}
+  .memberCard .studentType h1{text-wrap:balance}
+  .studentDesk .securityChoices button{flex:1 1 180px;justify-content:center}
+  .studentDesk .agendaLinks{justify-content:space-between;gap:0 8px}
+  .studentDesk .savedInfo a{min-height:40px}
+  .studentDesk .recoveryReceipt button{margin:0 12px 0 0}
+  .studentDesk .security .row button.back{padding-inline:12px;font-size:.86rem}
+  .pageCanvas .canvasHeading{gap:8px}
+  .pageCanvas .canvasHeading .plain{font-size:.89rem;padding-inline:12px}
+}

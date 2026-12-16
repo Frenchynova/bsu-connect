@@ -1,6 +1,6 @@
 import {displayText} from './displayText';
 import Icon from './Icon';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { api, Field, Form } from './ui';
 import {GroupInvite,calendar} from './Campus';
 import CounterScene from './CounterScene';
@@ -39,7 +39,7 @@ function PlanCalendar({plans,day,choose}){
   const prefix=cursor.toISOString().slice(0,7);
   const active=day || (today.startsWith(prefix)?today:'');
   const entries=active?(byDate.get(active) || []):plans.filter(item=>dubaiInputTime(item.time).startsWith(prefix));
-  return <section className="planCalendar" aria-label="Outings calendar">
+  return <section className="planCalendar" id="outing-calendar" tabIndex={-1} aria-label="Outings calendar">
     <div className="calendarHeader">
       <h2 aria-live="polite">{monthLabel}</h2>
       <button type="button" aria-label="Previous month" onClick={()=>shift(-1)}><Icon name="left"/></button>
@@ -97,7 +97,8 @@ function PollForm({save,cancel,visit,visitUnavailable,poll}){
     <p className="timeHelp">Choose times in Dubai (GST, UTC+4).</p>
     {Array.from({length:count},(_,i)=><div className="pollOption" key={i}>
       <Field label={'Place '+(i+1)} name={'place'+i} maxLength={140} defaultValue={poll?.options[i]?.place || visit?.pickup?.slice(0,140)}/>
-      <Field label={'Local date and time '+(i+1)} name={'time'+i} type="datetime-local" min={dubaiInputTime(Date.now())}/>
+      <Field label={'Local date and time '+(i+1)} name={'time'+i} type="datetime-local" min={dubaiInputTime(Date.now())}
+        defaultValue={poll?.options[i]?.time?dubaiInputTime(poll.options[i].time):''}/>
     </div>)}
     <button type="button" className="plain" onClick={()=>setCount(count===2?3:2)}>{count===2?'Add third option':'Remove third option'}</button>
   </Form>;
@@ -105,7 +106,11 @@ function PollForm({save,cancel,visit,visitUnavailable,poll}){
 export default function Groups({ user, signIn }) {
   const params=new URLSearchParams(location.search);
   const visitId=params.get('visit'),groupId=params.get('id'),outingId=params.get('outing');
-  const invitesHref='/groups?view=inbox&tab=invites'+(visitId?'&visit='+encodeURIComponent(visitId):'');
+  // Closing the visit form cleans up its URL without reopening the group.
+  const initialVisit=useRef(visitId).current;
+  const visitParam=visitId?'&visit='+encodeURIComponent(visitId):'';
+  const inboxHref='/groups?view=inbox'+visitParam;
+  const invitesHref=inboxHref+'&tab=invites';
   const [day,setDay]=useState(()=>{
     const value=params.get('day');
     if(!/^\d{4}-\d\d-\d\d$/.test(value) || value<dubaiInputTime(Date.now()).slice(0,10))return '';
@@ -127,28 +132,46 @@ export default function Groups({ user, signIn }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [opening,setOpening]=useState(Boolean(user && (groupId || visitId)));
-  async function loadGroups() { setGroups(await api('groups')); }
+  const [directoryReady,setDirectoryReady]=useState(false);
+  const jump=useRef(location.hash.slice(1) || (outingId?'outing-'+outingId:''));
+  useEffect(()=>{
+    if(!feedback)return;
+    const timer=setTimeout(()=>setFeedback(''),4500);
+    return ()=>clearTimeout(timer);
+  },[feedback]);
+  useEffect(()=>{
+    if(groupId || form || (!picked && !day))return;
+    const selected=document.querySelector('.spotCards button[aria-pressed=true],.monthGrid button[aria-pressed=true]:focus');
+    const picker=document.querySelector('.planPicker');
+    if(!selected || !picker)return;
+    const card=selected.getBoundingClientRect();
+    const overlap=card.bottom-picker.getBoundingClientRect().top;
+    if(card.top>=0 && card.top<innerHeight && overlap>0)window.scrollBy({top:overlap+12,behavior:'instant'});
+  },[picked,day,groupId,form]);
   useEffect(() => {
     let active=true;
     setGroup(null);
     if (!user) return;
-    loadGroups().catch(e=>{if(active)setError(e.message);});
+    if(!groupId)api('groups').then(list=>{if(active)setGroups(list);})
+      .catch(e=>{if(active)setError(e.message);})
+      .finally(()=>{if(active)setDirectoryReady(true);});
     const groupRequest=groupId ? api('groups/'+encodeURIComponent(groupId)) : Promise.resolve(null);
-    const visitRequest=visitId ? api('listings').then(data=>data.businesses.flatMap(shop=>shop.products)
-      .find(product=>product._id===visitId && product.availability!=='Archived')).catch(()=>null) : Promise.resolve(null);
-    if(groupId || visitId){
+    const visitRequest=initialVisit ? api('listings/detail?product='+encodeURIComponent(initialVisit))
+      .then(({product})=>product?.availability==='Archived'?null:product).catch(()=>null) : Promise.resolve(null);
+    if(groupId || initialVisit){
       setOpening(true);
       Promise.all([groupRequest,visitRequest]).then(([selectedGroup,product])=>{
         if(!active)return;
         setVisit(product || null);
         if(selectedGroup){
           setGroup(selectedGroup);
-          setForm(visitId?'poll':params.get('action')==='plan'?'outing':'');
+          setPast(selectedGroup.polls.some(p=>p.status==='closed' && jump.current==='poll-'+p.id));
+          setForm(outingId?'':initialVisit?'poll':params.get('action')==='plan'?'outing':'');
         }
       }).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setOpening(false);});
     }
     return ()=>{active=false;};
-  }, [user,groupId,visitId]);
+  }, [user,groupId,initialVisit]);
   useEffect(()=>{
     if(!group || form)return;
     let active=true;
@@ -182,6 +205,7 @@ export default function Groups({ user, signIn }) {
     if(!user){
       const query=planQuery();
       query.set('action','create');
+      if(visitId)query.set('visit',visitId);
       return signIn('/groups?'+query);
     }
     setForm('create');
@@ -193,17 +217,42 @@ export default function Groups({ user, signIn }) {
   const actions=[
     {id:'create',title:'Create group',pin:'Create',open:startGroup},
     {id:'join',title:'Join with a code',pin:'Join',open:()=>location.assign(invitesHref)},
-    {id:'inbox',title:'Open inbox',pin:'Inbox',open:()=>location.assign('/groups?view=inbox')}
+    {id:'inbox',title:'Open inbox',pin:'Inbox',open:()=>location.assign(inboxHref)}
   ];
   const stations=featured.length?featured.slice(0,3):actions;
   useEffect(()=>{
-    if(!group || !location.hash)return;
-    const target=document.getElementById(location.hash.slice(1));
-    if(target?.tagName==='DETAILS')target.open=true;
-    target?.scrollIntoView({block:'start'});
-    target?.focus({preventScroll:true});
-  },[group?.id]);
-  async function open(id) { setGroup(await api('groups/' + id)); setForm(''); setError(''); }
+    if(opening || !jump.current || (groupId?!group:user && !directoryReady))return;
+    let target=document.getElementById(jump.current);
+    if(!target && jump.current.startsWith('poll-')){
+      target=document.getElementById(jump.current.replace('poll-','outing-'));
+    }
+    jump.current='';
+    if(!target?.closest('main'))return;
+    if(target.tagName==='DETAILS')target.open=true;
+    target.scrollIntoView({block:'start',behavior:'instant'});
+    target.focus({preventScroll:true});
+  },[group,groupId,opening,user,directoryReady]);
+  function closePlan(){
+    setForm('');
+    if(!groupId)return;
+    if(visitId || params.has('action')){
+      history.replaceState(history.state,'','/groups?id='+encodeURIComponent(groupId));
+      setVisit(null);
+      setPicked(null);
+      setDay('');
+    }
+  }
+  async function open(id,target='') {
+    const updated=await api('groups/'+id);
+    jump.current=target;
+    setGroup(updated);setError('');
+  }
+  async function showSavedPlan(target,message){
+    closePlan();
+    setFeedback(message);
+    try{await open(group.id,target);}
+    catch{setError('Saved. Refresh the page to see your updated plans.');}
+  }
   async function changeGroup(fields) {
     const group = await api('groups', fields);
     const destination=picked || day?planQuery():new URLSearchParams();
@@ -215,9 +264,17 @@ export default function Groups({ user, signIn }) {
     setBusy(true);
     try{
       await api('groups/'+group.id+'/'+path,body);
-      if(path.endsWith('/confirm')){setPast(false);setTicket(path.split('/')[1]);}
-      await open(group.id);
-      if(path.endsWith('/close'))setPast(true);
+      const [,id,action]=path.split('/');
+      let target='';
+      if(action==='confirm'){
+        setPast(false);setTicket(id);target='outing-'+id;
+        setFeedback('Outing confirmed.');
+      }else if(action==='close' || action==='cancel'){
+        if(!outingId)setPast(true);
+        target=(action==='close'?'poll-':'outing-')+id;
+        setFeedback(action==='close'?'Poll closed.':'Outing cancelled.');
+      }
+      await open(group.id,target);
     }
     catch(e){setError(e.message);}
     finally{setBusy(false);}
@@ -231,7 +288,7 @@ export default function Groups({ user, signIn }) {
   const visibleOutings=group?.outings.filter(outing=>outingId
     ? outing._id===outingId
     : Boolean(outing.cancelled || Date.parse(outing.time)<=Date.now())===past) || [];
-  const visiblePolls=group?.polls.filter(poll=>location.hash==='#poll-'+poll.id || (poll.status==='closed')===past) || [];
+  const visiblePolls=outingId?[]:group?.polls.filter(poll=>(poll.status==='closed')===past) || [];
   function memberName(handle){
     const name=group?.profiles?.[handle];
     if(typeof name==='string' && name && name!==handle)return name;
@@ -240,15 +297,18 @@ export default function Groups({ user, signIn }) {
   return <>
     {error && <p role="alert">{error}</p>}
     {feedback && <div className="saveNotice" role="status">{feedback}<button aria-label="Dismiss confirmation" onClick={()=>setFeedback('')}>×</button></div>}
-    {user && opening ? <p role="status">{groupId?'Opening group…':'Finding the linked product…'}</p> : group ? <>
-      <nav className="tripLinks" aria-label="Group navigation"><a href="/groups"><Icon name="left"/> My groups</a><a href="/groups?view=inbox">Inbox <Icon/></a></nav>
+    {user && opening ? <p role="status">{groupId?'Opening group…':'Finding the linked product…'}</p>
+    : user && groupId && !group ? <div className="tripLinks"><a href="/groups#my-groups"><Icon name="left"/> My groups</a>
+      <button type="button" className="plain" onClick={()=>location.reload()}>Retry</button></div>
+    : group ? <>
+      <nav className="tripLinks groupPath" aria-label="Group navigation"><a href="/groups#my-groups"><Icon name="left"/> My groups</a><a href={inboxHref}>Inbox <Icon/></a></nav>
       <section className="detail tripGroup"><small>Private group</small><h1>{displayText(group.name)}</h1>
       <details><summary>Members ({group.members.length})</summary>
       <ul className="studentRoster" aria-label="Group members">{group.members.map(handle=><li key={handle}>
         <StudentPassLink handle={handle} summary={group.passes?.[handle]} name={memberName(handle)}/>
       </li>)}</ul>
       <details><summary>Manage membership</summary>{group.members.map(m=><div key={m} className="memberRow">
-        {memberName(m)} {m!==user && group.owner===user && ['remove','transfer'].map(action=><button key={action}
+        {displayText(memberName(m))} {m!==user && group.owner===user && ['remove','transfer'].map(action=><button key={action}
           onClick={async()=>{
             const question=action==='remove'?'Remove '+memberName(m)+'?':'Transfer ownership to '+memberName(m)+'?';
             if(!confirm(question))return;
@@ -277,12 +337,19 @@ export default function Groups({ user, signIn }) {
       <details><summary>Activity</summary><button type="button" className="back" onClick={()=>open(group.id).catch(e=>setError(e.message))}>Refresh plans</button>
         {group.activity?.map((e,i)=><p key={i}>{displayText(e.text)} · {new Date(e.at).toLocaleString()}</p>)}
       </details></section>
-      {outingId && <a className="back" href={'/groups?id='+group.id}><Icon name="left"/> All group plans</a>}
-      {!outingId && <><div className="row tripPlanHeading"><h2>Plans</h2><div className="groupTools">
-        <button className="plain" onClick={()=>setForm('poll')}>Start a poll</button>
-        <button onClick={() => {setEditing(null);setForm('outing');}}>Plan outing</button>
+      {outingId && <a className="back allPlans" href={'/groups?id='+group.id+'#group-plans'}><Icon name="left"/> All group plans</a>}
+      {!outingId && <><div className="row tripPlanHeading" id="group-plans" tabIndex={-1}><h2>Plans</h2><div className="groupTools">
+        <button className="plain" disabled={!!form || busy} onClick={()=>{setPast(false);setForm('poll');}}>Start a poll</button>
+        <button disabled={!!form || busy} onClick={() => {setPast(false);setEditing(null);setForm('outing');}}>Plan outing</button>
       </div></div>
-      {form==='poll' && <PollForm visit={visit} visitUnavailable={Boolean(visitId && !visit)} cancel={()=>setForm('')} save={async fields=>{await api('groups/'+group.id+'/polls',{...fields,product:visit?._id});await open(group.id);}}/>}
+      <div role="group" aria-label="Show plans" className="planTabs">
+        <button type="button" aria-pressed={!past} disabled={!!form || busy} onClick={()=>setPast(false)}>Upcoming</button>
+        <button type="button" aria-pressed={past} disabled={!!form || busy} onClick={()=>setPast(true)}>Past &amp; cancelled</button>
+      </div>
+      {form==='poll' && <PollForm visit={visit} visitUnavailable={Boolean(visitId && !visit)} cancel={closePlan} save={async fields=>{
+        const created=await api('groups/'+group.id+'/polls',{...fields,product:visit?._id});
+        await showSavedPlan('poll-'+created.id,'Poll opened.');
+      }}/>}
       {visiblePolls.map(p=><article key={p.id} id={'poll-'+p.id} className="outing pollCard" tabIndex={-1}>
         <small>{p.status==='closed'?'Closed poll':p.status==='expired'?'Options expired':'Group vote'}</small><h3>{displayText(p.title)}</h3>
         {p.status==='expired' && <p>All proposed times have passed. The organiser can add new options or close the poll.</p>}
@@ -298,38 +365,36 @@ export default function Groups({ user, signIn }) {
         </div>)}
         {p.status!=='closed' && <div className="groupTools planManagement">
           {p.owner===user && <>
-            <button className="plain" disabled={busy} onClick={()=>{setEditingPoll(p);setForm('reschedule');}}>Reschedule poll</button>
+            <button className="plain" disabled={busy || !!form} onClick={()=>{setEditingPoll(p);setForm('reschedule');}}>Reschedule poll</button>
             <button className="dangerAction" disabled={busy} onClick={()=>{if(confirm('Close this poll for everyone?'))changePlan('polls/'+p.id+'/close',{});}}>Close poll</button>
           </>}
           {p.canTakeOver && <button className="plain" disabled={busy} onClick={()=>changePlan('polls/'+p.id+'/takeover',{})}>Take over poll</button>}
         </div>}
         {form==='reschedule' && editingPoll?.id===p.id && <PollForm poll={p} cancel={()=>setForm('')} save={async fields=>{
           await api('groups/'+group.id+'/polls/'+p.id+'/reschedule',{options:fields.options});
-          await open(group.id);
-          setFeedback('Poll rescheduled. Members can vote again.');
+          await showSavedPlan('poll-'+p.id,'Poll rescheduled. Members can vote again.');
         }}/>}
       </article>)}
       </>}
-      {form === 'outing'  && <Form key={editing?._id || 'new'} title={editing?'Edit outing':'Plan an outing'} submit="Save plan" cancel={() => setForm('')} onSave={async f => {
-        await api('groups/' + group.id + '/outings'+(editing?'/'+editing._id+'/edit':''), { ...f, time:toUTC(f.time) });
-        setForm(''); await open(group.id);
+      {form === 'outing'  && <Form key={editing?._id || 'new'} title={editing?'Edit outing':'Plan an outing'} submit="Save plan" cancel={closePlan} onSave={async f => {
+        const saved=await api('groups/' + group.id + '/outings'+(editing?'/'+editing._id+'/edit':''), { ...f, time:toUTC(f.time) });
+        await showSavedPlan('outing-'+saved._id,editing?'Outing updated.':'Outing planned.');
       }}><Field label="Outing name" name="title" maxLength={80} defaultValue={editing?.title ?? picked?.idea}/><Field label="Meeting place" name="place" maxLength={140} defaultValue={editing?.place ?? picked?.name}/>
       <Field label="Meeting note" name="note" required={false} maxLength={200} defaultValue={editing?.note}/><Field label="Dubai date and time (GST, UTC+4)" name="time" type="datetime-local" min={dubaiInputTime(Date.now())} defaultValue={editing?dubaiInputTime(editing.time):suggestion}/></Form>}
-      {!outingId && <button className="back" onClick={()=>setPast(!past)}>{past?'Upcoming plans':'Past and cancelled plans'}</button>}
-      {!visibleOutings.length && !visiblePolls.length && <p className="empty">{outingId?'Outing unavailable.':past?'No past plans.':'No upcoming outings.'}</p>}
-      {visibleOutings.map(o => <article className={'outing'+(ticket===o._id?' newTicket':'')} key={o._id}><small>{displayTime(o.time)}</small>
+      {!form && !visibleOutings.length && !visiblePolls.length && <p className="empty">{outingId?'Outing unavailable.':past?'No past plans.':'No upcoming outings.'}</p>}
+      {visibleOutings.map(o => <article id={'outing-'+o._id} tabIndex={-1} className={'outing'+(ticket===o._id?' newTicket':'')} key={o._id}><small>{displayTime(o.time)}</small>
         <h3><a href={'/groups?id='+group.id+'&outing='+o._id}>{displayText(o.title)}</a></h3>{o.product && <a href={'/?product='+o.product}>View campus find <Icon name="right"/></a>}<div className="outingStudent">{displayText(o.place)} <span aria-hidden="true">·</span> Planned by <StudentPassLink handle={o.owner} summary={group.passes?.[o.owner]} name={memberName(o.owner)} showPhoto={false}/></div>
         {o.note && <p>{displayText(o.note)}</p>}{!o.cancelled && Date.parse(o.time)>Date.now() && <div className="buttonRail"><button onClick={()=>calendar(o)}>Add to calendar</button><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.place+' Ras Al Khaimah')}>Find meeting point <Icon/></a></div>}
         {o.cancelled ? <strong className="stock">Cancelled · RSVP closed</strong> : Date.parse(o.time)<=Date.now()?<strong>Completed</strong>:<>
         <div className="groupTools planManagement">
           {o.owner===user && <>
-            <button className="plain editPlan" onClick={()=>{setEditing(o);setForm('outing');}}>Edit outing</button>
-            <button className="dangerAction" disabled={busy} onClick={()=>{if(confirm('Cancel this outing for everyone?'))changePlan('outings/'+o._id+'/cancel',{});}}>Cancel outing</button>
+            <button className="plain editPlan" disabled={busy || !!form} onClick={()=>{setEditing(o);setForm('outing');}}>Edit outing</button>
+            <button className="dangerAction" disabled={busy || !!form} onClick={()=>{if(confirm('Cancel this outing for everyone?'))changePlan('outings/'+o._id+'/cancel',{});}}>Cancel outing</button>
           </>}
           {o.canTakeOver && <button className="plain" disabled={busy} onClick={()=>changePlan('outings/'+o._id+'/takeover',{})}>Take over outing</button>}
         </div>
-        <small>{o.replies.filter(r=>r.answer==='Going').length} going</small>
-        {o.replies.some(r=>r.user===user && r.answer==='Going') && <strong className={'stamp '+(stamped===o._id?'land':'')}>Going</strong>}
+        <div className="attendance"><small>{o.replies.filter(r=>r.answer==='Going').length} going</small>
+        {o.replies.some(r=>r.user===user && r.answer==='Going') && <strong className={'stamp '+(stamped===o._id?'land':'')}>Going</strong>}</div>
         <div className="chips" aria-label="Your RSVP">{['Going','Maybe','Declined'].map(a =>
           <button disabled={busy} aria-pressed={o.replies.some(r => r.user === user && r.answer === a)} key={a} onClick={() => respond(o._id,a)}>{a}</button>)}</div>
         {!!o.replies.length && <ul className="outingReplies" aria-label="Responses">{o.replies.map(reply=><li key={reply.user}>
@@ -337,22 +402,31 @@ export default function Groups({ user, signIn }) {
         </li>)}</ul>}
       </>}</article>)}
     </> : <>
+      {user && <nav className="outingJump" aria-label="Outings shortcuts">
+        <a href="#my-groups">Groups <Icon name="down"/></a>
+        <a href="#outing-calendar">Calendar <Icon name="down"/></a>
+        <a href="#trip-ideas">Ideas <Icon name="down"/></a>
+        <a href={inboxHref}>Inbox <Icon/></a>
+      </nav>}
       <CounterScene items={stations}/>
       {!user && groupId && <button onClick={()=>signIn(location.pathname+location.search+location.hash)}>Sign in to open this group</button>}
       {user && <div className="tripPlanner"><section className="tripGroups" aria-labelledby="my-groups">
-        <div className="row"><h2 id="my-groups">My groups</h2><nav className="tripLinks" aria-label="Group actions">
-          {featured.length>0 && <button type="button" className="plain" onClick={startGroup}>Create group</button>}
-          <a href={invitesHref}>Invites</a><a href="/groups?view=inbox">Inbox</a>
+        <div className="row"><h2 id="my-groups" tabIndex={-1}>My groups</h2><nav className="tripLinks" aria-label="Group actions">
+          {form!=='create' && <button type="button" className="plain" onClick={startGroup}>Create group</button>}
+          <a href={invitesHref}>Join with a code</a>
         </nav></div>
-        {form==='create' && <div id="new-group"><Form title="Create a private group" submit="Create group" onSave={changeGroup} cancel={()=>setForm('')}>
+        {form==='create' && <div id="new-group"><Form title="Create a private group" submit="Create group" onSave={changeGroup} cancel={()=>{
+          setForm('');
+          if(params.has('action'))history.replaceState(history.state,'','/groups'+(visitId?'?visit='+encodeURIComponent(visitId):'')+'#my-groups');
+        }}>
           <Field label="Group name" name="name" maxLength={60}/>
         </Form></div>}
-        {groups.length ? <div className="groupDirectory">{groups.map(g => <a key={g.id} href={'/groups?id='+g.id+(visit?'&visit='+encodeURIComponent(visit._id):'')}><i aria-hidden="true">{Array.from(displayText(g.name,'Group').trim())[0]}</i><strong>{displayText(g.name)}</strong><b aria-hidden="true"><Icon/></b></a>)}</div>
+        {!directoryReady?<p role="status">Loading groups…</p>:groups.length ? <div className="groupDirectory">{groups.map(g => <a key={g.id} href={'/groups?id='+g.id+visitParam}><i aria-hidden="true">{Array.from(displayText(g.name,'Group').trim())[0]}</i><strong>{displayText(g.name)}</strong><b aria-hidden="true"><Icon/></b></a>)}</div>
           : !error && form!=='create' && <p className="empty">No groups yet.</p>}
       </section>
       <PlanCalendar plans={featured} day={day} choose={setDay}/></div>}
       <section className="tripSpots" aria-labelledby="trip-ideas" data-reveal="">
-        <h2 id="trip-ideas">Around RAK</h2>
+        <h2 id="trip-ideas" tabIndex={-1}>Around RAK</h2>
         <div className="spotCards">{spots.map((spot,i)=><button key={spot.name} type="button" aria-pressed={picked===spot}
           onClick={()=>setPicked(picked===spot?null:spot)}>
           <Postcard index={i}/><span>{spot.detail} / {spot.idea}</span><strong>{spot.name}{'\u00a0'}{picked===spot?<Icon name="check"/>:<Icon/>}</strong>

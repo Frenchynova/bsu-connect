@@ -44,7 +44,23 @@ function PassReport({handle}){
   </>;
 }
 
+function passReturn(){
+  // Only rebuild local destinations. Never copy invite codes or private query strings.
+  if(document.referrer){
+    const from=new URL(document.referrer);
+    if(from.origin===location.origin){
+      const group=from.searchParams.get('id'),shop=from.searchParams.get('shop');
+      if(from.pathname==='/groups')return group
+        ? {href:'/groups?id='+encodeURIComponent(group),label:'Group'}
+        : {href:'/groups#my-groups',label:'My groups'};
+      if(from.pathname==='/' && shop)return {href:'/?shop='+encodeURIComponent(shop),label:'Shop'};
+    }
+  }
+  return {href:'/account',label:'My profile'};
+}
+
 export default function SharedPass({handle,viewer}){
+  const back=passReturn();
   const [profile,setProfile]=useState(null);
   const [error,setError]=useState('');
   useEffect(()=>{
@@ -58,13 +74,13 @@ export default function SharedPass({handle,viewer}){
   if(error)return <section className="sharedPassShell marketEmpty">
     <h1>Campus pass unavailable</h1>
     {error!=='Campus pass unavailable.' && <p>{error}</p>}
-    <a className="plain" href="/groups">Back to Outings <Icon/></a>
+    <a className="plain" href={back.href}><Icon name="left"/> {back.label}</a>
   </section>;
   if(!profile)return <p role="status">Opening campus pass…</p>;
 
   return <div className="sharedPassShell">
     <nav className="sharedPassPath" aria-label="Campus pass navigation">
-      <a href="/groups">Outings</a><span aria-hidden="true">/</span><span>Campus pass</span>
+      <a href={back.href}><Icon name="left"/> {back.label}</a><span aria-hidden="true">/</span><span>Campus pass</span>
     </nav>
     <PageCanvas key={handle} kind="profile" id={handle} title={profile.display} editable={viewer===profile.handle}>
     <section id="campus-pass" className="profileCover sharedPassCard memberCard" aria-labelledby="shared-pass-name">

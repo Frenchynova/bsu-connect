@@ -82,7 +82,7 @@ small,.muted{font-size:.84rem}.muted{color:var(--muted-ink)}
 .panel{max-width:640px}.panel legend{margin-bottom:8px}
 .actions{margin-top:16px}
 .outing{position:relative;padding:22px max(14%,75px) 22px 20px;background:var(--panel);border-left:5px solid var(--red);border-bottom-style:dashed}
-.outing .chips{margin-top:12px}.editPlan,details button{margin-left:14px}
+.outing .chips{margin-top:12px}
 .stamp{position:absolute;top:20px;right:12px;transform:rotate(-8deg);color:var(--red);border:3px double;padding:1px 6px;text-transform:uppercase;font-weight:bold}
 .land{animation:stamp .28s ease-out}
 @keyframes stamp{from{opacity:0;transform:scale(1.5) rotate(-15deg)}}
@@ -608,7 +608,7 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
 @media(max-width:700px){
   body header .nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;min-height:0}
   .nav .brand{grid-area:1/1}.nav .navTools{display:contents}.nav .navAccount{grid-area:1/2;min-height:44px;white-space:nowrap}
-  .nav .motionToggle{grid-area:2/2;justify-self:end;min-height:44px}.nav nav{grid-area:2/1;min-width:0;justify-content:flex-start;margin:0}
+  .nav nav{grid-area:2/1;min-width:0;justify-content:flex-start;margin:0}
   .nav nav a{min-height:44px}
   .panel :is(input,select,textarea):not([type=checkbox]){font-size:1rem}
   main[data-page] .counterControls button{width:44px;height:44px}

@@ -19,10 +19,19 @@ body .nav .navTools{display:flex;align-items:center;justify-self:end;gap:10px;ma
 .clipSettings{position:relative}
 .clipSettings summary{width:44px;height:44px;display:grid;place-items:center;list-style:none;cursor:pointer;border-radius:50%}
 .clipSettings summary::-webkit-details-marker{display:none}
+.clipSettings summary{-webkit-tap-highlight-color:transparent}
+.clipSettings summary:active{background:var(--linen)}
 .clipSettings summary:hover,.clipSettings[open] summary{background:var(--linen)}
 .clipSettings summary svg{width:23px;height:24px;display:block}
-.clipSettings[open]>div{position:absolute;inset:calc(100% + 4px) 0 auto auto;z-index:12;display:grid;gap:5px;width:159px;padding:8px;background:var(--field);color:var(--ink);border:1px solid var(--rule);box-shadow:0 8px 22px #17182118;border-radius:16px}
-.nav .clipSettings :is(.motionToggle,.soundToggle){position:static;display:block;width:100%;min-height:44px;border:0;border-radius:9px;background:var(--linen);color:var(--ink);font:600 .95rem var(--ui)}
+.clipSettings[open]>div{
+  position:absolute;inset:calc(100% + 6px) 0 auto auto;z-index:12;display:flex;flex-direction:column;
+  gap:6px;width:min(168px,56vw);padding:8px;background:var(--field);color:var(--ink);
+  border:1px solid var(--rule);box-shadow:0 8px 22px #17182118;border-radius:16px
+}
+.nav .clipSettings :is(.motionToggle,.soundToggle){
+  position:static;display:block;margin:0;padding:9px;width:100%;min-width:0;min-height:44px;white-space:normal;
+  border:0;border-radius:9px;background:var(--linen);color:var(--ink);font:600 .95rem var(--ui)
+}
 .nav .clipSettings button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 @media(max-width:700px){
   body header{padding-inline:4%}
@@ -33,7 +42,7 @@ body .nav .navTools{display:flex;align-items:center;justify-self:end;gap:10px;ma
   .nav nav a{font-size:clamp(.8rem,3.5vw,.96rem)}
   body .nav .navTools{gap:1px}
   .nav .navAccount{min-height:39px;padding:6px 12px;font-size:.86rem}
-  .clipSettings summary{width:38px}
+  .clipSettings summary{width:42px}
   .clipSettings summary svg{width:19px}
   .nav .navTools:only-of-type{grid-column:3}
 }
@@ -41,6 +50,6 @@ body .nav .navTools{display:flex;align-items:center;justify-self:end;gap:10px;ma
   body header .nav{grid-template-columns:auto 1fr auto}
   body header .nav nav{justify-self:center}
   .nav .navAccount{padding:6px 9px;font-size:.79rem}
-  .clipSettings summary{width:32px}
+  .clipSettings summary{width:38px}
   .nav .brand{gap:1px}
 }

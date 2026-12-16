@@ -54,7 +54,10 @@ main[data-page] .tripGroups h2,.tripSpots h2,.planCalendar h2,.tripPlanHeading h
 }
 .spotCards button:nth-child(2){--sky:#d9dedb;--sun:#b62821;--ridge:#8d9da4;--near:#233d48}
 .spotCards button:nth-child(3){--sky:#b62821;--sun:#fcebc8;--ridge:#d98861;--near:#351e19}
-.spotCards button svg{background:var(--sky);width:100%;display:block}
+.spotCards button>svg{background:var(--sky);width:100%;display:block}
+.spotCards strong .clipIcon{width:.9em;height:.9em;margin-inline-start:.1em}
+.spotCards button{-webkit-tap-highlight-color:transparent}
+.spotCards button:active{border-color:var(--trip-orange)}
 .spotCards button[aria-pressed=true]{outline:2px solid var(--trip-orange);outline-offset:2px}
 .spotCards span{margin:10px 7px 0;color:var(--trip-purple)}
 .spotCards strong{margin-inline:7px;font:650 clamp(1.15rem,1.8vw,1.6rem)/1.1 var(--ui);letter-spacing:-.037em}
@@ -110,7 +113,7 @@ main[data-page] .outing h3{margin-block:12px}
   .tripGroups .groupDirectory{margin-bottom:0}
   .spotCards{grid-template-columns:1fr}
   .tripSpots .spotCards button{grid-template-columns:38% minmax(0,1fr);align-content:center;padding:7px;gap:3px 6px}
-  .spotCards button svg{grid-row:1/3;align-self:stretch;height:100%;object-fit:cover;border-radius:3px}
+  .spotCards button>svg{grid-row:1/3;align-self:stretch;height:100%;object-fit:cover;border-radius:3px}
   .spotCards span{align-self:end;margin-top:2px;letter-spacing:.03em;font-size:.66rem}
   .spotCards strong{font-size:clamp(1rem,4.6vw,1.45rem);align-self:start}
   .planCalendar{padding:13px}
@@ -126,4 +129,75 @@ main[data-page] .outing h3{margin-block:12px}
   html:not([data-motion=off]) .spotCards button:is(:hover,:focus-visible){transform:rotate(-1deg) translateY(-5px);box-shadow:0 9px 19px #2d211215}
   @keyframes ticketSwap{from{opacity:.2;transform:scale(1.08)}to{opacity:1;transform:scale(1)}}
   @keyframes ticketScribble{from{stroke-dashoffset:350}to{stroke-dashoffset:0}}
+}
+
+.outingJump,.groupPath{display:flex;align-items:center;gap:clamp(18px,3vw,42px);margin-bottom:14px}
+.outingJump a,.tripLinks a,.inboxBack,.allPlans{
+  display:inline-flex;align-items:center;gap:5px;min-height:44px;line-height:1.25
+}
+.outingJump a{font:600 .96rem var(--ui)}
+.outingJump a:hover,.outingJump .clipIcon{color:var(--accent)}
+.groupPath{justify-content:space-between;margin-bottom:6px}
+main[data-page=outings] :is(#my-groups,#trip-ideas,#outing-calendar,#group-plans,.outing,#group-invite){
+  scroll-margin-top:20px
+}
+.tripIntro .tripSelection,.tripSelection .tripAction,.tripGroups,.tripGroups .groupDirectory strong,
+.calendarPlans a>*,.tripGroup details,.tripGroup .inviteSheet>div,.outing,.outing .ballotRow>*{
+  min-width:0;overflow-wrap:anywhere
+}
+.tripAction span{flex:none}
+main[data-page=outings] .tripGroup h1{line-height:1.05;text-wrap:balance}
+.tripGroup summary{min-height:44px;align-content:center;cursor:pointer}
+.tripGroup>details:not([open]) summary{color:var(--trip-paper)}
+.tripGroup details[open] summary{color:var(--ink)}
+.tripGroup :is(input,select){max-width:100%;min-width:0}
+.tripGroup .groupInvite .groupTools{gap:8px}
+.tripPlanHeading .groupTools button,.tripGroups .tripLinks button{border-radius:24px}
+.planTabs{display:flex;gap:5px;margin:0 0 18px;align-items:center}
+.planTabs button{
+  border-radius:22px;min-height:44px;padding:8px 16px;background:none;color:var(--muted-ink);border:1px solid var(--rule);
+  font:600 .9rem/1.15 var(--ui);box-shadow:none
+}
+.planTabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.attendance{display:flex;align-items:center;min-height:32px;margin-top:14px}
+main[data-page=outings] .saveNotice{width:max-content;max-width:92vw;bottom:max(14px,env(safe-area-inset-bottom))}
+main[data-page=outings] .saveNotice button{min-width:40px;min-height:40px}
+main[data-page=outings] .allPlans~.outing{scroll-margin-top:80px}
+.outing .buttonRail a{display:inline-flex;align-items:center;gap:5px;min-height:44px}
+.outing .outingStudent .studentPassLink{padding-inline-start:0}
+.tripGroup .studentRoster a,.ownerInviteRail .accountLink,.inboxEvents a{min-height:44px;overflow-wrap:anywhere}
+.tripGroup .studentRoster a{max-width:100%}
+.ownerInviteRail .accountLink{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.calendarPlans a{min-height:44px}
+.calendarHeader h2{min-width:0}
+.planPicker form{min-width:0}
+.tripSpots .spotCards strong{text-wrap:balance}
+@media(max-width:700px){
+  .outingJump{justify-content:space-between;flex-wrap:wrap;gap:0 5px;margin:-7px 0 9px}
+  .outingJump a{gap:3px;font-size:clamp(.78rem,3.45vw,.95rem)}
+  .tripGroups .tripLinks,.tripPlanHeading .groupTools{width:100%;gap:12px}
+  main[data-page=outings] .tripGroups .row,main[data-page=outings] .tripPlanHeading{gap:12px}
+  main[data-page=outings] .tripPlanHeading .groupTools button{flex:1;justify-content:center;min-height:44px;padding-inline:10px}
+  .planTabs button{padding-inline:11px;flex:1 1 auto}
+  .calendarHeader{flex-wrap:nowrap}
+  .calendarHeader button{min-height:44px;width:40px;flex:none}
+  .calendarHeader h2{font-size:clamp(18px,5vw,24px)}
+  .monthGrid button{min-height:42px}
+  .tripGroup .inviteSheet input{box-sizing:border-box;width:100%}
+  .tripGroup .inviteSheet .groupTools button{flex:1;justify-content:center;padding-inline:6px}
+  .tripGroup .inviteAdmin>*{width:100%;justify-content:center}
+  main[data-page=outings] .outing .chips{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:0;padding:2px;margin-top:5px
+  }
+  main[data-page=outings] .outing .chips button{min-width:0;min-height:44px;padding:6px 2px;font-size:.85rem}
+  .outing .voteChoices button{font-size:.9rem}
+  .outing .planManagement:empty{display:none}
+  main[data-page=outings] .outing .planManagement{gap:8px}
+  .outing .planManagement button{padding-inline:12px}
+  .outing .buttonRail{justify-content:space-between}
+  main[data-page=outings] .outing .buttonRail{gap:3px 10px}
+  .planPicker form{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .planPicker select{width:100%}
+  .planPicker form button{padding-inline:12px}
+  .tripGroups .groupDirectory{gap:0}
 }

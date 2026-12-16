@@ -163,12 +163,12 @@ export function CampusDesk({data,profile}){
  return <>
   <section className="deskAgenda">
    <h2>Next up</h2>
-   {next?<a className="deskRow" href={'/groups?id='+next.group+'&outing='+next.id}>
-     <strong>{displayText(next.title)}</strong>
+   {next?<a className="deskRow nextPlan" href={'/groups?id='+next.group+'&outing='+next.id}>
+     <strong>{displayText(next.title)}</strong><Icon/>
      <span>{displayText(next.place)} · <time dateTime={next.time}>{campusDate.format(new Date(next.time))} GST</time></span>
    </a>:<a className="back" href="/groups">Plan an outing <Icon/></a>}
    {polls.map(p=><a className="deskRow" key={p.id} href={'/groups?id='+p.group+'#poll-'+p.id}>Vote on {displayText(p.title)} <Icon name="right"/></a>)}
-   <div className="securityChoices">
+   <div className="agendaLinks">
     <a className="plain" href="/groups?view=inbox">Plan updates{unread?' ('+unread+' unread)':''} <Icon/></a>
     <a className="plain" href="/groups?view=inbox&tab=invites">Invites <Icon/></a>
    </div>

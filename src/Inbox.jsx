@@ -81,7 +81,7 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
       <h2 id="owner-invites">Invite friends</h2>
       {groupError && <p role="alert">{groupError}</p>}
       {ownedGroups.map(group => <a className="accountLink" key={group.id} href={'/groups?id='+encodeURIComponent(group.id)+'#group-invite'}>{displayText(group.name)} <Icon/></a>)}
-      {!groupError && !ownedGroups.length && <a className="plain" href="/groups?action=create">Create a group <Icon/></a>}
+      {!groupError && !ownedGroups.length && <a className="plain" href={'/groups?action=create'+(visitId?'&visit='+encodeURIComponent(visitId):'')}>Create a group <Icon/></a>}
     </section>
   </div>;
 }
@@ -139,7 +139,7 @@ function PlanUpdates({user, signIn}) {
   }
 
   if (!user) return <div className="inboxEmpty"><h2>Sign in for updates</h2>
-    <button onClick={() => signIn(inboxUrl)}>Sign in</button>
+    <button onClick={() => signIn(location.pathname+location.search)}>Sign in</button>
   </div>;
 
   return <>
@@ -160,10 +160,15 @@ function PlanUpdates({user, signIn}) {
       </li>)}
     </ol>}
     {page && !page.events.length && <div className="inboxEmpty"><h2>No updates yet</h2>
-      <a className="plain" href="/groups#my-groups">My groups <Icon/></a>
+      <a className="plain" href={groupsHref()}>My groups <Icon/></a>
     </div>}
     {page?.nextCursor && <button className="plain inboxMore" disabled={Boolean(pending)} onClick={() => refresh(true)}>Load older updates</button>}
   </>;
+}
+
+function groupsHref(){
+  const visit=new URLSearchParams(location.search).get('visit');
+  return '/groups'+(visit?'?visit='+encodeURIComponent(visit):'')+'#my-groups';
 }
 
 export default function Inbox({user, signIn}) {
@@ -174,13 +179,13 @@ export default function Inbox({user, signIn}) {
   const visit = visitId ? '&visit='+encodeURIComponent(visitId) : '';
 
   return <section className="outingsInbox" aria-labelledby="inbox-title">
-    <a className="back inboxBack" href="/groups"><Icon name="left"/> Outings</a>
+    <a className="back inboxBack" href={visitId?groupsHref():'/groups'}><Icon name="left"/> Outings</a>
     <div className="inboxHeading">
       <h1 id="inbox-title">Inbox<span aria-hidden="true">.</span></h1>
     </div>
     <nav className="inboxTabs" aria-label="Outings inbox">
-      <a href={inboxUrl+visit} aria-current={!invites?'page':undefined}>Updates</a>
-      <a href={inboxUrl+'&tab=invites'+visit} aria-current={invites?'page':undefined}>Invites</a>
+      <a href={inboxUrl+visit} aria-current={!invites?'page':undefined} onClick={e=>{if(!invites)e.preventDefault();}}>Updates</a>
+      <a href={inboxUrl+'&tab=invites'+visit} aria-current={invites?'page':undefined} onClick={e=>{if(invites)e.preventDefault();}}>Invites</a>
     </nav>
     <div className="inboxContent">
       {invites ? <InviteInbox initialCode={code} visitId={visitId} user={user} signIn={signIn}/> : <PlanUpdates key={user} user={user} signIn={signIn}/>}

@@ -6,6 +6,8 @@ const paths = {
   right: 'M3 12h18m-8-8 8 8-8 8',
   left: 'M21 12H3m8-8-8 8 8 8',
   down: 'M12 3v18m-8-8 8 8 8-8',
+  up: 'M12 21V3m-8 8 8-8 8 8',
+  settings: 'M3 7h4m6 0h8M3 17h8m6 0h4M13 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M17 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   check: 'm4 12 5 5L20 6',
   pause: 'M8 5v14M16 5v14',
   play: 'M6 4v16l13-8Z',

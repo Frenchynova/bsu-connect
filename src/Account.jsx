@@ -27,7 +27,7 @@ function Security({hasCode,logout,google}){
     }catch(e){setError(e.message);}
     finally{setBusy(false);}
   }
-  return <section className="security" id="recover">
+  return <section className="security" id="recover" tabIndex={-1}>
     <div className="row"><h2>Account settings</h2><button type="button" onClick={logout} className="back">Sign out</button></div>
     {google?<p>Manage your password and recovery options in your Google account.</p>:<>
       <div className="securityChoices">
@@ -83,18 +83,19 @@ export default function Account({user,logout}){
     }).catch(e=>{if(active)setError(e.message);});
     return ()=>{active=false;};
   },[user]);
-  useEffect(()=>{
-    if(data && location.hash==='#recover')document.getElementById('recover')?.scrollIntoView();
-  },[Boolean(data)]);
   function closeEditor(){
+    if(new URLSearchParams(location.search).get('edit')==='pass')history.replaceState(history.state,'','/account');
     setEditing(false);
-    requestAnimationFrame(()=>editorButton.current?.focus());
+    requestAnimationFrame(()=>{
+      editorButton.current?.focus({preventScroll:true});
+      document.getElementById('my-pass')?.scrollIntoView({block:'start'});
+    });
   }
   if(!data)return error?<div role="alert">{error} <button onClick={()=>location.reload()}>Retry</button></div>:<p role="status">Opening your campus pass…</p>;
   const summary=[['Saved',data.saved.length,'saved-finds'],['Groups',data.groups.length,'profile-groups'],['Shops',data.shops.length,'profile-shops']];
   return <PageCanvas key={user} kind="profile" id={user} title={name} editable>
     <>
-      <section className="profileCover memberCard">
+      {!editing && <section className="profileCover memberCard" id="my-pass" tabIndex={-1}>
         <ProfileCoverImage src={identity.coverUrl}/>
         <div className="profileIdentity">
           <ProfileAvatar name={name} src={identity.avatarUrl}/>
@@ -105,23 +106,25 @@ export default function Account({user,logout}){
             {identity.bio && <p className="profileBio">{displayText(identity.bio)}</p>}
           </div>
           <div className="studentButtons">
-            {!editing && <button ref={editorButton} type="button" onClick={()=>{setEditing(true);setNotice('');}}>{google && !display?'Add display name':'Edit campus pass'}</button>}
+            <button ref={editorButton} type="button" onClick={()=>{setEditing(true);setNotice('');}}>{google && !display?'Add display name':'Edit campus pass'}</button>
             <a className="back" href={passAddress(user)}>View campus pass <Icon/></a>
             {shareable && <button className="back" type="button" onClick={async()=>{
-              try{await navigator.clipboard.writeText(link);setNotice('Pass link copied.');}
-              catch{setCopyFallback(true);}
+              try{await navigator.clipboard.writeText(link);setCopyFallback(false);setNotice('Pass link copied.');}
+              catch{setCopyFallback(true);setNotice('Select the pass link to copy it.');}
             }}>Copy pass link</button>}
             {copyFallback && shareable && <input aria-label="Pass link" readOnly value={link} onFocus={e=>e.target.select()}/>}
           </div>
         </div>
         <nav className="passShortcuts" aria-label="Profile shortcuts">
-          {summary.map(([label,count,id])=><a key={id} href={'#'+id}><b>{count}</b>{label}</a>)}
-          <a href="#recover">Settings</a>
+          {summary.map(([label,count,id])=><a key={id} href={'#'+id}><b>{count}</b>{count===1?label.replace(/s$/,''):label}</a>)}
+          <a href="#recover"><Icon name="settings"/>Settings</a>
         </nav>
-      </section>
+      </section>}
       {error && <p role="alert">{error}</p>}
       {notice && <p className="profileUpdate" role="status">{notice}</p>}
       {editing && <section className="profileEditor" aria-label="Edit campus pass">
+        <h1 className="srOnly">Edit campus pass</h1>
+        <div className="editPassNav"><button className="back" type="button" onClick={closeEditor}><Icon name="left"/> Profile</button></div>
         <ProfileEditor profile={identity} user={user} cancel={closeEditor} onSave={updated=>{
           setIdentity(current=>({...current,...updated}));setCopyFallback(false);
           setNotice('Campus pass updated.');closeEditor();
@@ -130,10 +133,10 @@ export default function Account({user,logout}){
     </>
     <div className="studentDesk">
       <CampusDesk data={data} profile={identity}/>
-      <section id="profile-shops"><h2>My businesses</h2>
+      <section id="profile-shops" tabIndex={-1}><h2>My businesses</h2>
         {data.shops.map(s=><a className="deskRow" key={s.id} href={'/?shop='+s.id}>{displayText(s.name)} <Icon/></a>)}
         <a className="back" href="/?new=1">+ List a business</a></section>
-      <section id="saved-finds"><h2>Saved products</h2>{data.saved.length ? data.saved.map(p=><div className="savedRow" key={p._id}>
+      <section id="saved-finds" tabIndex={-1}><h2>Saved products</h2>{data.saved.length ? data.saved.map(p=><div className="savedRow" key={p._id}>
         <div className="savedInfo">
           {p.hasPhoto && <img src={'/api/products/'+p._id+'/image'} alt=""/>}
           <div>
@@ -146,9 +149,10 @@ export default function Account({user,logout}){
           try{await api('products/'+p._id+'/bookmark',{saved:false});setData(d=>({...d,saved:d.saved.filter(x=>x._id!==p._id)}));}
           catch(e){setError(e.message);}
         }}>Remove</button></div>):<a className="back" href="/#seller-index">Browse the market <Icon/></a>}</section>
-      <section id="profile-groups"><h2>My groups</h2>{data.groups.map(g=><a className="deskRow" key={g.id} href={'/groups?id='+g.id}>{displayText(g.name)} <Icon/></a>)}
-        <a className="back" href="/groups">All outings <Icon/></a></section>
+      <section id="profile-groups" tabIndex={-1}><h2>My groups</h2>{data.groups.map(g=><a className="deskRow" key={g.id} href={'/groups?id='+g.id}>{displayText(g.name)} <Icon/></a>)}
+        <a className="back" href="/groups#my-groups">Manage groups <Icon/></a></section>
       <Security google={google} logout={logout} hasCode={identity.recovery}/>
+      {!editing && <a className="back passReturn" href="#my-pass">Back to campus pass <Icon name="up"/></a>}
     </div>
   </PageCanvas>;
 }

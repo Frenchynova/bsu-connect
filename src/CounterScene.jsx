@@ -79,7 +79,7 @@ export default function CounterScene({items}) {
       <div className="ticketTop"><span>CLIP / RAK</span><span>{current.kind?'Up next':'Private groups'}</span></div>
       <h1 id="scene-title">Outings</h1>
       <div className="tripSelection" aria-live="polite">
-        <small>{current.meta || ['Make a plan with friends.', 'Already have an invite?', 'Catch up on your plans.'][selected]}</small>
+        <small>{displayText(current.meta) || ['Make a plan with friends.', 'Already have an invite?', 'Catch up on your plans.'][selected]}</small>
         <button type="button" className="tripAction" onClick={current.open}>{displayText(current.title)} <span aria-hidden="true"><Icon/></span></button>
       </div>
       <div className="ticketCounter">
