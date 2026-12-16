@@ -85,7 +85,10 @@ main[data-page] .tripGroups h2,.tripSpots h2,.planCalendar h2,.tripPlanHeading h
 .calendarPlans span{font-size:.86rem}
 .planPicker{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-radius:13px;padding:12px 16px;margin:0 auto;width:fit-content;max-width:100%;color:var(--trip-paper);background:var(--trip-ink);box-shadow:0 4px 15px #19191535}
 .planPicker form{display:flex;align-items:center;gap:8px;max-width:100%;flex-wrap:wrap}
-.planPicker select{font:1rem var(--ui);max-width:100%;min-width:0;flex:1 1 120px;height:44px;color:var(--trip-ink);background:var(--trip-paper)}
+.planPicker select{
+  font:1rem/1.3 var(--ui);max-width:100%;min-width:0;flex:1 1 120px;min-height:44px;
+  padding:4px 8px;border-radius:9px;text-overflow:ellipsis;color:var(--trip-ink);background:var(--trip-paper)
+}
 .planPicker button{background:var(--trip-paper);color:var(--trip-ink);font-weight:650;min-height:44px;border-radius:9px;border:none}
 .planPicker button[aria-label]{font-size:1.45rem;width:44px;padding:0;color:var(--trip-paper);background:none}
 main[data-page=outings] .tripGroup,.inboxHeading{border:0;background:var(--trip-orange);color:var(--trip-paper);border-radius:14px}
@@ -200,4 +203,7 @@ main[data-page=outings] .allPlans~.outing{scroll-margin-top:80px}
   .planPicker select{width:100%}
   .planPicker form button{padding-inline:12px}
   .tripGroups .groupDirectory{gap:0}
+}
+@media(max-width:380px){
+  .planPicker form{grid-template-columns:minmax(0,1fr)}
 }
