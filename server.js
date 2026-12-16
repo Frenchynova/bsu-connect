@@ -152,6 +152,23 @@ app.post('/api/auth/reset',async(req,res)=>{
   if (!await store.revise('users',account,{salt,hash,passwordVersion,recoveryHash:null})) fail(409,'This code changed. Try your latest code.');
   res.json({ok:true});
 });
+app.post('/api/auth/password',async(req,res)=>{
+  const user=signed(req);
+  const account=req.account;
+  if(!account.hash || account.provider==='google')fail(400,'Manage this password in your Google account.');
+  const {current,password}=req.body || {};
+  if(typeof current!=='string' || !current || current.length>128)fail(400,'Enter your current password.');
+  if(typeof password!=='string' || password.length<8 || password.length>128 || password===current)fail(400,'Choose a different password with 8–128 characters.');
+  const check=await hashPassword(current,account.salt,64);
+  if(!timingSafeEqual(check,Buffer.from(account.hash,'hex')))fail(400,'Current password is incorrect.');
+  const salt=randomBytes(16).toString('hex');
+  const hash=(await hashPassword(password,salt,64)).toString('hex');
+  const passwordVersion=(account.passwordVersion || 0)+1;
+  if(!await store.revise('users',account,{salt,hash,passwordVersion}))fail(409,'Your account changed. Reload and try again.');
+  await store.remove('sessions',req.sessionKey);
+  await startSession(res,user,false,passwordVersion);
+  res.json({ok:true});
+});
 app.post('/api/auth/:action', async (req, res) => {
   const { action } = req.params;
   if (action === 'logout') {
@@ -188,9 +205,9 @@ function shopSummary(shop, products, owners, viewer) {
     products,
   };
 }
-function productSummary({ photo, ...product }, saved, owner) {
+function productSummary({ photo, moderated, ...product }, saved, owner) {
   const status = availability(product);
-  return { ...product, availability: status, saved, hasPhoto: Boolean(product.hasPhoto && (status !== 'Archived' || owner)) };
+  return { ...product, ...(owner && moderated && {moderated:true}), availability: status, saved, hasPhoto: Boolean(product.hasPhoto && (status !== 'Archived' || owner)) };
 }
 app.get('/api/listings', async (req, res) => {
   const [shops, products] = await Promise.all([store.find('listings'), store.find('products', {}, { photo: 0 })]);
@@ -259,7 +276,7 @@ app.post(['/api/listings', '/api/listings/:id/edit'], async (req, res) => {
   const { name, category, description } = req.body || {};
   if (!categories.includes(category)) fail(400, 'Choose a listed category.');
   const fields = {name: field(name, 70, 'business name'), category, description: field(description, 240, 'description')};
-  if(req.body.cover?.startsWith('product:')){
+  if(typeof req.body.cover === 'string' && req.body.cover.startsWith('product:')){
     const id=req.body.cover.slice(8),item=await store.get('products',id);
     if(!item?.hasPhoto || availability(item)==='Archived' || !req.params.id || item.shop!==req.params.id) fail(400,'Choose an active product photo from this shop.');
     fields.coverProduct=id;
@@ -287,23 +304,37 @@ app.post(['/api/listings', '/api/listings/:id/edit'], async (req, res) => {
   const row = await store.add('listings', { owner, ...fields, created: now() });
   res.status(201).json(listing(row));
 });
+async function ownedBusiness(req) {
+  const owner = signed(req);
+  const shop = await store.get('listings',req.params.id);
+  if (!shop) fail(404,'Business unavailable.');
+  if (shop.owner !== owner) fail(403,'Only the business owner can do this.');
+  return shop;
+}
+app.post('/api/listings/:id/delete', async (req,res) => {
+  const shop = await ownedBusiness(req);
+  if (!await store.deleteBusiness(shop._id,req.user)) fail(404,'Business unavailable.');
+  res.json({ok:true});
+});
+app.post('/api/listings/:id/products/:product/delete', async (req,res) => {
+  const shop = await ownedBusiness(req);
+  if (!await store.deleteProduct(shop._id,req.params.product)) fail(404,'Product unavailable.');
+  res.json({ok:true});
+});
 app.get('/api/products/:id/image', async (req,res) => {
   privateResponse(res);
   const product = await store.get('products',req.params.id);
   if (!product?.photo) fail(404,'Image unavailable.');
-  if (product.availability === 'Archived') {
-    const shop = req.user && await store.get('listings', product.shop);
-    if (!shop?.owner || shop.owner !== req.user) fail(404, 'Image unavailable.');
-  }
+  const shop = await store.get('listings', product.shop);
+  if (!shop || (availability(product)==='Archived' && (!req.user || shop.owner!==req.user))) fail(404, 'Image unavailable.');
   res.type('image/webp').send(Buffer.from(product.photo, 'base64'));
 });
 app.post(['/api/listings/:id/products','/api/listings/:id/products/:product/edit'], async (req, res) => {
-  const user = signed(req);
-  const shop = await store.get('listings', req.params.id);
-  if (!shop || shop.owner !== user) fail(403, 'Only the business owner can add products.');
+  const shop = await ownedBusiness(req);
   const { name, description, price } = req.body || {};
   const previous = req.params.product && await store.get('products',req.params.product);
   if (req.params.product && previous?.shop !== shop._id) fail(404,'Product unavailable.');
+  if (previous?.moderated) fail(403,'This product was archived by a moderator and cannot be edited.');
   const fields = {name: field(name, 70, 'product name'), description: field(description, 240, 'description'), price: req.body.kind ? '' : field(price, 30, 'price')};
   if(req.body.kind){
     const kind=req.body.kind,amount=kind==='Free'?0:Number(req.body.amount);
@@ -320,7 +351,9 @@ app.post(['/api/listings/:id/products','/api/listings/:id/products/:product/edit
     if (!['Available','Sold out','Archived'].includes(req.body.availability)) fail(400,'Choose a stock status.');
     fields.availability = req.body.availability;
   }
-  if (req.body.photo) {
+  if (req.body.photo === null) {
+    Object.assign(fields,{photo:null,hasPhoto:false,alt:''});
+  } else if (req.body.photo) {
     const match = typeof req.body.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(req.body.photo);
     if (!match) fail(400,'Choose a JPEG, PNG or WebP photo.');
     const bytes = Buffer.from(match[2],'base64');
@@ -332,21 +365,34 @@ app.post(['/api/listings/:id/products','/api/listings/:id/products/:product/edit
     } catch { fail(400,'Choose a readable JPEG, PNG or WebP photo under 25 megapixels.'); }
     fields.hasPhoto = true;
   }
-  if (fields.hasPhoto || previous?.hasPhoto) fields.alt = field(req.body.alt,180,'photo description');
+  if (fields.hasPhoto ?? previous?.hasPhoto) fields.alt = field(req.body.alt,180,'photo description');
   if (previous) {
-    await store.update('products',previous._id,fields);
+    if (!await store.revise('products',previous,fields)) fail(409,'Product changed. Refresh and retry.');
+    if (fields.hasPhoto===false || fields.availability==='Archived') await store.clearCover(shop._id,previous._id);
     return res.json({id:previous._id});
   }
   const product = await store.add('products', { shop: shop._id, ...fields, created: now() });
+  // A large upload can finish after the seller deletes the shop in another tab.
+  if (!await store.get('listings',shop._id)) {
+    await store.remove('products',product._id);
+    fail(404,'Business unavailable.');
+  }
   const {photo, ...summary} = product;
   res.status(201).json(summary);
 });
 
 app.post('/api/products/:id/bookmark', async (req,res) => {
   const user = signed(req), product = req.params.id;
-  if (!await store.get('products',product)) fail(404,'Product unavailable.');
   const key = user + ':' + product;
-  if (req.body?.saved === true) await store.put('bookmarks',key,{user,product});
+  if (req.body?.saved === true) {
+    const item = await store.get('products',product);
+    if (!item || availability(item)==='Archived') fail(404,'Product unavailable.');
+    await store.put('bookmarks',key,{user,product});
+    if (!await store.get('products',product)) {
+      await store.remove('bookmarks',key);
+      fail(404,'Product unavailable.');
+    }
+  }
   else if (req.body?.saved === false) await store.remove('bookmarks',key);
   else fail(400,'Choose a bookmark state.');
   res.json({saved:req.body.saved});
@@ -361,10 +407,54 @@ async function groupFor(req){
   return g;
 }
 const groupInfo=(group,user)=>({id:group._id,name:group.name,isOwner:group.owner===user});
+// The dashboard only needs this student's shops, saved items and upcoming plans.
+app.get('/api/desk',async(req,res)=>{
+  const user=signed(req);
+  const [own,marks,groups]=await Promise.all([
+    store.find('listings',{owner:user},{name:1,created:1}),
+    store.find('bookmarks',{user},{product:1}),
+    store.memberGroups(user),
+  ]);
+  const group={$in:groups.map(g=>g._id)};
+  const [products,plans,declined]=await Promise.all([
+    store.find('products',{_id:{$in:marks.map(m=>m.product)}},{photo:0}),
+    store.find('outings',{group},{activity:0,note:0}),
+    store.find('rsvps',{group,user,answer:'Declined'},{outing:1}),
+  ]);
+  const shopNames=new Map((await store.find('listings',{_id:{$in:products.map(p=>p.shop)}},{name:1})).map(s=>[s._id,s.name]));
+  const ignored=new Set(declined.map(r=>r.outing));
+  const time=Date.now();
+  const next=plans.filter(p=>!p.pollOpen && !p.cancelled && !ignored.has(p._id) && Date.parse(p.time)>time)
+    .sort((a,b)=>Date.parse(a.time)-Date.parse(b.time))[0];
+  privateResponse(res).json({
+    groups:groups.sort(newest).map(g=>groupInfo(g,user)),
+    shops:own.sort(newest).map(s=>({id:s._id,name:s.name})),
+    saved:products.filter(p=>shopNames.has(p.shop)).sort(newest).map(p=>({
+      _id:p._id,shop:p.shop,name:p.name,price:p.price,availability:availability(p),
+      stockChanged:p.stockChanged,hasPhoto:p.hasPhoto && availability(p)!=='Archived',shopName:shopNames.get(p.shop)
+    })),
+    next:next && {id:next._id,group:next.group,title:next.title,time:next.time,place:next.place},
+    polls:plans.filter(p=>p.pollOpen && pollStatus(p,time)==='open' && !p.ballots.some(v=>v.user===user))
+      .map(p=>({id:p._id,group:p.group,title:p.title})),
+  });
+});
 app.get('/api/groups',async(req,res)=>{
   const user=signed(req);
   const groups=await store.memberGroups(user);
   res.json(groups.sort(newest).map(group=>groupInfo(group,user)));
+});
+app.post('/api/groups/:id/rename',async(req,res)=>{
+  const group=await groupFor(req);
+  if (group.owner!==req.user) fail(403,'Only the group owner can rename this group.');
+  const name=field(req.body?.name,60,'group name');
+  if (!await store.revise('groups',group,{name})) fail(409,'Group changed. Refresh and retry.');
+  res.json(groupInfo({...group,name},req.user));
+});
+app.post('/api/groups/:id/delete',async(req,res)=>{
+  const group=await groupFor(req);
+  if (group.owner!==req.user) fail(403,'Only the group owner can delete this group.');
+  if (!await store.deleteGroup(group._id,req.user)) fail(409,'Group changed. Refresh and retry.');
+  res.json({ok:true});
 });
 
 const defaultInviteHours=168;
@@ -385,7 +475,7 @@ async function validInvite(value){
   return group;
 }
 app.post('/api/groups/:id/membership',async(req,res)=>{
-  const g=await groupFor(req),members=await roster(g), {action,target}=req.body;
+  const g=await groupFor(req),members=await roster(g), {action,target}=req.body || {};
   if(!members.includes(target)) fail(400,'Choose a group member.');
   if(action==='leave' ? target!==req.user : req.user!==g.owner) fail(403,'Action unavailable.');
   if(!['leave','remove','transfer'].includes(action)||target===g.owner) fail(400,'Transfer ownership before leaving.');
@@ -479,9 +569,11 @@ async function takeOverPlan(group,row,user){
 app.get('/api/groups/:id', async (req, res) => {
   const group = await groupFor(req);
   const query = { group: group._id };
-  const [outings, replies, handles] = await Promise.all([
+  const [rows, replies, handles] = await Promise.all([
     store.find('outings', query), store.find('rsvps', query), roster(group),
   ]);
+  const current = new Set(handles);
+  const outings = rows.map(row=>row.pollOpen ? {...row,ballots:row.ballots.filter(v=>current.has(v.user))} : row);
   const accounts = await passAccounts(handles);
   const profiles = Object.fromEntries(handles.map(handle => [handle, passDisplay(accounts.get(handle), handle)]));
   const passes = Object.fromEntries(handles.map(handle => [handle, visiblePassSummary(accounts.get(handle), req.user)]));
@@ -505,7 +597,7 @@ app.get('/api/groups/:id', async (req, res) => {
     }), outings: outings.filter(o=>!o.pollOpen).sort((a,b) => a.time.localeCompare(b.time)).map(o => ({
     ...o,ballots:undefined,options:undefined,activity:undefined,
     canTakeOver:!o.cancelled && Date.parse(o.time)>at && canTakeOver(group,o,req.user,handles),
-    replies:replies.filter(r=>r.outing===o._id),
+    replies:replies.filter(r=>r.outing===o._id && current.has(r.user)),
   })) });
 });
 function pollTotals(o){return o.options.map((_,i)=>o.ballots.filter(v=>v.answers?v.answers[i]==='Works':v.choice===i).length);}
@@ -573,7 +665,8 @@ app.post('/api/groups/:id/polls/:poll/:action', async(req,res)=>{
     changes={ballots:[...row.ballots.filter(v=>v.user!==req.user),{user:req.user,choice,answers}]};
   } else {
     if (row.owner!==req.user) fail(403,'Only the organiser can confirm the plan.');
-    const counts=pollTotals(row);
+    const current=new Set(await roster(group));
+    const counts=pollTotals({...row,ballots:row.ballots.filter(v=>current.has(v.user))});
     const available=counts.filter((_,i)=>!pollIsExpired(row.options[i],at));
     if (!counts[choice] || counts[choice]!==Math.max(...available)) fail(409,'Confirm a leading future option with at least one vote.');
     const activity=appendActivity(row,'outing-confirmed',row.title+' confirmed at '+row.options[choice].place);
@@ -1014,7 +1107,13 @@ app.post('/api/reports/:id/resolve', async (req, res) => {
 
   const { archive } = req.body || {};
   if (report.status !== 'Open') fail(409, 'This report has already been reviewed.');
-  if (archive === true) await store.update('products', report.product, { availability: 'Archived', stockChanged: now() });
+  if (archive === true) {
+    const item=await store.get('products',report.product);
+    if(item && !await store.revise('products',item,{availability:'Archived',moderated:true,stockChanged:now()})){
+      fail(409,'Product changed. Refresh before archiving.');
+    }
+    if(item)await store.clearCover(item.shop,item._id);
+  }
   await store.update('reports', report._id, { status: 'Resolved' });
   res.json({ ok: true });
 });

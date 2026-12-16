@@ -6,7 +6,7 @@ export const productUrl=p=>'/?shop='+encodeURIComponent(p.shop)+'&product='+enco
 function MissingPhoto({name}) {
   return <div className="missingPhoto"><span aria-hidden="true">{name.trim().slice(0,1)}</span><small>No photo provided</small></div>;
 }
-export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref}){
+export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools,children}){
   const [mode,setMode]=useState(''),[groups,setGroups]=useState([]),[message,setMessage]=useState('');
   const [pending,setPending]=useState('');
   const visitButton=React.useRef(null);
@@ -67,12 +67,13 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref}){
         {p.pickup && <p>{p.pickup}</p>}
         {p.pickupDate && <p>Next pickup <time dateTime={p.pickupDate}>{p.pickupDate}</time></p>}
         <div className="buttonRail marketProductActions">
-          {!archived && shop.contact && <a className="marketPrimary" href={shop.contact} target="_blank" rel="noreferrer">Contact seller ↗</a>}
+          {!archived && user!==shop.owner && shop.contact && <a className="marketPrimary" href={shop.contact} target="_blank" rel="noreferrer">Contact seller ↗</a>}
           {!archived && <button className={shop.contact?'':'marketPrimary'} ref={visitButton} disabled={Boolean(pending)} aria-expanded={mode==='visit'} onClick={()=>act('visit')}>{pending==='visit'?'Opening groups…':'Plan a visit with friends'}</button>}
-          <button ref={bookmark} disabled={Boolean(pending)} aria-pressed={p.saved} onClick={()=>act('save')}>{pending==='save'?'Saving…':p.saved?'Unsave product':'Save product'}</button>
+          {(!archived || p.saved) && <button ref={bookmark} disabled={Boolean(pending)} aria-pressed={p.saved} onClick={()=>act('save')}>{pending==='save'?'Saving…':p.saved?'Unsave product':'Save product'}</button>}
         </div>
         <div className="marketUtility">
-          <button type="button" className="back" disabled={Boolean(pending)} aria-expanded={mode==='share'} onClick={()=>act('share')}>Copy link</button>
+          {!archived && <button type="button" className="back" disabled={Boolean(pending)} aria-expanded={mode==='share'} onClick={()=>act('share')}>Copy link</button>}
+          {tools}
           {!archived && user!==shop.owner && <button type="button" className="back" aria-expanded={mode==='report'} onClick={()=>act('report')}>Report listing</button>}
         </div>
         {mode==='share' && <label className="marketShare">Product link
@@ -81,6 +82,7 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref}){
         {mode==='visit' && <section className="visitPicker"><div><h2>Choose your group</h2><button type="button" className="plain" onClick={()=>{setMode('');visitButton.current?.focus();}}>Close</button></div>{groups.map(g=><a key={g.id} className="accountLink" href={'/groups?id='+g.id+'&visit='+p._id}>{g.name} →</a>)}{!groups.length && <a href={'/groups?action=create&visit='+p._id}>Create your first group →</a>}</section>}
         {mode==='report' && <Form title="Report this listing" submit="Send report" cancel={()=>setMode('')} onSave={async f=>{await api('reports',{...f,product:p._id});setMode('');setMessage('Report submitted for review.');}}><Field label="Reason" name="reason" maxLength={200}/></Form>}
         {message && <p role="status">{message}</p>}
+        {children}
       </div>
     </section>
   </>;

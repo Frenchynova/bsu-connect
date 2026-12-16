@@ -65,12 +65,11 @@ export default function SharedPass({handle,viewer}){
       <a href="/groups">Outings</a><span aria-hidden="true">/</span><span>Campus pass</span>
     </nav>
     <PageCanvas key={handle} kind="profile" id={handle} title={profile.display} editable={viewer===profile.handle}>
-    <section id="campus-pass" className={'profileCover sharedPassCard'+(profile.coverUrl?' hasPassCover':'')} aria-labelledby="shared-pass-name">
+    <section id="campus-pass" className="profileCover sharedPassCard memberCard" aria-labelledby="shared-pass-name">
       <ProfileCoverImage src={profile.coverUrl}/>
-      <div className="profileImprint" aria-hidden="true"><i className="archMark"/></div>
       <div className="profileIdentity">
         <ProfileAvatar name={profile.display} src={profile.avatarUrl}/>
-        <div><small>Campus pass</small><h1 id="shared-pass-name">{profile.display}</h1>
+        <div className="studentType"><small>Campus pass · Bath Spa RAK</small><h1 id="shared-pass-name">{profile.display}</h1>
           {(profile.course || profile.interest) && <p>{[profile.course,profile.interest].filter(Boolean).join(' · ')}</p>}
         </div>
       </div>

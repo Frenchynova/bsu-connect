@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 720" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <pattern id="line" width="3" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H3" stroke="#2f1d19" stroke-width="1.35"/></pattern>
+ <pattern id="dust" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><circle cx="2" cy="2" r=".72" fill="#381211" opacity=".32"/></pattern>
+ <pattern id="sea" width="113" height="16" patternUnits="userSpaceOnUse" fill="none" stroke="#841e14">
+  <path d="M0 3H70m12 0h31M10 9h21m9 1h32m-8 4h34" stroke-width="1.2"/>
+ </pattern>
+ <path id="frond" d="M0 0Q58-80 143-4Q126-11 117-11l-16-16 6 13-12-3-13-17 4 14-7-1-8-15 1 14-5-1-7-12-1 12-6-11-4 13-6-9-3 12-4-9-6 13-3-6Z"/>
+ <g id="palm" fill="#1e1d1b">
+  <path d="M-15 272Q16 126-4 0L3-1Q28 111 4 272Z"/>
+  <use href="#frond" transform="rotate(-40) scale(.92 1.2)"/><use href="#frond" transform="rotate(5)"/>
+  <use href="#frond" transform="rotate(43) scale(.75 .9)"/><use href="#frond" transform="scale(-1 1) rotate(-47) scale(.72 .92)"/>
+  <use href="#frond" transform="scale(-1 1) rotate(-12) scale(1.12 1.17)"/><use href="#frond" transform="scale(-1 1) rotate(23)"/>
+  <use href="#frond" transform="scale(-1 1) rotate(68) scale(.66 .9)"/><use href="#frond" transform="rotate(78) scale(.55 .62)"/>
+ </g>
+ <path id="mountains" d="M0 412 143 292 187 321 249 267 290 277 366 339 408 305 456 335 580 240 632 269 665 292 704 265 741 287 826 217 861 225 907 197 1022 279 1100 205V499H0Z"/>
+ <path id="foothills" d="M0 360 190 425 302 370 376 411 491 345 512 338 592 384 662 349 731 365 844 304 905 338 1016 261 1100 298V474H0Z"/>
+</defs>
+<path fill="#b5281e" d="M0 0H1100V720H0Z"/>
+<circle cx="768" cy="274" r="137" fill="#ffe3b7"/>
+<path fill="#ffb17b" d="M0 435 130 337 212 362 375 249 423 280 582 179 636 248 715 296 790 265 891 304 1030 197 1100 271V509H0"/>
+<use href="#mountains" fill="#ed7749"/><use href="#mountains" fill="url(#dust)"/>
+<path fill="#b53021" d="m580 240-35 93 46-51 22 57 19-70ZM826 217l-26 107 48-65 13-34ZM249 267l-4 76 22-42 95 46ZM907 197l-2 35 108 55"/>
+<use href="#foothills" fill="#8e251b"/><use href="#foothills" fill="url(#line)"/>
+<path fill="#3a2521" d="M0 379 133 423 317 431 361 426 442 449 541 434 617 398 716 414 792 381 872 398 1100 312V490H0"/>
+<path fill="#f5c999" d="M0 473H1100V720H0Z"/><path fill="url(#sea)" d="M0 473H1100V680H0Z"/>
+<path fill="#ffeed2" d="M0 504h640l-373 4H0ZM672 482h207l-48 4H734Zm-30 13h201l-99 3Zm62 7h200l-100 5Zm-31 15h180l-46 3H676ZM359 540h349l-263 5Z"/>
+<path fill="#1e1d1b" d="M0 439 178 444 333 479 475 493 265 505 0 481ZM1100 459l-126 6-97 27 223-4Z"/>
+<g fill="#ffedcf"><path d="M492 461h63l-7 6h-45Zm29-59v55h-26Zm6 15 22 40h-22Z" transform="translate(145 68) scale(.96)"/></g>
+<path d="M0 494 238 545 395 577 694 608 886 565 1100 547V720H0Z" fill="#b62c1e"/>
+<path fill="#f9c696" d="M331 720C700 611 104 559 0 531v-6c215 34 772 92 474 195Z"/>
+<path fill="#1e1d1b" d="M0 528c216 46 655 112 299 192H0Zm410 192 340-113 233-105 117-10v228Z"/>
+<use href="#palm" transform="translate(156 279) scale(1.4) rotate(-8)"/>
+<use href="#palm" transform="translate(258 429) scale(.72) rotate(9)"/>
+<use href="#palm" transform="translate(958 320) scale(.92) rotate(-7)"/>
+<path d="m458 207q13-6 26 6 2-15 20-20m-85 42q17-6 23 3 7-12 17-13m62-60q10-4 16 4 4-11 15-13" stroke="#281f1a" stroke-width="4" fill="none"/>
+<path fill="url(#dust)" d="M0 0H1100V720H0Z"/>
+</svg>

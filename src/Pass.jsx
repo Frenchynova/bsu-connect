@@ -51,12 +51,8 @@ export default function Pass() {
   }
 
   return <div className="accessStudio" ref={studio} onPointerMove={aimLight} onPointerLeave={resetLight}>
-    <div className="accessArchitecture" aria-hidden="true">
-      <div className="accessLintel"><i/><i/><i/></div>
-      <div className="accessLight"/>
-      <div className="accessPlinth"/>
-    </div>
-    <h1>Campus <em>pass.</em></h1>
+    <div className="accessArchitecture" aria-hidden="true"/>
+    <div className="posterType" aria-hidden="true">After<br/><em>class.</em></div>
     <div className="accessDisplay" aria-hidden="true">
       <div className="accessPassStage" ref={stage} data-interactive={interactive}>
         <canvas width="360" height="380"/>
@@ -64,15 +60,16 @@ export default function Pass() {
           <div className="accessPassClip"/>
           <div className="accessPassCard">
             <span className="accessPassBrand"><i className="archMark"/>CLIP.</span>
-            <div className="accessPassStamp"><i/><i/><i/><i/></div>
-            <div className="accessPassType"><strong>Campus pass</strong><small>Bath Spa RAK</small></div>
+            <div className="accessPassStamp"><img src="/images/print-room.webp" alt="" draggable="false"/></div>
+            <div className="accessPassType"><strong>Campus pass</strong><small>BSU · RAK</small></div>
+            <div className="passCode"/>
           </div>
         </div>
       </div>
     </div>
     <div className="accessCaption">
       <p>Bath Spa University <span>Ras Al Khaimah</span></p>
-      {interactive && <button type="button" onClick={()=>controller.current?.swing()}>Swing the pass <span aria-hidden="true">↗</span></button>}
+      {interactive && <button type="button" onClick={()=>controller.current?.swing()}>Swing pass <span aria-hidden="true">↗</span></button>}
     </div>
   </div>;
 }

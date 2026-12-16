@@ -59,7 +59,7 @@ function useProfilePhoto(initialUrl){
     input.current.focus();
   }
 
-  return {file,error,input,choose,remove,src:file===null?'':preview || initialUrl};
+  return {file,error,input,choose,remove,clearError:()=>setError(''),src:file===null?'':preview || initialUrl};
 }
 
 function PhotoField({label,kind,photo}){
@@ -68,13 +68,13 @@ function PhotoField({label,kind,photo}){
     <label htmlFor={id}>{label}</label>
     <small id={id+'-help'}>JPG, PNG, or WebP up to 3 MB.</small>
     <input id={id} ref={photo.input} type="file" aria-describedby={id+'-help'} accept={photoTypes.join(',')} onChange={photo.choose}/>
-    {(photo.file || photo.src) && <button type="button" className="plain" onClick={photo.remove}>Remove {kind}</button>}
+    {(photo.file || photo.src || photo.error) && <button type="button" className="plain" onClick={photo.error?photo.clearError:photo.remove}>{photo.error?'Clear selection':'Remove '+kind}</button>}
     {photo.error && <p role="alert">{photo.error}</p>}
   </div>;
 }
 
 export function ProfileCoverImage({src}){
-  return src && <img className="passCoverImage" src={src} alt=""/>;
+  return <img className="passCoverImage" src={src || '/images/coast.svg'} alt=""/>;
 }
 
 export function ProfileEditor({profile,user,onSave,cancel,onSkip}){
@@ -91,6 +91,7 @@ export function ProfileEditor({profile,user,onSave,cancel,onSkip}){
   const cover=useProfilePhoto(profile.coverUrl);
 
   async function save(fields){
+    if(avatar.error || cover.error)throw Error('Choose a supported photo or remove the selection before saving.');
     setSkipError('');
     const changes={...fields,sharePass};
     for(const [key,{file}] of [['avatar',avatar],['cover',cover]]){
@@ -113,7 +114,7 @@ export function ProfileEditor({profile,user,onSave,cancel,onSkip}){
   }
 
   return <div className="profileStudio">
-    <section className={'profilePreview'+(cover.src?' hasPassCover':'')} aria-labelledby="profile-preview-title">
+    <section className="profilePreview hasPassCover" aria-labelledby="profile-preview-title">
       <ProfileCoverImage src={cover.src}/>
       <h2 id="profile-preview-title">Campus pass preview</h2>
       <ProfileAvatar name={name} src={avatar.src}/>

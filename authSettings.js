@@ -44,7 +44,7 @@ export function authThrottle() {
   let sweep=0;
   return function limit(req,res,next){
     const action=req.path.replace(/\/+$/,'').split('/').at(-1).toLowerCase();
-    const rules={login:[40,12],register:[24,12],reset:[24,8]};
+    const rules={login:[40,12],register:[24,12],reset:[24,8],password:[24,8]};
     if(!Object.hasOwn(rules,action))return next();
     const [addressLimit,accountLimit]=rules[action];
     const time=Date.now();
@@ -53,7 +53,7 @@ export function authThrottle() {
       sweep=time+windowMs;
     }
     const keys=[[action+':ip:'+source(req),addressLimit]];
-    const handle=typeof req.body?.handle==='string'?req.body.handle.trim().toLowerCase():'';
+    const handle=action==='password'?(req.user||''):typeof req.body?.handle==='string'?req.body.handle.trim().toLowerCase():'';
     if(/^[a-z0-9_]{3,24}$/.test(handle))keys.push([action+':account:'+handle,accountLimit]);
     for(const [key,max] of keys){
       const entry=buckets.get(key);

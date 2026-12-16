@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import { api, Field, Form } from './ui';
 import MarketCover from './MarketCover';
 import PageCanvas from './PageCanvas';
+import ConfirmDelete from './ConfirmDelete';
 import { ProductPhoto, SearchBox } from './Interactions';
 
 function Cover({ shop }) {
@@ -32,12 +33,13 @@ function ProductForm({item,save,cancel,shopId,user}) {
   const draftKey='product:'+user+':'+shopId+':'+(item?._id||'new');
   const [kind,setKind]=useState(()=>{try{return JSON.parse(sessionStorage.getItem('draft:'+draftKey))?.kind || item?.kind || (item && !item.currency?'Legacy':'Fixed');}catch{return item?.kind||'Fixed';}});
   const [photo,setPhoto]=useState('');
+  const [removed,setRemoved]=useState(false);
   const [error,setError]=useState('');
   const [reading,setReading]=useState(false);
   const revision=React.useRef(0);
   function choose(event) {
     const file=event.target.files[0], current=++revision.current;
-    setPhoto(''); setError(''); setReading(false);
+    setPhoto(''); setError(''); setReading(false);setRemoved(false);
     if(!file) return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size>3*1024*1024) {
       setError('Choose a JPEG, PNG or WebP image up to 3 MB.'); return;
@@ -49,9 +51,10 @@ function ProductForm({item,save,cancel,shopId,user}) {
   }
   return <Form draftKey={draftKey} title={item ? 'Edit product' : 'Add a product or service'} submit="Save product" cancel={cancel} onSave={f=>{
     if(error || reading) throw Error(error || 'Please wait for the photo.');
-    return save({...f,photo});
+    return save({...f,photo:removed?null:photo});
   }}>
     <label>Availability<select name="availability" defaultValue={item?.availability || 'Available'}><option>Available</option><option>Sold out</option><option>Archived</option></select></label>
+    <small>Archived products stay in your shop for you to edit. Choose Available to publish again.</small>
     <Field label="Product name" name="name" maxLength={70} defaultValue={item?.name}/>
     <label>Pricing<select name={kind==='Legacy'?undefined:'kind'} value={kind} onChange={e=>setKind(e.target.value)}>{kind==='Legacy'&&<option>Legacy</option>}<option>Fixed</option><option>From</option><option>Free</option></select></label>
     {kind==='Legacy'?<Field label="Price" name="price" defaultValue={item.price}/>:kind!=='Free' && <Field label="Price (AED)" name="amount" type="number" step=".01" min="0" max="1000000" defaultValue={item?.amount}/>}
@@ -60,7 +63,9 @@ function ProductForm({item,save,cancel,shopId,user}) {
     <label>Description<textarea required name="description" maxLength={240} defaultValue={item?.description}/></label>
     <label>Product photo (optional, up to 3 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={choose}/></label>
     {error && <p role="alert">{error}</p>}
-    {(photo || item?.hasPhoto) && <><img className="preview" src={photo || '/api/products/'+item._id+'/image'} alt="Selected product preview"/>
+    {item?.hasPhoto && !photo && <button type="button" className="back" onClick={()=>setRemoved(!removed)}>{removed?'Undo photo removal':'Remove photo'}</button>}
+    {removed && <p role="status">Saving removes the photo from this product and any shop cover using it.</p>}
+    {!removed && (photo || item?.hasPhoto) && <><img className="preview" src={photo || '/api/products/'+item._id+'/image'} alt="Selected product preview"/>
     <Field label="Photo description" name="alt" defaultValue={item?.alt} maxLength={180}/></>}
   </Form>;
 }
@@ -122,6 +127,9 @@ function Filters({count,children}){
 
 export default function Market({user,signIn,onSceneReady,soundCue}) {
   const [route,setRoute]=useState(readMarketRoute);
+  useEffect(()=>{
+    if(location.hash==='#seller-index')document.getElementById('seller-index')?.scrollIntoView({block:'start'});
+  },[]);
   const [catalogState,setCatalogState]=useState(null), [detailState,setDetailState]=useState(null);
   const [requestError,setRequestError]=useState(null), [actionError,setActionError]=useState('');
   const [reloadCount,setReloadCount]=useState(0), [catalogChange,setCatalogChange]=useState(0);
@@ -274,7 +282,8 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     focusTarget.current='';
   },[isBrowsing,catalog,detailData]);
   const shopProducts=shop?.products.filter(product=>owner || product.availability!=='Archived')
-    .sort((a,b)=>Number(b._id===shop.coverProduct)-Number(a._id===shop.coverProduct)) || [];
+    .sort((a,b)=>Number(a.availability==='Archived')-Number(b.availability==='Archived') ||
+      Number(b._id===shop.coverProduct)-Number(a._id===shop.coverProduct)) || [];
   function listBusiness(){
     if(user)setForm('business');
     else {
@@ -298,6 +307,44 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     setCatalogChange(value=>value+1);
     if(refresh)await loadDetail().catch(e=>setActionError(e.message));
   }
+  async function removeProductOrShop(product){
+    const id=product?._id;
+    await api('listings/'+shop.id+(id?'/products/'+id:'')+'/delete',{});
+    try{
+      const prefix='draft:product:'+user+':'+shop.id+':';
+      if(id)sessionStorage.removeItem(prefix+id);
+      else{
+        sessionStorage.removeItem('draft:business:'+user+':'+shop.id);
+        for(const key of Object.keys(sessionStorage))if(key.startsWith(prefix))sessionStorage.removeItem(key);
+      }
+    }catch{/* Storage may be disabled. The server confirmed deletion. */}
+    if(visibleKey.current!==detailKey)return;
+    setNotice(id?'Product deleted.':'Business deleted.');
+    setCatalogChange(value=>value+1);
+    setActionError('');
+    setRequestError(null);
+    if(!id || requested){
+      history.replaceState(history.state,'',address(id?shop.id:undefined));
+      setRoute(readMarketRoute());
+    }
+    // Clear stale listings even if the next fetch fails.
+    focusTarget.current=id?'shop-products':'seller-index';
+    setDetailState(null);
+    setReloadCount(value=>value+1);
+    if(!id)returnScroll.current=0;
+  }
+  function productEditor(item){
+    return <ProductForm user={user} shopId={shop.id} key={form} item={item} cancel={()=>setForm('')} save={async f=>{
+      await api('listings/'+shop.id+'/products'+(item?'/'+item._id+'/edit':''),f);await saved();}}/>;
+  }
+  function productTools(p){
+    if(!owner || form)return null;
+    return <>
+      {p.moderated?<span>Hidden by moderation</span>:<button type="button" className="back"
+        onClick={()=>setForm(p._id)}>{p.availability==='Archived'?'Edit or restore':'Edit product'}</button>}
+      <ConfirmDelete kind="product" name={p.name} remove={()=>removeProductOrShop(p)}/>
+    </>;
+  }
   const activeFilters=[
     category!==defaults.category && ['Category',category,{category:defaults.category}],
     filters.available && ['Stock','Available now',{available:false}],
@@ -310,7 +357,8 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     {notice && <div className="saveNotice" role="status">{notice}<button aria-label="Dismiss confirmation" onClick={()=>setNotice('')}>×</button></div>}
     {!isBrowsing && !detailData ? !error && <p role="status">Loading {requested?'product':'shop'}…</p>
     : requested ? detail
-      ? <ProductPage p={detail} shop={shop} user={user} signIn={signIn} reload={loadDetail} marketHref={address()} shopHref={address(shop.id)}/>
+      ? <ProductPage p={detail} shop={shop} user={user} signIn={signIn} reload={loadDetail} marketHref={address()} shopHref={address(shop.id)}
+          tools={productTools(detail)}>{owner && form===detail._id && productEditor(detail)}</ProductPage>
       : <section className="marketEmpty"><h1>Product unavailable</h1><p>This product may have been archived by the seller.</p><a className="marketPrimary" href={address(shop?.id)}>{shop?'Return to shop':'Browse marketplace'} ↗</a></section>
     : shop ? <>
       <button id="shop-back" className="back" onClick={()=>select(null)}>← Marketplace</button>
@@ -318,22 +366,24 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
       <section className="detail seller"><div><small>{shop.category}</small><h1>{shop.name}</h1><p>{shop.description}</p>
       {shop.owner && <div className="sellerStudent"><span>Run by</span> <StudentPassLink handle={shop.owner} summary={shop.ownerPass}/></div>}
       {shop.contact && <a className="sellerContact" href={shop.contact} target="_blank" rel="noopener noreferrer">Contact seller ↗</a>}
-      {owner && <button className="plain" onClick={()=>setForm('business')}>Edit business</button>}</div>
+      {owner && !form && <div className="ownerActions">
+        <button className="plain" onClick={()=>setForm('business')}>Edit business</button>
+        <ConfirmDelete kind="business" name={shop.name} remove={()=>removeProductOrShop()}/>
+      </div>}</div>
       <div style={{viewTransitionName:'shop-'+shop.id}}><Cover shop={shop}/></div></section>
       <React.Fragment>
-      <div className="row"><h2>Products & services</h2>{owner && <button onClick={()=>setForm('newProduct')}>+ Add product</button>}</div>
+      <div className="row"><h2 id="shop-products" tabIndex={-1}>Products & services</h2>{owner && !form && !!shopProducts.length && <button onClick={()=>setForm('newProduct')}>+ Add product</button>}</div>
       {form==='business' && <BusinessForm user={user} shop={shop} categories={categories} cancel={()=>setForm('')} save={async f=>{await api('listings/'+shop.id+'/edit',f);await saved();}}/>}
-      {form && form!=='business' && <ProductForm user={user} shopId={shop.id} key={form} item={shop.products.find(p=>p._id===form)} cancel={()=>setForm('')} save={async f=>{
-        await api('listings/'+shop.id+'/products'+(form==='newProduct'?'':'/'+form+'/edit'),f);await saved();}}/>}
-      <div className="cards productCards">{shopProducts.map(p=><article key={p._id} data-reveal="">{p.hasPhoto && <ProductPhoto product={p}/>}
+      {owner && form && form!=='business' && productEditor(shop.products.find(p=>p._id===form))}
+      <div className="cards productCards">{shopProducts.map(p=><article key={p._id} data-reveal="" data-archived={p.availability==='Archived'}>{p.hasPhoto && <ProductPhoto product={p}/>}
         {p._id===shop.coverProduct && <span className="featuredPiece">Featured</span>}
         <small>{p.price}</small><h3><a href={address(shop.id,p._id)}>{p.name}</a></h3><p>{p.description}</p><span className="marketStock" data-stock={p.availability}>{p.availability}</span>
-        <div className="cardActions">{p.availability!=='Archived' && <button className="plain" aria-pressed={p.saved} onClick={async()=>{
+        <div className="cardActions">{!owner && p.availability!=='Archived' && <button className="plain" aria-pressed={p.saved} onClick={async()=>{
           if(!user)return signIn(address(shop.id));
           try{await api('products/'+p._id+'/bookmark',{saved:!p.saved});await loadDetail();}
           catch(e){setActionError(e.message);}
-        }}>{p.saved?'Saved':'Save'}</button>}{owner && <button className="back" onClick={()=>setForm(p._id)}>Edit</button>}</div></article>)}</div>
-      {!shopProducts.length && <div className="marketEmpty">
+        }}>{p.saved?'Saved':'Save'}</button>}{productTools(p)}</div></article>)}</div>
+      {!shopProducts.length && !form && <div className="marketEmpty">
         <h3>{owner?'Your shelf is ready':'There are no products on this shelf yet'}</h3>
         {owner ? <button className="marketPrimary" type="button" onClick={()=>setForm('newProduct')}>Add your first product</button>
           : <button className="plain" type="button" onClick={()=>select(null)}>Return to marketplace ↗</button>}

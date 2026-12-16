@@ -2,6 +2,14 @@
 
 CLIP is a MERN student project for Bath Spa RAK businesses and private group outings. Students can design a Canvas for their campus pass or shop with a background and movable stickers.
 
+## Managing your pages
+
+Open **Profile → My businesses** and select your shop. You can edit or delete products, remove a photo, or delete the entire business. To take a product off sale temporarily, choose **Edit product → Availability → Archived**. Choose **Edit or restore** to bring it back. Moderator-archived products cannot be republished by their seller.
+
+Open **Outings → My groups** and select a group. The owner can rename it or delete it in **Group settings**. Members can leave through **Members → Manage membership**. Deletion is permanent. Removing a group clears its plans, polls, memberships, invitations and responses. Removing a business clears its products, photos, saved copies and shop canvas. Plans linked to a deleted product stay in the group without the product link.
+
+**Profile → Settings** includes password changes and recovery codes for local accounts. Google accounts use Google's account settings. The pass link is available to copy when sharing is on and the pass is visible. The default cover is an original coastal illustration inspired by Ras Al Khaimah.
+
 ## Run it
 
 1. Install Node.js 24. Open the folder containing package.json in VS Code.
@@ -126,7 +134,7 @@ The marketplace opens on locally hosted editorial photography. Each cover, categ
 - cottonbro studio, *A Spool of Thread on a Sewing Machine*, Pexels. https://www.pexels.com/photo/6660928/
 - Karina Kungla, *Homemade Cookies in a Counter Top*, Pexels. https://www.pexels.com/photo/18282685/
 - Alvin Ategyeka (2024), *Pottery on porters wheel*, Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Pottery_on_porters_wheel.webm. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Locally hosted Wikimedia transcode. This is documentary footage from Uganda, used as an editorial craft study.
- 
+
 ### Interactive market counter and planning table
 
 The market cover uses the three department photographs supplied for the project. Swipe the stack or use its arrows, then select the front photo to filter the market. The silver paperclip is a procedural WebGL wire mesh in src/gallery3d.js. Pointer and scroll position change its angle and the photo spread. A static SVG takes over when motion is reduced, data saving is requested or WebGL is unavailable. Use the waveform icon in the header to turn sound on or change motion. Sound is off by default.

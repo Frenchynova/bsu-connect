@@ -1,76 +1,146 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {CampusDesk} from './Campus';
 import {productUrl} from './Finds';
-import {api} from './ui';
+import {api,Field,Form} from './ui';
 import {displayName,ProfileAvatar,ProfileCoverImage,ProfileEditor} from './ProfileSetup';
 import {passAddress} from './SharedPass';
 import PageCanvas from './PageCanvas';
 
+function Security({hasCode,logout,google}){
+  const [code,setCode]=useState('');
+  const [issued,setIssued]=useState(hasCode);
+  const [notice,setNotice]=useState('');
+  const [error,setError]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [change,setChange]=useState(false);
+  const [replacing,setReplacing]=useState(false);
+  async function issue(){
+    setBusy(true);setError('');setNotice('');
+    try{
+      const result=await api('auth/recovery-code',{});
+      setCode(result.code);setIssued(true);
+      setReplacing(false);
+      sessionStorage.removeItem('recovery-prompt');
+      window.dispatchEvent(new Event('recovery-ready'));
+    }catch(e){setError(e.message);}
+    finally{setBusy(false);}
+  }
+  return <section className="security" id="recover">
+    <div className="row"><h2>Account settings</h2><button type="button" onClick={logout} className="back">Sign out</button></div>
+    {google?<p>Manage your password and recovery options in your Google account.</p>:<>
+      <div className="securityChoices">
+        {!change && <button type="button" className="plain" onClick={()=>{setChange(true);setNotice('');}}>Change password</button>}
+        {!replacing && <button type="button" disabled={busy} className="plain" onClick={()=>issued ? setReplacing(true) : issue()}>
+          {issued?'Replace recovery code':'Generate recovery code'}</button>}
+      </div>
+      {change && <Form title="Change password" submit="Update password" cancel={()=>setChange(false)}
+        onSave={async ({current,password,again})=>{
+          if(password!==again)throw Error('New passwords do not match.');
+          await api('auth/password',{current,password});
+          setChange(false);setNotice('Password changed. You are signed out on other devices.');
+        }}>
+        <Field name="current" type="password" autoComplete="current-password" maxLength={128} label="Current password"/>
+        <Field name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} label="New password (8–128 characters)"/>
+        <Field name="again" type="password" autoComplete="new-password" minLength={8} maxLength={128} label="Repeat new password"/>
+      </Form>}
+      {replacing && <div>
+        <p>Replacing your code immediately stops the old one from working.</p>
+        <div className="securityChoices"><button type="button" disabled={busy} onClick={()=>setReplacing(false)} className="plain">Cancel</button>
+        <button type="button" disabled={busy} onClick={issue}>Replace code</button></div>
+      </div>}
+      {code && <div className="recoveryReceipt"><p>Save this one-time code somewhere private before leaving this page.</p>
+        <input aria-label="Recovery code" value={code} readOnly onFocus={e=>e.target.select()}/>
+        <button className="back" onClick={async()=>{
+          try{await navigator.clipboard.writeText(code);setNotice('Code copied.');}
+          catch{setNotice('Select the code above to copy it.');}
+        }}>Copy code</button>
+        <button className="back" onClick={()=>{setCode('');setNotice('Code hidden. You can generate a replacement if you need one.');}}>Hide code</button>
+      </div>}
+      {notice && <p role="status">{notice}</p>}{error && <p role="alert">{error}</p>}
+    </>}
+  </section>;
+}
+
 export default function Account({user,logout}){
   const [identity,setIdentity]=useState(null);
-  const [recovery,setRecovery]=useState('');
   const [data,setData]=useState(null),[error,setError]=useState('');
-  const [editing,setEditing]=useState(()=>new URLSearchParams(location.search).get('edit')==='pass'),[notice,setNotice]=useState('');
-  const googleAccount=user.startsWith('g.');
+  const [editing,setEditing]=useState(()=>new URLSearchParams(location.search).get('edit')==='pass');
+  const [notice,setNotice]=useState(''),[copyFallback,setCopyFallback]=useState(false);
+  const google=user.startsWith('g.');
   const display=displayName(identity,user);
-  const name=display || (googleAccount?'My campus':user);
-  const editorButton=React.useRef(null);
+  const name=display || (google?'My campus':user);
+  const editorButton=useRef(null);
+  const shareable=identity?.sharePass && !identity.passHidden;
+  const link=location.origin+passAddress(user);
 
   useEffect(()=>{
     let active=true;
-    const reportError=error=>{if(active)setError(error.message);};
-    api('profile').then(profile=>{if(active)setIdentity(profile);}).catch(reportError);
-    Promise.all([api('listings'),api('groups')]).then(([market,groups])=>{
-      if(active)setData({
-        saved:market.businesses.flatMap(shop=>shop.products.filter(product=>product.saved).map(product=>({...product,shopName:shop.name}))),
-        shops:market.businesses.filter(shop=>shop.owner===user),groups
-      });
-    }).catch(reportError);
+    Promise.all([api('profile'),api('desk')]).then(([profile,desk])=>{
+      if(!active)return;
+      setIdentity(profile);setData(desk);
+    }).catch(e=>{if(active)setError(e.message);});
     return ()=>{active=false;};
   },[user]);
-
+  useEffect(()=>{
+    if(data && location.hash==='#recover')document.getElementById('recover')?.scrollIntoView();
+  },[Boolean(data)]);
   function closeEditor(){
     setEditing(false);
-    editorButton.current?.focus({preventScroll:true});
+    requestAnimationFrame(()=>editorButton.current?.focus());
   }
-
-  return <PageCanvas key={user} kind="profile" id={user} title={name} editable={Boolean(identity)}>
+  if(!data)return error?<div role="alert">{error} <button onClick={()=>location.reload()}>Retry</button></div>:<p role="status">Opening your campus pass…</p>;
+  const summary=[['Saved',data.saved.length,'saved-finds'],['Groups',data.groups.length,'profile-groups'],['Shops',data.shops.length,'profile-shops']];
+  return <PageCanvas key={user} kind="profile" id={user} title={name} editable>
     <>
-    <section className={'profileCover'+(identity?.coverUrl?' hasPassCover':'')}>
-    <ProfileCoverImage src={identity?.coverUrl}/>
-    <div className="profileImprint" aria-hidden="true"><i className="archMark"/></div><div className="profileIdentity">
-    <ProfileAvatar name={name} src={identity?.avatarUrl}/>
-    <div><small>My campus pass</small><h1>{name}</h1>
-      <p>{[googleAccount?'Signed in with Google':'@'+user,identity?.course,identity?.interest].filter(Boolean).join(' · ')}</p>
-      {identity?.bio && <p className="profileBio">{identity.bio}</p>}
-      {identity?.passHidden && <p role="status">Campus pass sharing is paused by moderation.</p>}
-      {identity && <div className="profilePassActions">
-        <button ref={editorButton} type="button" className="profileEdit plain" aria-expanded={editing}
-          onClick={()=>{setEditing(!editing);setNotice('');}}>{googleAccount && !display?'Add display name':'Edit campus pass'}</button>
-        <a className="profilePassView" href={passAddress(user)}>View campus pass ↗</a>
-      </div>}
-    </div></div>
-    <div className="profileLinks">{data && <nav aria-label="Profile shortcuts">{[[data.saved.length===1?'Saved find':'Saved finds',data.saved.length,'saved-finds'],[data.groups.length===1?'Group':'Groups',data.groups.length,'profile-groups'],[data.shops.length===1?'Shop':'Shops',data.shops.length,'profile-shops']].map(([label,n,id])=><a key={id} href={'#'+id}><strong>{n}</strong>{label}</a>)}</nav>}<button onClick={logout}>Sign out</button></div></section>
-    {error && <p role="alert">{error}</p>}
-    {notice && <p className="profileUpdate" role="status">{notice}</p>}
-    {editing && identity && <section className="profileEditor" aria-label="Edit campus pass">
-      <ProfileEditor profile={identity} user={user} cancel={closeEditor} onSave={updated=>{
-        setIdentity(current=>({...current,...updated}));
-        setNotice('Campus pass updated.');
-        closeEditor();
-      }}/>
-      {!googleAccount && !identity.recovery && <a className="back" href="#recover">Set up your recovery code ↓</a>}
-    </section>}
+      <section className="profileCover memberCard">
+        <ProfileCoverImage src={identity.coverUrl}/>
+        <div className="profileIdentity">
+          <ProfileAvatar name={name} src={identity.avatarUrl}/>
+          <div className="studentType">
+            <small>Campus pass · {shareable?'Shared with students':identity.passHidden?'Sharing paused':'Only me'}</small>
+            <h1>{name}</h1>
+            <p>{[google?'':('@'+user),identity.course,identity.interest].filter(Boolean).join(' · ')}</p>
+            {identity.bio && <p className="profileBio">{identity.bio}</p>}
+          </div>
+          <div className="studentButtons">
+            {!editing && <button ref={editorButton} type="button" onClick={()=>{setEditing(true);setNotice('');}}>{google && !display?'Add display name':'Edit campus pass'}</button>}
+            <a className="back" href={passAddress(user)}>View campus pass ↗</a>
+            {shareable && <button className="back" type="button" onClick={async()=>{
+              try{await navigator.clipboard.writeText(link);setNotice('Pass link copied.');}
+              catch{setCopyFallback(true);}
+            }}>Copy pass link</button>}
+            {copyFallback && shareable && <input aria-label="Pass link" readOnly value={link} onFocus={e=>e.target.select()}/>}
+          </div>
+        </div>
+        <nav className="passShortcuts" aria-label="Profile shortcuts">
+          {summary.map(([label,count,id])=><a key={id} href={'#'+id}><b>{count}</b>{label}</a>)}
+          <a href="#recover">Settings</a>
+        </nav>
+      </section>
+      {error && <p role="alert">{error}</p>}
+      {notice && <p className="profileUpdate" role="status">{notice}</p>}
+      {editing && <section className="profileEditor" aria-label="Edit campus pass">
+        <ProfileEditor profile={identity} user={user} cancel={closeEditor} onSave={updated=>{
+          setIdentity(current=>({...current,...updated}));setCopyFallback(false);
+          setNotice('Campus pass updated.');closeEditor();
+        }}/>
+      </section>}
     </>
-    {data ? <div className="accountGrid">
-    <CampusDesk groups={data.groups} user={user} profile={identity}/><section id="profile-shops"><h2>My businesses</h2>{data.shops.map(s=><a className="accountLink" key={s.id} href={'/?shop='+s.id}>{s.name} ↗</a>)}
-      <a className="back" href="/?new=1">+ List a business</a></section>
-    <section id="saved-finds"><h2>Saved products</h2>{data.saved.length ? data.saved.map(p=><div className="bookmarkRow" key={p._id}>
-      <a href={p.availability==='Archived'?'/?shop='+encodeURIComponent(p.shop):productUrl(p)}>{p.hasPhoto && p.availability!=='Archived' && <img className="savedThumb" src={'/api/products/'+p._id+'/image'} alt=""/>}{p.name} · {p.price}<small>{p.shopName} · {p.availability || 'Available'}{p.stockChanged && ' · Updated '+new Date(p.stockChanged).toLocaleDateString()}</small></a>
-      <button className="back" aria-label={'Unsave '+p.name} onClick={async()=>{try{await api('products/'+p._id+'/bookmark',{saved:false});setData(d=>({...d,saved:d.saved.filter(x=>x._id!==p._id)}));}catch(e){setError(e.message);}}}>Remove</button>
-      </div>):<p>Products you bookmark in the marketplace appear here. <a href="/">Browse marketplace ↗</a></p>}</section>
-    <section id="profile-groups"><h2>My groups</h2>{data.groups.map(g=><a className="accountLink" key={g.id} href={'/groups?id='+g.id}>{g.name} ↗</a>)}
-      <a className="back" href="/groups">Open groups ↗</a></section>{!googleAccount && <section><h2 id="recover">Account recovery</h2><p>Keep a one-time recovery code somewhere private in case you forget your password.</p>
-      <button className="plain" onClick={async()=>{try{setRecovery((await api('auth/recovery-code',{})).code);sessionStorage.removeItem('recovery-prompt');window.dispatchEvent(new Event('recovery-ready'));}catch(e){setError(e.message);}}}>{recovery?'Replace recovery code':'Generate recovery code'}</button>
-      {recovery && <p role="status">Save this code now. It replaces any earlier code.<br/><code>{recovery}</code></p>}</section>}</div> : !error && <p>Loading your account…</p>}</PageCanvas>;
+    <div className="studentDesk">
+      <CampusDesk data={data} profile={identity}/>
+      <section id="profile-shops"><h2>My businesses</h2>
+        {data.shops.map(s=><a className="deskRow" key={s.id} href={'/?shop='+s.id}>{s.name} ↗</a>)}
+        <a className="back" href="/?new=1">+ List a business</a></section>
+      <section id="saved-finds"><h2>Saved products</h2>{data.saved.length ? data.saved.map(p=><div className="savedRow" key={p._id}>
+        <a href={p.availability==='Archived'?'/?shop='+encodeURIComponent(p.shop):productUrl(p)}>{p.hasPhoto && <img src={'/api/products/'+p._id+'/image'} alt=""/>}
+          <span>{p.name} · {p.price}<small>{p.shopName} · {p.availability || 'Available'}{p.stockChanged && ' · Updated '+new Date(p.stockChanged).toLocaleDateString()}</small></span></a>
+        <button className="back" aria-label={'Unsave '+p.name} onClick={async()=>{
+          try{await api('products/'+p._id+'/bookmark',{saved:false});setData(d=>({...d,saved:d.saved.filter(x=>x._id!==p._id)}));}
+          catch(e){setError(e.message);}
+        }}>Remove</button></div>):<a className="back" href="/#seller-index">Browse the market ↗</a>}</section>
+      <section id="profile-groups"><h2>My groups</h2>{data.groups.map(g=><a className="deskRow" key={g.id} href={'/groups?id='+g.id}>{g.name} ↗</a>)}
+        <a className="back" href="/groups">All outings ↗</a></section>
+      <Security google={google} logout={logout} hasCode={identity.recovery}/>
+    </div>
+  </PageCanvas>;
 }

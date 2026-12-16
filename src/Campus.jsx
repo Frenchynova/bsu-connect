@@ -150,24 +150,27 @@ function ModerationQueue(){
  </section>;
 }
 
-export function CampusDesk({groups,user,profile}){
- const [plans,setPlans]=useState([]),[error,setError]=useState('');
+export function CampusDesk({data,profile}){
+ const {next,polls}=data;
  const [unread,setUnread]=useState(0);
  useEffect(()=>{
-  let current=true;
-  Promise.all(groups.map(group=>api('groups/'+group.id))).then(data=>{if(current)setPlans(data);})
-   .catch(error=>{if(current)setError(error.message);});
-  api('activity?limit=1').then(data=>{if(current)setUnread(data.unreadCount);}).catch(()=>{});
-  return ()=>{current=false;};
- },[groups,user]);
- const next=plans.flatMap(g=>g.outings.filter(o=>!o.cancelled && Date.parse(o.time)>Date.now()).map(o=>({...o,g}))).sort((a,b)=>a.time.localeCompare(b.time))[0];
- return <>{error && <p role="alert">{error}</p>}<section className="campusDesk"><h2>My campus</h2><h3>Next up</h3>{next?<a className="nextTicket" href={'/groups?id='+next.g.id+'&outing='+next._id}><time dateTime={next.time}><b>{new Date(next.time).toLocaleString('en-GB',{day:'numeric',timeZone:'Asia/Dubai'})}</b>{new Date(next.time).toLocaleDateString(undefined,{month:'short'})}</time><span><strong>{next.title}</strong><small>{next.place} · {new Date(next.time).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Dubai'})+' GST'}</small></span></a>:<p>No upcoming plans. <a href="/groups">Plan an outing</a></p>}
- {plans.flatMap(g=>g.polls.filter(p=>p.status==='open' && p.mine===undefined).map(p=><p key={p.id}><a href={'/groups?id='+g.id+'#poll-'+p.id}>Vote on {p.title} →</a></p>))}
- <h3>Outings inbox</h3>
- <div className="groupTools">
-  <a className="plain" href="/groups?view=inbox">Plan updates{unread?' ('+unread+' unread)':''} ↗</a>
-  <a className="plain" href="/groups?view=inbox&tab=invites">Invites ↗</a>
- </div>
- </section>
- {profile?.moderator && <ModerationQueue/>}</>;
+   let active=true;
+   api('activity?limit=1').then(result=>{if(active)setUnread(result.unreadCount);}).catch(()=>{});
+   return ()=>{active=false;};
+ },[]);
+ return <>
+  <section className="deskAgenda">
+   <h2>Next up</h2>
+   {next?<a className="deskRow" href={'/groups?id='+next.group+'&outing='+next.id}>
+     <strong>{next.title}</strong>
+     <span>{next.place} · <time dateTime={next.time}>{campusDate.format(new Date(next.time))} GST</time></span>
+   </a>:<a className="back" href="/groups">Plan an outing ↗</a>}
+   {polls.map(p=><a className="deskRow" key={p.id} href={'/groups?id='+p.group+'#poll-'+p.id}>Vote on {p.title} →</a>)}
+   <div className="securityChoices">
+    <a className="plain" href="/groups?view=inbox">Plan updates{unread?' ('+unread+' unread)':''} ↗</a>
+    <a className="plain" href="/groups?view=inbox&tab=invites">Invites ↗</a>
+   </div>
+  </section>
+  {profile?.moderator && <ModerationQueue/>}
+ </>;
 }

@@ -73,15 +73,19 @@ export function Form({ title, submit, onSave, children, cancel, draftKey, second
 export function Field({ label, name, maxLength, ...props }) {
   return <label>{label}<input required name={name} maxLength={maxLength} {...props}/></label>;
 }
-export function Auth({ onUser, mode, setMode }) {
+export function Auth({ onUser, mode, setMode, google, campusOnly }) {
   const [showPassword,setShowPassword]=useState(false);
   const [recovering,setRecovering]=useState(false);
   const [message,setMessage]=useState('');
   const register=mode==='register';
-  const title=recovering?'Recover your pass':register?'Create your account':'Welcome back';
+  const title=campusOnly?'Campus sign-in':recovering?'Reset password':register?'Join CLIP':'Welcome back';
   return <div className="auth">
-    <div className="tabs">{['login','register'].map(m=><button key={m} aria-pressed={m===mode} onClick={()=>setMode(m)}>{m==='login'?'Sign in':'Create account'}</button>)}</div>
+    <h1>{title}<i>.</i></h1>
+    {campusOnly && <p>Use your campus Google account.</p>}
     {message && <p role="status">{message}</p>}
+    {!recovering && google}
+    {!campusOnly && <>
+    {!recovering && google && <div className="accessOr">or</div>}
     <Form key={recovering?'reset':mode} title={title} submit={recovering?'Reset password':register?'Create account':'Sign in'}
       pending={recovering?'Resetting…':register?'Creating account…':'Signing in…'}
       onSave={async fields=>{
@@ -92,7 +96,7 @@ export function Auth({ onUser, mode, setMode }) {
         if(register)sessionStorage.setItem('recovery-prompt','yes');
         onUser(result);
       }}>
-      <p className="authHint">{recovering?'Enter the one-time code you saved from My account.':register?'Create a pass to list your work and plan outings with friends.':'Sign in to your shops, saved finds and private groups.'}</p>
+      {recovering && <p className="authHint">Enter the one-time code you saved in your profile. For Google accounts, use Continue with Google.</p>}
       <Field label="Username" name="handle" autoComplete="username" autoCapitalize="none" spellCheck={false} pattern="[A-Za-z0-9_]{3,24}" title="3–24 letters, numbers or underscores" maxLength={24}/>
       {register && <small className="fieldNote">3–24 letters, numbers or underscores.</small>}
       {recovering && <Field label="Recovery code" name="code" autoComplete="off" maxLength={64} spellCheck={false}/>}
@@ -102,6 +106,10 @@ export function Auth({ onUser, mode, setMode }) {
       {!recovering && <div className="authOptions"><label><input type="checkbox" name="remember"/>Stay signed in for 7 days</label>
         {!register && <button type="button" onClick={()=>{setRecovering(true);setMessage('');setShowPassword(false);}}>Forgot password?</button>}</div>}
     </Form>
-    {recovering && <button className="back" onClick={()=>{setRecovering(false);setShowPassword(false);}}>← Back to sign in</button>}
+    <div className="changeAccess">{recovering
+      ? <button className="back" onClick={()=>{setRecovering(false);setShowPassword(false);}}>← Back to sign in</button>
+      : <>{register?'Already a member?':'New to CLIP?'} <button className="back" onClick={()=>setMode(register?'login':'register')}>{register?'Sign in':'Create account'}</button></>}
+    </div>
+    </>}
   </div>;
 }

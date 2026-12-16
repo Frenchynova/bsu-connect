@@ -95,10 +95,10 @@ function App(){
       if(s.user && (login || oauthReturn || setup && !s.needsProfile)){finishLogin();return;}
       setSession(s);
     }).catch(()=>setError('Could not connect. Refresh this page to retry.'));
-    function expired(){setError('Your session expired. Sign in again to continue.');setSession(old=>({...old,user:null}));}
+    function expired(){setError('Your session expired.');setSession({expired:true});}
     window.addEventListener('session-expired',expired);return ()=>window.removeEventListener('session-expired',expired);
   },[]);
-  async function logout(){try{await api('auth/logout',{});sessionStorage.removeItem('bsu-next');location.replace('/login');}catch(e){setError(e.message);}}
+  async function logout(){try{await api('auth/logout',{});sessionStorage.removeItem('bsu-next');sessionStorage.removeItem('recovery-prompt');location.replace('/login');}catch(e){setError(e.message);}}
   return <><a className="skipLink" href="#content">Skip to content</a><header><div className="nav"><a className="brand" href="/" aria-label="CLIP home"><i className="archMark" aria-hidden="true"/><strong>CLIP.</strong></a>
     {!setup && <nav aria-label="Main navigation"><a href="/" onClick={()=>soundCue('page')} aria-current={path==='/'?'page':undefined}>Market</a>
     <a href="/groups" onClick={()=>soundCue('page')} aria-current={path==='/groups'?'page':undefined}>Outings</a></nav>}
@@ -110,16 +110,17 @@ function App(){
       <button type="button" className="motionToggle" disabled={reduced} title={reduced?'Reduced motion is enabled on your device':undefined} aria-pressed={motion && !reduced} onClick={()=>setMotion(!motion)}>Motion {motion && !reduced?'on':'off'}</button>
       <button type="button" className="soundToggle" aria-pressed={soundOn} onClick={()=>setSound(!soundOn)}>Sound {soundOn?'on':'off'}</button>
     </div></details>
-    {setup && session?.user?<button type="button" className="navAccount" onClick={logout}>Sign out</button>:<a className="navAccount" href={session?.user?'/account':'/login'}>{session?.user?'Profile':'Sign in'}</a>}</div></div></header>
+    {setup && session?.user?<button type="button" className="navAccount" onClick={logout}>Sign out</button>:!login && <a className="navAccount" href={session?.user?'/account':'/login'}>{session?.user?'Profile':'Sign in'}</a>}</div></div></header>
     <main data-page={setup?"setup":login?"access":pass?"pass":path==="/account"?"account":path==="/groups"?"outings":"market"} id="content" tabIndex={-1}>{!setup && session?.user && recoveryPrompt && <aside className="setupPrompt"><a href="/account#recover">Save a recovery code →</a><button aria-label="Dismiss setup reminder" onClick={()=>{sessionStorage.removeItem('recovery-prompt');setPrompt(false);}}>×</button></aside>}{error && <p role="alert">{error}</p>}<Suspense fallback={<RouteLoading/>}>{!session ? error ? <button type="button" onClick={()=>location.reload()}>Retry connection</button> : <RouteLoading label="Loading CLIP…"/> : setup ?
     session.user?<ProfileSetup user={session.user} finish={finishLogin}/>:<button type="button" onClick={()=>signIn(returnAddress(next))}>Sign in again</button>
+    : session.expired ? <button type="button" onClick={()=>signIn(location.pathname+location.search+location.hash)}>Sign in again</button>
     : login ?
     <section className="loginLayout"><div className="loginIntro"><Pass/></div>
     <div className="loginForm">{query.get('google')==='retry' && <p role="alert">Google sign-in was interrupted. Try again.</p>}
       {query.get('google')==='campus' && <p role="alert">Choose your campus Google account to continue.</p>}
-      {session.campusOnly && <h2>Sign in with your campus account</h2>}
-      {!session.campusOnly && <Auth mode={path==='/register'?'register':'login'} setMode={m=>location.assign((m==='register'?'/register':'/login')+'?next='+encodeURIComponent(next))} onUser={finishAuth}/>}
-      {session.googleEnabled && <a className="google" href="/api/google/start" onClick={()=>sessionStorage.setItem('bsu-next',next)}>Continue with Google</a>}
+      <Auth mode={path==='/register'?'register':'login'} setMode={m=>location.assign((m==='register'?'/register':'/login')+'?next='+encodeURIComponent(next))}
+        onUser={finishAuth} campusOnly={session.campusOnly}
+        google={session.googleEnabled && <a className="google" href="/api/google/start" onClick={()=>sessionStorage.setItem('bsu-next',next)}>Continue with Google</a>}/>
       {session.demo && <p className="muted">Practice accounts reset when the demo stops.</p>}</div></section>
     :pass ? (session.user?<SharedPass viewer={session.user} handle={path.slice('/pass/'.length) || session.user}/>:<button type="button" onClick={()=>signIn(path)}>Sign in again</button>)
     :path==='/account' && session.user ? <Account user={session.user} logout={logout}/>

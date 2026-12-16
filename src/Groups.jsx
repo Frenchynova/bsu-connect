@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { api, Field, Form } from './ui';
 import {GroupInvite,calendar} from './Campus';
 import CounterScene from './CounterScene';
+import ConfirmDelete from './ConfirmDelete';
 import {StudentPassLink} from './SharedPass';
 
 const dubaiTimezone='Asia/Dubai';
@@ -159,7 +160,8 @@ export default function Groups({ user, signIn }) {
     if(!user || group){setFeatured([]);return;}
     Promise.all(groups.map(g=>api('groups/'+g.id).catch(()=>null))).then(details=>{
       const summaries=details.filter(Boolean).flatMap(g=>{
-        const plans=g.outings.filter(o=>!o.cancelled && Date.parse(o.time)>Date.now()).map(o=>({
+        const plans=g.outings.filter(o=>!o.cancelled && Date.parse(o.time)>Date.now() &&
+          !o.replies.some(r=>r.user===user && r.answer==='Declined')).map(o=>({
           kind:'plan',groupName:g.name,time:o.time,id:o._id,title:o.title,meta:g.name+' · '+dubaiDate.format(new Date(o.time)),
           href:'/groups?id='+g.id+'&outing='+o._id
         }));
@@ -253,6 +255,23 @@ export default function Groups({ user, signIn }) {
       </div>)}
       {group.owner!==user && <button onClick={async()=>{if(!confirm('Leave this group?'))return;try{await api('groups/'+group.id+'/membership',{action:'leave',target:user});location.assign('/groups');}catch(e){setError(e.message);}}}>Leave group</button>}</details></details>
       {group.owner===user && <GroupInvite group={group} refresh={()=>open(group.id)}/>}
+      {group.owner===user && <details className="groupSettings">
+        <summary>Group settings</summary>
+        {form==='rename' ? <Form title="Rename group" submit="Save name" cancel={()=>setForm('')}
+          onSave={async fields=>{
+            const updated=await api('groups/'+group.id+'/rename',fields);
+            setGroup(current=>({...current,name:updated.name}));
+            setForm('');setFeedback('Group renamed.');
+          }}>
+          <Field name="name" label="Group name" maxLength={60} defaultValue={group.name}/>
+        </Form> : <div className="ownerActions">
+          <button type="button" className="plain" disabled={busy || !!form} onClick={()=>setForm('rename')}>Rename group</button>
+          <ConfirmDelete kind="group" name={group.name} disabled={busy || !!form} remove={async()=>{
+            await api('groups/'+group.id+'/delete',{});
+            location.replace('/groups');
+          }}/>
+        </div>}
+      </details>}
       <details><summary>Activity</summary><button type="button" className="back" onClick={()=>open(group.id).catch(e=>setError(e.message))}>Refresh plans</button>
         {group.activity?.map((e,i)=><p key={i}>{e.text} · {new Date(e.at).toLocaleString()}</p>)}
       </details></section>
