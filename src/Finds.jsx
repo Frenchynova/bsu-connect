@@ -8,9 +8,16 @@ export const productUrl=p=>'/?shop='+encodeURIComponent(p.shop)+'&product='+enco
 function MissingPhoto({name}) {
   return <div className="missingPhoto"><span aria-hidden="true">{Array.from(displayText(name,'Item').trim())[0]}</span><small>No photo provided</small></div>;
 }
-export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools,children}){
+export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools}){
   const [mode,setMode]=useState(''),[groups,setGroups]=useState([]),[message,setMessage]=useState('');
   const [pending,setPending]=useState('');
+  const groupPicker=React.useRef(null);
+  React.useEffect(()=>{
+    if(mode==='visit'){
+      groupPicker.current?.scrollIntoView({block:'nearest'});
+      groupPicker.current?.focus({preventScroll:true});
+    }
+  },[mode]);
   const visitButton=React.useRef(null);
   const visual=React.useRef(null), bookmark=React.useRef(null);
   function animateSave(){
@@ -25,10 +32,16 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools
     motion.onfinish=motion.oncancel=()=>copy.remove();
   }
   React.useEffect(()=>{
-    if(user && p.availability!=='Archived' && new URLSearchParams(location.search).get('action')==='visit') act('visit');
+    const url=new URL(location.href);
+    if(user && p.availability!=='Archived' && url.searchParams.get('action')==='visit'){
+      url.searchParams.delete('action');
+      history.replaceState(history.state,'',url);
+      act('visit');
+    }
   },[user]);
   async function act(action){
     if(pending)return;
+    if(action===mode){setMode('');setMessage('');return;}
     setPending(action);
     setMessage('');
     try{
@@ -36,7 +49,7 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools
         const shareUrl=new URL(productUrl(p),location.origin).href;
         try{
           await navigator.clipboard.writeText(shareUrl);
-          setMessage('Product link copied.');
+          setMode('');setMessage('Product link copied.');
         }catch{
           setMode('share');
         }
@@ -48,43 +61,57 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools
         signIn(url.pathname+url.search);
         return;
       }
-      if(action==='save'){await api('products/'+p._id+'/bookmark',{saved:!p.saved});if(!p.saved)animateSave();await reload();setMessage(p.saved?'Removed from saved products.':'Added to My campus.');}
+      if(action==='save'){await api('products/'+p._id+'/bookmark',{saved:!p.saved});if(!p.saved)animateSave();await reload();setMessage(p.saved?'Removed from saved products.':'Saved to your profile.');}
       if(action==='visit'){setGroups(await api('groups'));setMode('visit');}
       if(action==='report')setMode('report');
     }catch(e){setMessage(e.message);}
     finally{setPending('');}
   }
   const archived=p.availability==='Archived';
+  const owner=Boolean(tools);
+  const today=new Date(Date.now()+4*3600000).toISOString().slice(0,10);
+  const upcoming=p.pickupDate && p.pickupDate>=today;
   const shareUrl=new URL(productUrl(p),location.origin).href;
   return <>
     <nav className="marketPath" aria-label="Product location">
-      <a href={marketHref}>Marketplace</a><span aria-hidden="true">/</span><a href={shopHref}>{displayText(shop.name)}</a>
+      <a href={marketHref}><Icon name="left"/> Marketplace</a><span aria-hidden="true">/</span><a href={shopHref}>{displayText(shop.name)}</a>
     </nav>
     <section className="productSpread">
-      <div ref={visual}>{p.hasPhoto?<ProductPhoto product={p}/>:<MissingPhoto name={p.name}/>}</div>
+      <div ref={visual} className="productVisual">{p.hasPhoto?<ProductPhoto product={p}/>:<MissingPhoto name={p.name}/>}</div>
       <div className="productDetails">
+        <small className="productCategory">{shop.category}{shop.coverProduct===p._id?' · Featured':''}</small>
         <h1>{displayText(p.name)}</h1>
         <p className="productFacts"><strong>{displayText(p.price)}</strong><span className="marketStock" data-stock={p.availability || 'Available'}>{p.availability || 'Available'}</span></p>
         <p>{displayText(p.description)}</p>
-        {p.pickup && <p>{displayText(p.pickup)}</p>}
-        {p.pickupDate && <p>Next pickup <time dateTime={p.pickupDate}>{p.pickupDate}</time></p>}
-        <div className="buttonRail marketProductActions">
+        {(p.pickup || upcoming || (owner && p.pickupDate)) && <div className="pickupInfo">
+          <strong>Pickup</strong>
+          {upcoming?<time dateTime={p.pickupDate}>{new Date(p.pickupDate+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}</time>
+            :owner && p.pickupDate && <span>Pickup date passed. Edit to update it.</span>}
+          {p.pickup && <p>{displayText(p.pickup)}</p>}
+        </div>}
+        {owner && <div className="manageProduct"><h2>Manage product</h2>{tools}</div>}
+        {(!owner || p.saved) && <div className="buttonRail marketProductActions">
           {!archived && user!==shop.owner && shop.contact && <a className="marketPrimary" href={shop.contact} target="_blank" rel="noreferrer">Contact seller <Icon/></a>}
           {!archived && <button className={shop.contact?'':'marketPrimary'} ref={visitButton} disabled={Boolean(pending)} aria-expanded={mode==='visit'} onClick={()=>act('visit')}>{pending==='visit'?'Opening groups…':'Plan a visit with friends'}</button>}
           {(!archived || p.saved) && <button ref={bookmark} disabled={Boolean(pending)} aria-pressed={p.saved} onClick={()=>act('save')}>{pending==='save'?'Saving…':p.saved?'Unsave product':'Save product'}</button>}
-        </div>
+        </div>}
         <div className="marketUtility">
-          {!archived && <button type="button" className="back" disabled={Boolean(pending)} aria-expanded={mode==='share'} onClick={()=>act('share')}>Copy link</button>}
-          {tools}
+          {!archived && <button type="button" className="back" disabled={Boolean(pending)} aria-expanded={mode==='share'} onClick={()=>act('share')}><Icon name="copy"/> Copy link</button>}
+          {owner && !archived && !p.saved && <button type="button" className="back" ref={visitButton} disabled={Boolean(pending)} aria-expanded={mode==='visit'} onClick={()=>act('visit')}>Plan a visit</button>}
           {!archived && user!==shop.owner && <button type="button" className="back" aria-expanded={mode==='report'} onClick={()=>act('report')}>Report listing</button>}
         </div>
         {mode==='share' && <label className="marketShare">Product link
           <input readOnly value={shareUrl} onFocus={event=>event.currentTarget.select()}/>
         </label>}
-        {mode==='visit' && <section className="visitPicker"><div><h2>Choose your group</h2><button type="button" className="plain" onClick={()=>{setMode('');visitButton.current?.focus();}}>Close</button></div>{groups.map(g=><a key={g.id} className="accountLink" href={'/groups?id='+g.id+'&visit='+p._id}>{displayText(g.name)} <Icon name="right"/></a>)}{!groups.length && <a href={'/groups?action=create&visit='+p._id}>Create your first group <Icon name="right"/></a>}</section>}
+        {mode==='visit' && !archived && <section className="visitPicker" ref={groupPicker} tabIndex={-1}>
+          <div><h2>Choose your group</h2><button type="button" className="plain" onClick={()=>{setMode('');visitButton.current?.focus();}}>Close</button></div>
+          {groups.map(g=><a key={g.id} className="accountLink" href={'/groups?id='+g.id+'&visit='+p._id}>{displayText(g.name)} <Icon name="right"/></a>)}
+          <a href={'/groups?action=create&visit='+p._id}>{groups.length?'Create a group':'Create your first group'} <Icon name="right"/></a>
+          <a href={'/groups?view=inbox&tab=invites&visit='+p._id}>Join with a code <Icon name="right"/></a>
+        </section>}
         {mode==='report' && <Form title="Report this listing" submit="Send report" cancel={()=>setMode('')} onSave={async f=>{await api('reports',{...f,product:p._id});setMode('');setMessage('Report submitted for review.');}}><Field label="Reason" name="reason" maxLength={200}/></Form>}
         {message && <p role="status">{message}</p>}
-        {children}
+        <a className="allShopItems" href={shopHref+'#shop-products'}>{owner?'All my products':'More from '+displayText(shop.name)} <Icon name="right"/></a>
       </div>
     </section>
   </>;

@@ -301,7 +301,7 @@ app.post(['/api/listings', '/api/listings/:id/edit'], async (req, res) => {
   if (req.params.id) {
     const row = await store.get('listings', req.params.id);
     if (row?.owner !== owner) fail(403, 'Only the owner can edit this business.');
-    await store.update('listings', row._id, fields);
+    if(!await store.revise('listings',row,fields))fail(409,'Business changed. Refresh and retry.');
     return res.json(listing({...row, ...fields}));
   }
   const row = await store.add('listings', { owner, ...fields, created: now() });
@@ -324,6 +324,36 @@ app.post('/api/listings/:id/products/:product/delete', async (req,res) => {
   if (!await store.deleteProduct(shop._id,req.params.product)) fail(404,'Product unavailable.');
   res.json({ok:true});
 });
+const stockOptions=['Available','Sold out','Archived'];
+// Shelf controls only change stock or the shop cover. They never resubmit a product form.
+app.post('/api/listings/:id/products/:product/manage', async (req,res) => {
+  const shop=await ownedBusiness(req);
+  const id=req.params.product;
+  const [item]=await store.find('products',{_id:id,shop:shop._id},{photo:0});
+  if(!item)fail(404,'Product unavailable.');
+  if(item.moderated)fail(403,'This product was archived by a moderator.');
+  const {action,status,revision}=req.body || {};
+  if(revision!==(item.revision ?? 0))fail(409,'This product changed. Refresh and retry.');
+  if(action==='stock'){
+    if(!stockOptions.includes(status))fail(400,'Choose a stock status.');
+    if(availability(item)!==status && !await store.revise('products',item,{availability:status,stockChanged:now()})){
+      fail(409,'This product changed. Refresh and retry.');
+    }
+    if(status==='Archived')await store.clearCover(shop._id,id);
+  }else if(action==='feature'){
+    if(!item.hasPhoto || availability(item)==='Archived')fail(400,'Choose a visible product with a photo.');
+    if(!await store.revise('listings',shop,{coverProduct:id,cover:''}))fail(409,'Shop changed. Refresh and retry.');
+    // Deletion, photo removal or moderation can complete while the cover is being saved.
+    const [latest]=await store.find('products',{_id:id,shop:shop._id},{hasPhoto:1,availability:1,moderated:1});
+    if(!latest?.hasPhoto || latest.moderated || availability(latest)==='Archived'){
+      await store.clearCover(shop._id,id);
+      fail(409,'This photo is no longer available.');
+    }
+  }else if(action==='unfeature'){
+    await store.clearCover(shop._id,id);
+  }else fail(400,'Choose a listing action.');
+  res.json({ok:true});
+});
 app.get('/api/products/:id/image', async (req,res) => {
   privateResponse(res);
   const product = await store.get('products',req.params.id);
@@ -338,6 +368,9 @@ app.post(['/api/listings/:id/products','/api/listings/:id/products/:product/edit
   const previous = req.params.product && await store.get('products',req.params.product);
   if (req.params.product && previous?.shop !== shop._id) fail(404,'Product unavailable.');
   if (previous?.moderated) fail(403,'This product was archived by a moderator and cannot be edited.');
+  if(previous && req.body.revision!==undefined && req.body.revision!==(previous.revision ?? 0)){
+    fail(409,'This product changed since you opened it. Refresh before editing again.');
+  }
   const fields = {name: field(name, 70, 'product name'), description: field(description, 240, 'description'), price: req.body.kind ? '' : field(price, 30, 'price')};
   if(req.body.kind){
     const kind=req.body.kind,amount=kind==='Free'?0:Number(req.body.amount);
@@ -349,9 +382,9 @@ app.post(['/api/listings/:id/products','/api/listings/:id/products/:product/edit
     fields.pickupDate=req.body.pickupDate;
   }
   if(req.body.pickup!==undefined) fields.pickup=req.body.pickup?field(req.body.pickup,200,'pickup or turnaround'):'';
-  if(previous && previous.availability!==req.body.availability && req.body.availability) fields.stockChanged=now();
+  if(previous && availability(previous)!==req.body.availability && req.body.availability) fields.stockChanged=now();
   if (req.body.availability !== undefined) {
-    if (!['Available','Sold out','Archived'].includes(req.body.availability)) fail(400,'Choose a stock status.');
+    if (!stockOptions.includes(req.body.availability)) fail(400,'Choose a stock status.');
     fields.availability = req.body.availability;
   }
   if (req.body.photo === null) {

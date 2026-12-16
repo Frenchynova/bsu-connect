@@ -35,7 +35,7 @@ export async function openStore(demo) {
     if (!transactional) return run({});
     return db.client.withSession(session => session.withTransaction(() => run({session})));
   }
-  async function rows(name, query, projection, options = {}) {
+  async function rows(name, query = {}, projection, options = {}) {
     if (db) return db.collection(name).find(query, { ...options, projection }).toArray();
     return [...table(name).values()].filter(row => matches(row,query));
   }

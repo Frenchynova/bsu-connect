@@ -165,10 +165,10 @@ export default function PageCanvas({kind,id,editable=false,title='CLIP',children
     return ()=>{active=false;};
   },[url,attempt]);
 
-  // A saved canvas can reorder the profile. Jump only after its layout is known.
+  // A saved canvas can reorder a shop or profile. Wait for the actual section order.
   const initialSection=useRef(location.hash.slice(1));
   useEffect(()=>{
-    if(kind!=='profile' || (!canvas && !error) || !initialSection.current)return;
+    if((!canvas && !error) || !initialSection.current)return;
     const target=document.getElementById(initialSection.current);
     initialSection.current='';
     if(target?.closest('.canvasPage'))target.scrollIntoView({block:'start',behavior:'instant'});

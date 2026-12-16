@@ -18,7 +18,11 @@ export function Form({ title, submit, onSave, children, cancel, draftKey, second
   const [busy, setBusy] = useState(false);
   const formRef=React.useRef(null);
   React.useEffect(()=>{
-    if(cancel) formRef.current?.querySelector('input,select,textarea')?.focus();
+    if(!cancel)return;
+    const form=formRef.current;
+    const heading=form.closest('.shopEditor')?.querySelector('h2');
+    if(heading && matchMedia('(pointer:coarse)').matches)heading.focus({preventScroll:true});
+    else form.querySelector('input,select,textarea')?.focus();
   },[]);
   const dirty=React.useRef(false);
   const [restored,setRestored]=useState(false);
@@ -68,7 +72,7 @@ export function Form({ title, submit, onSave, children, cancel, draftKey, second
     {error && <p role="alert">{error}</p>}
     <div className="actions"><button>{busy ? pending : submit}</button>
     {secondaryAction}
-    {cancel && <button className="plain" type="button" onClick={()=>{if(!dirty.current || confirm('Discard your changes?')){clearDraft();cancel();}}}>Cancel</button>}</div>
+    {cancel && <button className="plain" type="button" data-form-cancel="" onClick={()=>{if(!dirty.current || confirm('Discard your changes?')){clearDraft();cancel();}}}>Cancel</button>}</div>
   </fieldset></form>;
 }
 export function Field({ label, name, maxLength, ...props }) {

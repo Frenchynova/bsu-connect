@@ -120,4 +120,22 @@ test('market catalog pages both shelves and keeps archived photos off public cov
   const existing = (await request('listings', undefined, visitor)).body.businesses.find(row => row.id === shop.id);
   assert.equal(existing.latestPhoto, newestPhoto._id);
   assert.equal(existing.products.find(row => row._id === oldCover._id).saved, true);
+
+  // The shelf never needs to resend a photo or a price to change stock.
+  const manage = productPath + '/' + newestPhoto._id + '/manage';
+  const pin = {action:'feature', revision:0};
+  assert.equal((await request(manage, pin, visitor)).status,403);
+  assert.equal((await request(manage, pin, owner)).status,200);
+  const lookup = 'listings/detail?shop=' + shop.id + '&product=' + newestPhoto._id;
+  assert.equal((await request(lookup)).body.business.coverProduct,newestPhoto._id);
+  assert.equal((await request(manage,{action:'stock',status:'Archived',revision:0},owner)).status,200);
+  assert.equal((await request(lookup)).body.product,null);
+  assert.equal((await request(manage,pin,owner)).status,409);
+  assert.equal((await request(manage,{action:'feature',revision:1},owner)).status,400);
+  assert.equal((await request(manage,{action:'stock',status:'Available',revision:1},owner)).status,200);
+  const restored = (await request(lookup)).body;
+  assert.equal(restored.business.coverProduct,null);
+  assert.equal(restored.product.price,newestPhoto.price);
+  assert.equal(restored.product.hasPhoto,true);
+  assert.equal(restored.product.alt,'Print');
 });
