@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import React, {useEffect, useRef, useState} from 'react';
 
 export default function Pass() {
@@ -69,7 +70,7 @@ export default function Pass() {
     </div>
     <div className="accessCaption">
       <p>Bath Spa University <span>Ras Al Khaimah</span></p>
-      {interactive && <button type="button" onClick={()=>controller.current?.swing()}>Swing pass <span aria-hidden="true">↗</span></button>}
+      {interactive && <button type="button" onClick={()=>controller.current?.swing()}>Swing pass <span aria-hidden="true"><Icon/></span></button>}
     </div>
   </div>;
 }

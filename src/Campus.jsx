@@ -1,3 +1,5 @@
+import {displayText} from './displayText';
+import Icon from './Icon';
 import React,{useState,useEffect,useRef} from 'react';
 import QRCode from 'qrcode';
 import {api,Form} from './ui';
@@ -73,7 +75,7 @@ function PassReportDecision({report,resolve}){
  return <article>
   <h3>Campus pass · {report.name}</h3>
   <p>{report.reason}</p>
-  {report.status==='Open' && <p><a href={passAddress(report.pass)}>View campus pass ↗</a></p>}
+  {report.status==='Open' && <p><a href={passAddress(report.pass)}>View campus pass <Icon/></a></p>}
   {report.status==='Hidden' && <p>Sharing is paused.</p>}
   {report.decisions?.length>0 && <details>
    <summary>Review history</summary>
@@ -162,13 +164,13 @@ export function CampusDesk({data,profile}){
   <section className="deskAgenda">
    <h2>Next up</h2>
    {next?<a className="deskRow" href={'/groups?id='+next.group+'&outing='+next.id}>
-     <strong>{next.title}</strong>
-     <span>{next.place} · <time dateTime={next.time}>{campusDate.format(new Date(next.time))} GST</time></span>
-   </a>:<a className="back" href="/groups">Plan an outing ↗</a>}
-   {polls.map(p=><a className="deskRow" key={p.id} href={'/groups?id='+p.group+'#poll-'+p.id}>Vote on {p.title} →</a>)}
+     <strong>{displayText(next.title)}</strong>
+     <span>{displayText(next.place)} · <time dateTime={next.time}>{campusDate.format(new Date(next.time))} GST</time></span>
+   </a>:<a className="back" href="/groups">Plan an outing <Icon/></a>}
+   {polls.map(p=><a className="deskRow" key={p.id} href={'/groups?id='+p.group+'#poll-'+p.id}>Vote on {displayText(p.title)} <Icon name="right"/></a>)}
    <div className="securityChoices">
-    <a className="plain" href="/groups?view=inbox">Plan updates{unread?' ('+unread+' unread)':''} ↗</a>
-    <a className="plain" href="/groups?view=inbox&tab=invites">Invites ↗</a>
+    <a className="plain" href="/groups?view=inbox">Plan updates{unread?' ('+unread+' unread)':''} <Icon/></a>
+    <a className="plain" href="/groups?view=inbox&tab=invites">Invites <Icon/></a>
    </div>
   </section>
   {profile?.moderator && <ModerationQueue/>}

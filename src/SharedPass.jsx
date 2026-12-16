@@ -1,3 +1,5 @@
+import {displayText} from './displayText';
+import Icon from './Icon';
 import React,{useEffect,useRef,useState} from 'react';
 import {api,Form} from './ui';
 import {ProfileAvatar,ProfileCoverImage} from './ProfileSetup';
@@ -9,10 +11,10 @@ export function passAddress(handle){
 
 export function StudentPassLink({handle,summary,name,showPhoto=true}){
   const label=summary?.display || name || (handle.startsWith('g.')?'Campus student':handle);
-  if(!summary)return <span className="studentPassName">{label}</span>;
+  if(!summary)return <span className="studentPassName">{displayText(label)}</span>;
   return <a href={passAddress(handle)} className="studentPassLink">
     {showPhoto && <ProfileAvatar name={label} src={summary.avatarUrl}/>}
-    <span>{label}</span><span aria-hidden="true">↗</span>
+    <span>{displayText(label)}</span><span aria-hidden="true"><Icon/></span>
   </a>;
 }
 
@@ -56,7 +58,7 @@ export default function SharedPass({handle,viewer}){
   if(error)return <section className="sharedPassShell marketEmpty">
     <h1>Campus pass unavailable</h1>
     {error!=='Campus pass unavailable.' && <p>{error}</p>}
-    <a className="plain" href="/groups">Back to Outings ↗</a>
+    <a className="plain" href="/groups">Back to Outings <Icon/></a>
   </section>;
   if(!profile)return <p role="status">Opening campus pass…</p>;
 
@@ -69,16 +71,16 @@ export default function SharedPass({handle,viewer}){
       <ProfileCoverImage src={profile.coverUrl}/>
       <div className="profileIdentity">
         <ProfileAvatar name={profile.display} src={profile.avatarUrl}/>
-        <div className="studentType"><small>Campus pass · Bath Spa RAK</small><h1 id="shared-pass-name">{profile.display}</h1>
-          {(profile.course || profile.interest) && <p>{[profile.course,profile.interest].filter(Boolean).join(' · ')}</p>}
+        <div className="studentType"><small>Campus pass · Bath Spa RAK</small><h1 id="shared-pass-name">{displayText(profile.display)}</h1>
+          {(profile.course || profile.interest) && <p>{displayText([profile.course,profile.interest].filter(Boolean).join(' · '))}</p>}
         </div>
       </div>
       {viewer===profile.handle ? <>
         {profile.passHidden && <p role="status">Campus pass sharing is paused by moderation.</p>}
-        <div className="profileLinks"><a className="plain" href="/account?edit=pass">Edit campus pass ↗</a></div>
+        <div className="profileLinks"><a className="plain" href="/account?edit=pass">Edit campus pass <Icon/></a></div>
       </> : <PassReport handle={profile.handle}/>}
     </section>
-      {profile.bio && <section className="sharedPassBio" aria-label="Bio"><h2>About</h2><p>{profile.bio}</p></section>}
+      {profile.bio && <section className="sharedPassBio" aria-label="Bio"><h2>About</h2><p>{displayText(profile.bio)}</p></section>}
     </PageCanvas>
   </div>;
 }

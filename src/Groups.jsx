@@ -1,3 +1,5 @@
+import {displayText} from './displayText';
+import Icon from './Icon';
 import React, { useEffect, useState } from 'react';
 import { api, Field, Form } from './ui';
 import {GroupInvite,calendar} from './Campus';
@@ -40,8 +42,8 @@ function PlanCalendar({plans,day,choose}){
   return <section className="planCalendar" aria-label="Outings calendar">
     <div className="calendarHeader">
       <h2 aria-live="polite">{monthLabel}</h2>
-      <button type="button" aria-label="Previous month" onClick={()=>shift(-1)}>←</button>
-      <button type="button" aria-label="Next month" onClick={()=>shift(1)}>→</button>
+      <button type="button" aria-label="Previous month" onClick={()=>shift(-1)}><Icon name="left"/></button>
+      <button type="button" aria-label="Next month" onClick={()=>shift(1)}><Icon name="right"/></button>
     </div>
     <div className="monthGrid">
       {['Mo','Tu','We','Th','Fr','Sa','Su'].map(label=><span key={label}>{label}</span>)}
@@ -57,7 +59,7 @@ function PlanCalendar({plans,day,choose}){
     <div className="calendarPlans" aria-live="polite">
       <small>{active===today?'Today':active?dubaiDate.format(new Date(active)):monthLabel} · GST</small>
       {entries.map(item=><a key={item.id} href={item.href}>
-        <strong>{item.title} ↗</strong><span>{item.kind==='poll'?'Poll · ':''}{item.groupName} · {active?dubaiInputTime(item.time).slice(11):displayTime(item.time)}</span>
+        <strong>{displayText(item.title)} <Icon/></strong><span>{item.kind==='poll'?'Poll · ':''}{displayText(item.groupName)} · {active?dubaiInputTime(item.time).slice(11):displayTime(item.time)}</span>
       </a>)}
       {!entries.length && <span>No plans yet</span>}
     </div>
@@ -88,8 +90,8 @@ function PollForm({save,cancel,visit,visitUnavailable,poll}){
   return <Form title={poll?'Reschedule poll':'Ask the group'} submit={poll?'Save new options':'Open poll'} cancel={cancel} onSave={fields=>save({
     title:fields.title,options:Array.from({length:count},(_,i)=>({place:fields['place'+i],time:toUTC(fields['time'+i])}))
   })}>
-    {poll && <p>New options reset the votes for <strong>{poll.title}</strong>.</p>}
-    {visit && <p>Planning a visit for <strong>{visit.name}</strong>.</p>}
+    {poll && <p>New options reset the votes for <strong>{displayText(poll.title)}</strong>.</p>}
+    {visit && <p>Planning a visit for <strong>{displayText(visit.name)}</strong>.</p>}
     {visitUnavailable && <p role="status">The linked product is unavailable.</p>}
     {!poll && <Field label="Poll title" name="title" defaultValue={visit?('Visit '+visit.name).slice(0,80):''} maxLength={80}/>}
     <p className="timeHelp">Choose times in Dubai (GST, UTC+4).</p>
@@ -239,8 +241,8 @@ export default function Groups({ user, signIn }) {
     {error && <p role="alert">{error}</p>}
     {feedback && <div className="saveNotice" role="status">{feedback}<button aria-label="Dismiss confirmation" onClick={()=>setFeedback('')}>×</button></div>}
     {user && opening ? <p role="status">{groupId?'Opening group…':'Finding the linked product…'}</p> : group ? <>
-      <nav className="tripLinks" aria-label="Group navigation"><a href="/groups">← My groups</a><a href="/groups?view=inbox">Inbox ↗</a></nav>
-      <section className="detail tripGroup"><small>Private group</small><h1>{group.name}</h1>
+      <nav className="tripLinks" aria-label="Group navigation"><a href="/groups"><Icon name="left"/> My groups</a><a href="/groups?view=inbox">Inbox <Icon/></a></nav>
+      <section className="detail tripGroup"><small>Private group</small><h1>{displayText(group.name)}</h1>
       <details><summary>Members ({group.members.length})</summary>
       <ul className="studentRoster" aria-label="Group members">{group.members.map(handle=><li key={handle}>
         <StudentPassLink handle={handle} summary={group.passes?.[handle]} name={memberName(handle)}/>
@@ -273,19 +275,19 @@ export default function Groups({ user, signIn }) {
         </div>}
       </details>}
       <details><summary>Activity</summary><button type="button" className="back" onClick={()=>open(group.id).catch(e=>setError(e.message))}>Refresh plans</button>
-        {group.activity?.map((e,i)=><p key={i}>{e.text} · {new Date(e.at).toLocaleString()}</p>)}
+        {group.activity?.map((e,i)=><p key={i}>{displayText(e.text)} · {new Date(e.at).toLocaleString()}</p>)}
       </details></section>
-      {outingId && <a className="back" href={'/groups?id='+group.id}>← All group plans</a>}
+      {outingId && <a className="back" href={'/groups?id='+group.id}><Icon name="left"/> All group plans</a>}
       {!outingId && <><div className="row tripPlanHeading"><h2>Plans</h2><div className="groupTools">
         <button className="plain" onClick={()=>setForm('poll')}>Start a poll</button>
         <button onClick={() => {setEditing(null);setForm('outing');}}>Plan outing</button>
       </div></div>
       {form==='poll' && <PollForm visit={visit} visitUnavailable={Boolean(visitId && !visit)} cancel={()=>setForm('')} save={async fields=>{await api('groups/'+group.id+'/polls',{...fields,product:visit?._id});await open(group.id);}}/>}
       {visiblePolls.map(p=><article key={p.id} id={'poll-'+p.id} className="outing pollCard" tabIndex={-1}>
-        <small>{p.status==='closed'?'Closed poll':p.status==='expired'?'Options expired':'Group vote'}</small><h3>{p.title}</h3>
+        <small>{p.status==='closed'?'Closed poll':p.status==='expired'?'Options expired':'Group vote'}</small><h3>{displayText(p.title)}</h3>
         {p.status==='expired' && <p>All proposed times have passed. The organiser can add new options or close the poll.</p>}
         {p.options.map((option,i)=><div key={i} className="ballotRow">
-          <div><strong>{option.place}</strong><small>{displayTime(option.time)} · {p.totals[i]} works · {p.maybe?.[i]||0} maybe</small></div>
+          <div><strong>{displayText(option.place)}</strong><small>{displayTime(option.time)} · {p.totals[i]} works · {p.maybe?.[i]||0} maybe</small></div>
           {p.status==='closed' || option.expired ? <small>{p.status==='closed'?'Voting closed':'Time passed'}</small> :
           <div className="voteChoices" role="group" aria-label={'Availability for '+option.place+' at '+displayTime(option.time)}>
             {['Works','Maybe','Cannot'].map(answer=><button key={answer} disabled={busy} aria-pressed={p.answers?.[i]===answer || (!Object.keys(p.answers||{}).length && p.mine===i && answer==='Works')}
@@ -316,8 +318,8 @@ export default function Groups({ user, signIn }) {
       {!outingId && <button className="back" onClick={()=>setPast(!past)}>{past?'Upcoming plans':'Past and cancelled plans'}</button>}
       {!visibleOutings.length && !visiblePolls.length && <p className="empty">{outingId?'Outing unavailable.':past?'No past plans.':'No upcoming outings.'}</p>}
       {visibleOutings.map(o => <article className={'outing'+(ticket===o._id?' newTicket':'')} key={o._id}><small>{displayTime(o.time)}</small>
-        <h3><a href={'/groups?id='+group.id+'&outing='+o._id}>{o.title}</a></h3>{o.product && <a href={'/?product='+o.product}>View campus find →</a>}<div className="outingStudent">{o.place} <span aria-hidden="true">·</span> Planned by <StudentPassLink handle={o.owner} summary={group.passes?.[o.owner]} name={memberName(o.owner)} showPhoto={false}/></div>
-        {o.note && <p>{o.note}</p>}{!o.cancelled && Date.parse(o.time)>Date.now() && <div className="buttonRail"><button onClick={()=>calendar(o)}>Add to calendar</button><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.place+' Ras Al Khaimah')}>Find meeting point ↗</a></div>}
+        <h3><a href={'/groups?id='+group.id+'&outing='+o._id}>{displayText(o.title)}</a></h3>{o.product && <a href={'/?product='+o.product}>View campus find <Icon name="right"/></a>}<div className="outingStudent">{displayText(o.place)} <span aria-hidden="true">·</span> Planned by <StudentPassLink handle={o.owner} summary={group.passes?.[o.owner]} name={memberName(o.owner)} showPhoto={false}/></div>
+        {o.note && <p>{displayText(o.note)}</p>}{!o.cancelled && Date.parse(o.time)>Date.now() && <div className="buttonRail"><button onClick={()=>calendar(o)}>Add to calendar</button><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.place+' Ras Al Khaimah')}>Find meeting point <Icon/></a></div>}
         {o.cancelled ? <strong className="stock">Cancelled · RSVP closed</strong> : Date.parse(o.time)<=Date.now()?<strong>Completed</strong>:<>
         <div className="groupTools planManagement">
           {o.owner===user && <>
@@ -345,7 +347,7 @@ export default function Groups({ user, signIn }) {
         {form==='create' && <div id="new-group"><Form title="Create a private group" submit="Create group" onSave={changeGroup} cancel={()=>setForm('')}>
           <Field label="Group name" name="name" maxLength={60}/>
         </Form></div>}
-        {groups.length ? <div className="groupDirectory">{groups.map(g => <a key={g.id} href={'/groups?id='+g.id+(visit?'&visit='+encodeURIComponent(visit._id):'')}><i aria-hidden="true">{g.name.trim().slice(0,1)}</i><strong>{g.name}</strong><b aria-hidden="true">↗</b></a>)}</div>
+        {groups.length ? <div className="groupDirectory">{groups.map(g => <a key={g.id} href={'/groups?id='+g.id+(visit?'&visit='+encodeURIComponent(visit._id):'')}><i aria-hidden="true">{Array.from(displayText(g.name,'Group').trim())[0]}</i><strong>{displayText(g.name)}</strong><b aria-hidden="true"><Icon/></b></a>)}</div>
           : !error && form!=='create' && <p className="empty">No groups yet.</p>}
       </section>
       <PlanCalendar plans={featured} day={day} choose={setDay}/></div>}
@@ -353,7 +355,7 @@ export default function Groups({ user, signIn }) {
         <h2 id="trip-ideas">Around RAK</h2>
         <div className="spotCards">{spots.map((spot,i)=><button key={spot.name} type="button" aria-pressed={picked===spot}
           onClick={()=>setPicked(picked===spot?null:spot)}>
-          <Postcard index={i}/><span>{spot.detail} / {spot.idea}</span><strong>{spot.name}{'\u00a0'}{picked===spot?'✓':'↗'}</strong>
+          <Postcard index={i}/><span>{spot.detail} / {spot.idea}</span><strong>{spot.name}{'\u00a0'}{picked===spot?<Icon name="check"/>:<Icon/>}</strong>
         </button>)}</div>
       </section>
       {(picked || day) && form!=='create' && <section className="planPicker" aria-label="Start an outing">
@@ -364,7 +366,7 @@ export default function Groups({ user, signIn }) {
           query.set('id',new FormData(e.currentTarget).get('group'));
           location.assign('/groups?'+query);
         }}><select name="group" aria-label="Plan with group" required>
-          {groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}
+          {groups.map(g=><option key={g.id} value={g.id}>{displayText(g.name)}</option>)}
         </select><button>Plan outing</button></form>:<button type="button" onClick={startGroup}>{user?'Create group':'Sign in to plan'}</button>}
         <button type="button" aria-label="Clear plan selection" onClick={()=>{setDay('');setPicked(null);}}>×</button>
       </section>}

@@ -1,3 +1,5 @@
+import {displayText} from './displayText';
+import Icon from './Icon';
 import React,{useEffect,useRef,useState} from 'react';
 import {CampusDesk} from './Campus';
 import {productUrl} from './Finds';
@@ -98,13 +100,13 @@ export default function Account({user,logout}){
           <ProfileAvatar name={name} src={identity.avatarUrl}/>
           <div className="studentType">
             <small>Campus pass · {shareable?'Shared with students':identity.passHidden?'Sharing paused':'Only me'}</small>
-            <h1>{name}</h1>
-            <p>{[google?'':('@'+user),identity.course,identity.interest].filter(Boolean).join(' · ')}</p>
-            {identity.bio && <p className="profileBio">{identity.bio}</p>}
+            <h1>{displayText(name)}</h1>
+            <p>{displayText([google?'':('@'+user),identity.course,identity.interest].filter(Boolean).join(' · '))}</p>
+            {identity.bio && <p className="profileBio">{displayText(identity.bio)}</p>}
           </div>
           <div className="studentButtons">
             {!editing && <button ref={editorButton} type="button" onClick={()=>{setEditing(true);setNotice('');}}>{google && !display?'Add display name':'Edit campus pass'}</button>}
-            <a className="back" href={passAddress(user)}>View campus pass ↗</a>
+            <a className="back" href={passAddress(user)}>View campus pass <Icon/></a>
             {shareable && <button className="back" type="button" onClick={async()=>{
               try{await navigator.clipboard.writeText(link);setNotice('Pass link copied.');}
               catch{setCopyFallback(true);}
@@ -129,17 +131,23 @@ export default function Account({user,logout}){
     <div className="studentDesk">
       <CampusDesk data={data} profile={identity}/>
       <section id="profile-shops"><h2>My businesses</h2>
-        {data.shops.map(s=><a className="deskRow" key={s.id} href={'/?shop='+s.id}>{s.name} ↗</a>)}
+        {data.shops.map(s=><a className="deskRow" key={s.id} href={'/?shop='+s.id}>{displayText(s.name)} <Icon/></a>)}
         <a className="back" href="/?new=1">+ List a business</a></section>
       <section id="saved-finds"><h2>Saved products</h2>{data.saved.length ? data.saved.map(p=><div className="savedRow" key={p._id}>
-        <a href={p.availability==='Archived'?'/?shop='+encodeURIComponent(p.shop):productUrl(p)}>{p.hasPhoto && <img src={'/api/products/'+p._id+'/image'} alt=""/>}
-          <span>{p.name} · {p.price}<small>{p.shopName} · {p.availability || 'Available'}{p.stockChanged && ' · Updated '+new Date(p.stockChanged).toLocaleDateString()}</small></span></a>
+        <div className="savedInfo">
+          {p.hasPhoto && <img src={'/api/products/'+p._id+'/image'} alt=""/>}
+          <div>
+            <a href={p.availability==='Archived'?'/?shop='+encodeURIComponent(p.shop):productUrl(p)}>{displayText(p.name)} · {displayText(p.price)}</a>
+            <a className="businessName" href={'/?shop='+encodeURIComponent(p.shop)}>{displayText(p.shopName)} <Icon/></a>
+            <small>{p.availability || 'Available'}{p.stockChanged && ' · Updated '+new Date(p.stockChanged).toLocaleDateString()}</small>
+          </div>
+        </div>
         <button className="back" aria-label={'Unsave '+p.name} onClick={async()=>{
           try{await api('products/'+p._id+'/bookmark',{saved:false});setData(d=>({...d,saved:d.saved.filter(x=>x._id!==p._id)}));}
           catch(e){setError(e.message);}
-        }}>Remove</button></div>):<a className="back" href="/#seller-index">Browse the market ↗</a>}</section>
-      <section id="profile-groups"><h2>My groups</h2>{data.groups.map(g=><a className="deskRow" key={g.id} href={'/groups?id='+g.id}>{g.name} ↗</a>)}
-        <a className="back" href="/groups">All outings ↗</a></section>
+        }}>Remove</button></div>):<a className="back" href="/#seller-index">Browse the market <Icon/></a>}</section>
+      <section id="profile-groups"><h2>My groups</h2>{data.groups.map(g=><a className="deskRow" key={g.id} href={'/groups?id='+g.id}>{displayText(g.name)} <Icon/></a>)}
+        <a className="back" href="/groups">All outings <Icon/></a></section>
       <Security google={google} logout={logout} hasCode={identity.recovery}/>
     </div>
   </PageCanvas>;

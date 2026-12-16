@@ -1,10 +1,12 @@
+import {displayText} from './displayText';
+import Icon from './Icon';
 import React,{useState} from 'react';
 import {api,Form,Field} from './ui';
 import {ProductPhoto} from './Interactions';
 export const productUrl=p=>'/?shop='+encodeURIComponent(p.shop)+'&product='+encodeURIComponent(p._id);
 
 function MissingPhoto({name}) {
-  return <div className="missingPhoto"><span aria-hidden="true">{name.trim().slice(0,1)}</span><small>No photo provided</small></div>;
+  return <div className="missingPhoto"><span aria-hidden="true">{Array.from(displayText(name,'Item').trim())[0]}</span><small>No photo provided</small></div>;
 }
 export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools,children}){
   const [mode,setMode]=useState(''),[groups,setGroups]=useState([]),[message,setMessage]=useState('');
@@ -56,18 +58,18 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools
   const shareUrl=new URL(productUrl(p),location.origin).href;
   return <>
     <nav className="marketPath" aria-label="Product location">
-      <a href={marketHref}>Marketplace</a><span aria-hidden="true">/</span><a href={shopHref}>{shop.name}</a>
+      <a href={marketHref}>Marketplace</a><span aria-hidden="true">/</span><a href={shopHref}>{displayText(shop.name)}</a>
     </nav>
     <section className="productSpread">
       <div ref={visual}>{p.hasPhoto?<ProductPhoto product={p}/>:<MissingPhoto name={p.name}/>}</div>
       <div className="productDetails">
-        <h1>{p.name}</h1>
-        <p className="productFacts"><strong>{p.price}</strong><span className="marketStock" data-stock={p.availability || 'Available'}>{p.availability || 'Available'}</span></p>
-        <p>{p.description}</p>
-        {p.pickup && <p>{p.pickup}</p>}
+        <h1>{displayText(p.name)}</h1>
+        <p className="productFacts"><strong>{displayText(p.price)}</strong><span className="marketStock" data-stock={p.availability || 'Available'}>{p.availability || 'Available'}</span></p>
+        <p>{displayText(p.description)}</p>
+        {p.pickup && <p>{displayText(p.pickup)}</p>}
         {p.pickupDate && <p>Next pickup <time dateTime={p.pickupDate}>{p.pickupDate}</time></p>}
         <div className="buttonRail marketProductActions">
-          {!archived && user!==shop.owner && shop.contact && <a className="marketPrimary" href={shop.contact} target="_blank" rel="noreferrer">Contact seller ↗</a>}
+          {!archived && user!==shop.owner && shop.contact && <a className="marketPrimary" href={shop.contact} target="_blank" rel="noreferrer">Contact seller <Icon/></a>}
           {!archived && <button className={shop.contact?'':'marketPrimary'} ref={visitButton} disabled={Boolean(pending)} aria-expanded={mode==='visit'} onClick={()=>act('visit')}>{pending==='visit'?'Opening groups…':'Plan a visit with friends'}</button>}
           {(!archived || p.saved) && <button ref={bookmark} disabled={Boolean(pending)} aria-pressed={p.saved} onClick={()=>act('save')}>{pending==='save'?'Saving…':p.saved?'Unsave product':'Save product'}</button>}
         </div>
@@ -79,7 +81,7 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools
         {mode==='share' && <label className="marketShare">Product link
           <input readOnly value={shareUrl} onFocus={event=>event.currentTarget.select()}/>
         </label>}
-        {mode==='visit' && <section className="visitPicker"><div><h2>Choose your group</h2><button type="button" className="plain" onClick={()=>{setMode('');visitButton.current?.focus();}}>Close</button></div>{groups.map(g=><a key={g.id} className="accountLink" href={'/groups?id='+g.id+'&visit='+p._id}>{g.name} →</a>)}{!groups.length && <a href={'/groups?action=create&visit='+p._id}>Create your first group →</a>}</section>}
+        {mode==='visit' && <section className="visitPicker"><div><h2>Choose your group</h2><button type="button" className="plain" onClick={()=>{setMode('');visitButton.current?.focus();}}>Close</button></div>{groups.map(g=><a key={g.id} className="accountLink" href={'/groups?id='+g.id+'&visit='+p._id}>{displayText(g.name)} <Icon name="right"/></a>)}{!groups.length && <a href={'/groups?action=create&visit='+p._id}>Create your first group <Icon name="right"/></a>}</section>}
         {mode==='report' && <Form title="Report this listing" submit="Send report" cancel={()=>setMode('')} onSave={async f=>{await api('reports',{...f,product:p._id});setMode('');setMessage('Report submitted for review.');}}><Field label="Reason" name="reason" maxLength={200}/></Form>}
         {message && <p role="status">{message}</p>}
         {children}
@@ -94,18 +96,21 @@ export function LoadMore({shelf,pagination,onLoad}){
   </button>;
 }
 
-export function Finds({page,failed,filters,href,pagination,loadMore}){
+export function Finds({page,failed,filters,href,shopLink,pagination,loadMore}){
   const {available,budget}=filters;
   return <section className="finds marketShelf" aria-labelledby="market-products">
     <div className="marketShelfHeading" data-reveal="">
       <h2 id="market-products">Products</h2>{page && <p role="status">{page.items.length}{page.next?'+':''}<span className="srOnly"> results</span></p>}
     </div>
-    {page ? page.items.length ? <div className="findGrid" data-layout={page.items.length===1?'single':page.items.length>3 && filters.sort==='Newest'?'masonry':'grid'}>{page.items.map(product=><a key={product._id} href={href(product)} data-reveal="">
+    {page ? page.items.length ? <div className="findGrid" data-layout={page.items.length===1?'single':page.items.length>3 && filters.sort==='Newest'?'masonry':'grid'}>{page.items.map(product=><article className="findCard" key={product._id} data-reveal="">
       <div className="findPhoto">{product.hasPhoto?<img src={'/api/products/'+product._id+'/image'} alt={product.alt} loading="lazy"/>:<MissingPhoto name={product.name}/>}
       {product.availability!=='Available' && <span className="marketStock">{product.availability}</span>}</div>
-      <div className="findLabel"><small>{product.sellerName}</small><strong>{product.name}</strong><span>{product.price}</span></div>
-      {page.items.length===1 && <span className="findLink">View product <span aria-hidden="true">↗</span></span>}
-    </a>)}</div>:
+      <div className="findLabel">
+        <a className="businessName" {...shopLink(product.shop,'maker-'+product._id)}>{displayText(product.sellerName)} <Icon/></a>
+        <a className="findProduct" href={href(product)}><strong>{displayText(product.name)}</strong><span>{displayText(product.price)}</span></a>
+      </div>
+      {page.items.length===1 && <span className="findLink" aria-hidden="true">View product <span aria-hidden="true"><Icon/></span></span>}
+    </article>)}</div>:
       <div className="marketEmpty marketEmptyCompact">
         <p>{available || budget || filters.search.trim() ? 'No products match your search and filters.' : 'There are no products in this selection yet.'}</p>
       </div> : !failed && <p role="status">Loading products…</p>}

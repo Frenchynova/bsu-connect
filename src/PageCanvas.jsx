@@ -1,3 +1,5 @@
+import {displayText} from './displayText';
+import Icon from './Icon';
 import React,{useEffect,useId,useReducer,useRef,useState} from 'react';
 import {api} from './ui';
 
@@ -44,8 +46,8 @@ function stickerId(){
 
 function Artwork({sticker,title}){
   if(sticker.preset==='image')return <img src={sticker.image || sticker.imageUrl} alt="" draggable="false"/>;
-  if(sticker.preset==='title')return <span className="canvasNameTag" style={{fontSize:Math.min(22,145/Math.max(1,title?.length || 0))+'cqw'}}>{title}</span>;
-  return <span className="canvasStickerShape" data-preset={sticker.preset}>{sticker.preset==='heart'?'♥︎':sticker.preset==='spark'?'✦':null}</span>;
+  if(sticker.preset==='title')return <span className="canvasNameTag" style={{fontSize:Math.min(22,145/Math.max(1,title?.length || 0))+'cqw'}}>{displayText(title)}</span>;
+  return <span className="canvasStickerShape" data-preset={sticker.preset}>{['heart','spark'].includes(sticker.preset)?<Icon name={sticker.preset}/>:null}</span>;
 }
 
 function CanvasSurface({canvas,edit,selected,onSelect,onMove,help,disabled,title}){

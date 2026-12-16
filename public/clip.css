@@ -93,7 +93,7 @@ main .clipHero [data-slot="2"]{z-index:1;--angle:calc(-20deg - var(--fan)*8deg);
 .wireClip canvas:not([hidden])+svg{display:none}
 .clippings .seal{width:22%;position:absolute;right:12.5%;top:1.3%;z-index:5;pointer-events:none;color:var(--accent);filter:drop-shadow(2px 4px 2px #27170b30);transform:rotate(calc(14deg + var(--fan)*80deg))}
 .outingStub{display:flex;align-items:stretch;position:absolute;width:40%;bottom:15%;right:-1%;z-index:5;transform:rotate(calc(11deg + var(--fan)*14deg));text-decoration:none;background:var(--accent);color:#fff9e9;padding:1.25%;box-shadow:0 5px 4px #2c150e18,0 12px 19px #49231031}
-.outingStub span{flex:1;border:1px solid currentColor;padding:5% 4%;font:400 5cqw/.95 var(--display);letter-spacing:-.04em}
+.outingStub span{flex:1;white-space:nowrap;border:1px solid currentColor;padding:5% 4%;font:400 4.6cqw/.95 var(--display);letter-spacing:-.04em}
 .outingStub small{color:inherit;font:600 1.65cqw/1.2 var(--ui);display:block;letter-spacing:.16em;margin-bottom:7%}
 .outingStub i{width:24%;border-left:1px dashed #ffeadf; margin-left:3%;background:repeating-linear-gradient(90deg,#fff5df 0 1px,transparent 1px 3px,#fff5df 3px 5px,transparent 5px 9px,#fff5df 9px 10px,transparent 10px 12px);background-clip:content-box;padding:2% 1% 2% 3%}
 .browsePrints{position:absolute;bottom:0;left:50%;translate:-50% 0;display:flex;align-items:center;gap:14px}
@@ -113,7 +113,7 @@ main .clipHero [data-slot="2"]{z-index:1;--angle:calc(-20deg - var(--fan)*8deg);
   .browsePrints{bottom:-5px}
   .outingStub{bottom:17%;right:0;width:40%}
   .outingStub small{font-size:2.1cqw}
-  .outingStub span{font-size:5.6cqw}
+  .outingStub span{font-size:4.7cqw}
   .clipPhoto span{font-size:4.95cqw}
 }
 @media(max-width:760px) and (max-height:740px){

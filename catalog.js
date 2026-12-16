@@ -195,10 +195,12 @@ async function mongoCatalog(db, options) {
 
   async function readHighlights() {
     const [from, through] = daysForPickup();
-    const [hasShops, [spotlight], pickups] = await Promise.all([
+    const [hasShops, stories, pickups] = await Promise.all([
       sellers.findOne({}, { projection: { _id: 1 } }),
       execute(sellers, [
-        { $match: { story: { $gt: '' } } }, { $sort: recent }, { $limit: 1 }, ...coverLookup,
+        { $match: { story: /\S/ } },
+        { $project: { name: 1, story: 1, category: 1, cover: 1, coverProduct: 1 } },
+        ...coverLookup,
       ]),
       execute(products, [
         { $match: { ...published, pickupDate: { $gte: from, $lte: through } } },
@@ -208,7 +210,7 @@ async function mongoCatalog(db, options) {
         { $limit: 6 },
       ]),
     ]);
-    return { hasShops: Boolean(hasShops), spotlight, pickups };
+    return { hasShops: Boolean(hasShops), stories, pickups };
   }
 
   const [productResults, sellerResults, highlights] = await Promise.all([
@@ -273,12 +275,12 @@ function demoCatalog(tables, options) {
     .slice(0, pageSize + 1).map(withCover) : [];
   if (!options.highlights) return { productResults, sellerResults, highlights: {} };
   const [from, through] = daysForPickup();
-  const spotlight = shops.find(shop => shop.story);
+  const stories = shops.filter(shop => shop.story?.trim()).map(withCover);
   const pickups = products.filter(row => row.pickupDate >= from && row.pickupDate <= through)
     .sort((a, b) => a.pickupDate.localeCompare(b.pickupDate) || a._id.localeCompare(b._id))
     .slice(0, 6).map(withSeller);
   return { productResults, sellerResults,
-    highlights: { hasShops: shops.length > 0, spotlight: spotlight && withCover(spotlight), pickups } };
+    highlights: { hasShops: shops.length > 0, stories, pickups } };
 }
 
 export async function browseCatalog(db, demoTables, input) {

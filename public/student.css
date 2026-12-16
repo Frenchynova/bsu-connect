@@ -95,6 +95,12 @@ main[data-page] .memberCard h1{margin:0;font-size:clamp(38px,5.1vw,76px);letter-
 .deskRow,.savedRow{justify-content:space-between;border-bottom:1px solid var(--rule);padding:13px 0}
 .deskRow,.savedRow a{font-weight:600;text-decoration:none}
 .savedRow img{width:68px;height:68px;object-fit:cover;border-radius:5px}
+.savedInfo{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
+.savedInfo img{flex:none}
+.savedInfo>div{min-width:0}
+.savedInfo a:first-child{min-height:34px}
+.savedInfo a:first-child:hover{text-decoration:underline}
+@media(max-width:400px){.savedInfo img{width:46px;height:54px}.savedInfo{gap:8px}}
 .savedRow small{display:block;color:var(--muted-ink);margin-top:3px;font-size:.85rem}
 .securityChoices{flex-wrap:wrap;margin:10px 0;gap:9px}
 .securityChoices :is(.plain,button),main .pageCanvas .plain{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:40px}

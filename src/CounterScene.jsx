@@ -1,3 +1,5 @@
+import {displayText} from './displayText';
+import Icon from './Icon';
 import React, {useEffect, useRef, useState} from 'react';
 
 const prints = ['outing.webp','studio.webp','market.jpg'];
@@ -78,12 +80,12 @@ export default function CounterScene({items}) {
       <h1 id="scene-title">Outings</h1>
       <div className="tripSelection" aria-live="polite">
         <small>{current.meta || ['Make a plan with friends.', 'Already have an invite?', 'Catch up on your plans.'][selected]}</small>
-        <button type="button" className="tripAction" onClick={current.open}>{current.title} <span aria-hidden="true">↗</span></button>
+        <button type="button" className="tripAction" onClick={current.open}>{displayText(current.title)} <span aria-hidden="true"><Icon/></span></button>
       </div>
       <div className="ticketCounter">
-        {items.length>1 && <button type="button" aria-label="Previous ticket" onClick={()=>select(selected-1)}>←</button>}
+        {items.length>1 && <button type="button" aria-label="Previous ticket" onClick={()=>select(selected-1)}><Icon name="left"/></button>}
         <span>{number(selected+1)} / {number(items.length)}</span>
-        {items.length>1 && <button type="button" aria-label="Next ticket" onClick={()=>select(selected+1)}>→</button>}
+        {items.length>1 && <button type="button" aria-label="Next ticket" onClick={()=>select(selected+1)}><Icon name="right"/></button>}
       </div>
     </div>
     <div className="tripMap" data-three={in3D} data-stops={items.length}>

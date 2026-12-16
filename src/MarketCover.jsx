@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import React,{useEffect,useRef,useState} from 'react';
 import {mountClip} from './gallery3d';
 
@@ -95,10 +96,10 @@ export default function MarketCover({category,browse,onSceneReady,soundCue}){
   }
   return <section className="clipHero" aria-labelledby="campus-title">
     <div className="coverWords">
-      <p className="coverLabel"><span aria-hidden="true">✳</span> Bath Spa University · RAK</p>
+      <p className="coverLabel"><span aria-hidden="true"><Icon name="asterisk"/></span> Bath Spa University · RAK</p>
       <h1 id="campus-title">Campus,<br/><em>clipped.</em></h1>
       <p>Student shops and plans with friends.</p>
-      <a href="#seller-index">Explore market <span aria-hidden="true">↓</span></a>
+      <a href="#seller-index">Explore market <span aria-hidden="true"><Icon name="down"/></span></a>
     </div>
     <div className="desk" ref={stage}>
       <div className="clippings" role="group" aria-label="Gallery departments"
@@ -117,7 +118,7 @@ export default function MarketCover({category,browse,onSceneReady,soundCue}){
             className="clipPhoto" aria-label={i===index?'Browse '+label:label}
             onClick={e=>{if(swiped.current && e.detail)return; i===index?browse(label):choose(i);}}>
             <img draggable="false" fetchPriority={i===index?'high':'auto'} src={'/images/'+photo} alt={alt}/>
-            <span>{label} <b aria-hidden="true">↗</b></span>
+            <span>{label} <b aria-hidden="true"><Icon/></b></span>
           </button>)}
         <Paperclip stage={stage}/>
         <svg className="seal" aria-hidden="true" viewBox="0 0 120 120">
@@ -128,12 +129,12 @@ export default function MarketCover({category,browse,onSceneReady,soundCue}){
         </svg>
       </div>
       <a className="outingStub" href="/groups" onClick={()=>soundCue?.('page')}>
-        <span><small>BSU · RAK</small>Outings ↗</span><i aria-hidden="true"/>
+        <span><small>BSU · RAK</small>Outings <Icon/></span><i aria-hidden="true"/>
       </a>
       <div className="browsePrints">
-        <button type="button" aria-label="Previous photo" onClick={()=>choose(index-1)}>←</button>
+        <button type="button" aria-label="Previous photo" onClick={()=>choose(index-1)}><Icon name="left"/></button>
         <span aria-live="polite">0{index+1} <i aria-hidden="true"/> 03 <span className="srOnly">{departments[index][0]}</span></span>
-        <button type="button" aria-label="Next photo" onClick={()=>choose(index+1)}>→</button>
+        <button type="button" aria-label="Next photo" onClick={()=>choose(index+1)}><Icon name="right"/></button>
       </div>
     </div>
   </section>;

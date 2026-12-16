@@ -1,0 +1,24 @@
+import React from 'react';
+
+// Inline shapes keep navigation consistent across mobile emoji fonts.
+const paths = {
+  upRight: 'M5 19 19 5M6 5h13v13',
+  right: 'M3 12h18m-8-8 8 8-8 8',
+  left: 'M21 12H3m8-8-8 8 8 8',
+  down: 'M12 3v18m-8-8 8 8 8-8',
+  check: 'm4 12 5 5L20 6',
+  pause: 'M8 5v14M16 5v14',
+  play: 'M6 4v16l13-8Z',
+  asterisk: 'M12 2v20M2 12h20M5 5l14 14M5 19 19 5',
+  spark: 'M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z',
+  heart: 'M12 21C9 18 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-7 10-10 13Z',
+};
+
+export default function Icon({name='upRight'}) {
+  const solid=['heart','spark','play'].includes(name);
+  return <svg className="clipIcon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"
+    width="1em" height="1em" fill={solid?'currentColor':'none'} stroke={solid?'none':'currentColor'}
+    strokeWidth={name==='pause'?3:2} strokeLinecap="round" strokeLinejoin="round">
+    <path d={paths[name]}/>
+  </svg>;
+}

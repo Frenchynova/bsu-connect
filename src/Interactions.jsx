@@ -1,3 +1,4 @@
+import {displayText} from './displayText';
 import React, { useEffect, useRef } from 'react';
 
 export function ProductPhoto({product}) {
@@ -8,7 +9,7 @@ export function ProductPhoto({product}) {
       <img className="productPhoto" src={url} alt={product.alt}/><span aria-hidden="true">⤢</span>
     </button>
     <dialog ref={dialog} className="photoDialog" aria-label={product.name} onClick={event=>{if(event.target===dialog.current)dialog.current.close();}}>
-      <div><img src={url} alt={product.alt}/><div className="dialogBar"><strong>{product.name}</strong>
+      <div><img src={url} alt={product.alt}/><div className="dialogBar"><strong>{displayText(product.name)}</strong>
         <button type="button" onClick={()=>dialog.current.close()}>Close</button></div></div>
     </dialog>
   </>;

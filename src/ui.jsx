@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import React, { useState } from 'react';
 
 export async function api(path, body) {
@@ -107,7 +108,7 @@ export function Auth({ onUser, mode, setMode, google, campusOnly }) {
         {!register && <button type="button" onClick={()=>{setRecovering(true);setMessage('');setShowPassword(false);}}>Forgot password?</button>}</div>}
     </Form>
     <div className="changeAccess">{recovering
-      ? <button className="back" onClick={()=>{setRecovering(false);setShowPassword(false);}}>← Back to sign in</button>
+      ? <button className="back" onClick={()=>{setRecovering(false);setShowPassword(false);}}><Icon name="left"/> Back to sign in</button>
       : <>{register?'Already a member?':'New to CLIP?'} <button className="back" onClick={()=>setMode(register?'login':'register')}>{register?'Sign in':'Create account'}</button></>}
     </div>
     </>}

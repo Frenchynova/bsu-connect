@@ -1,3 +1,4 @@
+import {displayText} from './displayText';
 import React,{useEffect,useId,useRef,useState} from 'react';
 import {api,Field,Form} from './ui';
 
@@ -11,7 +12,7 @@ export function displayName(profile,user){
 
 export function ProfileAvatar({name,src}){
   const [failed,setFailed]=useState('');
-  const initial=Array.from(name.trim())[0]?.toLocaleUpperCase() || 'B';
+  const initial=Array.from(displayText(name,'B').trim())[0]?.toLocaleUpperCase() || 'B';
   return <span className="profileSeal" aria-hidden="true">
     {src && src!==failed?<img src={src} alt="" onError={()=>setFailed(src)}/>:initial}
   </span>;

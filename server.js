@@ -264,7 +264,10 @@ app.get('/api/listings/catalog', async (req, res) => {
   if (result.products) payload.products = { ...result.products, items: result.products.items.map(productCard) };
   if (result.hasShops !== undefined) {
     payload.hasShops = result.hasShops;
-    payload.spotlight = result.spotlight ? sellerCard(result.spotlight) : null;
+    payload.stories = result.stories.map(({ _id, name, category, story, cover, coverProduct, latestPhoto }) =>
+      ({ id: _id, name, category, story, cover, coverProduct, latestPhoto }));
+    // Support tabs opened before the rotating spotlight was deployed.
+    payload.spotlight = payload.stories[Math.floor(Math.random() * payload.stories.length)] || null;
     payload.pickups = result.pickups.map(({ seller, ...product }) => ({
       _id: product._id, shop: product.shop, name: product.name, pickupDate: product.pickupDate, sellerName: seller.name,
     }));

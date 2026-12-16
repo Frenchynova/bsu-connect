@@ -1,3 +1,5 @@
+import {displayText} from './displayText';
+import Icon from './Icon';
 import React, {useEffect, useState} from 'react';
 import {api, Field, Form} from './ui';
 
@@ -64,7 +66,7 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
       {loading && <p role="status">Looking up your invitation…</p>}
       {error && <p role="alert">{error}</p>}
       {preview ? <article className="inviteTicket">
-        <h2>{preview.name}</h2>
+        <h2>{displayText(preview.name)}</h2>
         {preview.alreadyMember && <p>You’re already a member.</p>}
         {preview.expiresAt && <p className="timeHelp">Link expires {updateDate.format(new Date(preview.expiresAt))} GST.</p>}
         <div className="inboxActions">
@@ -78,8 +80,8 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
     <section className="ownerInviteRail" aria-labelledby="owner-invites">
       <h2 id="owner-invites">Invite friends</h2>
       {groupError && <p role="alert">{groupError}</p>}
-      {ownedGroups.map(group => <a className="accountLink" key={group.id} href={'/groups?id='+encodeURIComponent(group.id)+'#group-invite'}>{group.name} ↗</a>)}
-      {!groupError && !ownedGroups.length && <a className="plain" href="/groups?action=create">Create a group ↗</a>}
+      {ownedGroups.map(group => <a className="accountLink" key={group.id} href={'/groups?id='+encodeURIComponent(group.id)+'#group-invite'}>{displayText(group.name)} <Icon/></a>)}
+      {!groupError && !ownedGroups.length && <a className="plain" href="/groups?action=create">Create a group <Icon/></a>}
     </section>
   </div>;
 }
@@ -152,13 +154,13 @@ function PlanUpdates({user, signIn}) {
     {notice && <p role="status">{notice}</p>}
     {page?.events.length > 0 && <ol className="inboxEvents">
       {page.events.map(event => <li key={event.id} data-unread={!event.read}>
-        <div><small>{event.groupName}{!event.read && <span className="inboxUnread">Unread</span>}</small>
-          <a href={event.href}>{event.text} <span aria-hidden="true">↗</span></a></div>
+        <div><small>{displayText(event.groupName)}{!event.read && <span className="inboxUnread">Unread</span>}</small>
+          <a href={event.href}>{displayText(event.text)} <span aria-hidden="true"><Icon/></span></a></div>
         <time dateTime={event.at}>{updateDate.format(new Date(event.at))} GST</time>
       </li>)}
     </ol>}
     {page && !page.events.length && <div className="inboxEmpty"><h2>No updates yet</h2>
-      <a className="plain" href="/groups#my-groups">My groups ↗</a>
+      <a className="plain" href="/groups#my-groups">My groups <Icon/></a>
     </div>}
     {page?.nextCursor && <button className="plain inboxMore" disabled={Boolean(pending)} onClick={() => refresh(true)}>Load older updates</button>}
   </>;
@@ -172,7 +174,7 @@ export default function Inbox({user, signIn}) {
   const visit = visitId ? '&visit='+encodeURIComponent(visitId) : '';
 
   return <section className="outingsInbox" aria-labelledby="inbox-title">
-    <a className="back inboxBack" href="/groups">← Outings</a>
+    <a className="back inboxBack" href="/groups"><Icon name="left"/> Outings</a>
     <div className="inboxHeading">
       <h1 id="inbox-title">Inbox<span aria-hidden="true">.</span></h1>
     </div>

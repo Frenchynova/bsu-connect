@@ -14,6 +14,8 @@ body header .nav nav{grid-area:auto;display:flex;flex-wrap:nowrap;gap:clamp(14px
 body .nav .navTools{display:flex;align-items:center;justify-self:end;gap:10px;margin:0;grid-area:auto}
 .nav .navAccount{position:static;display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;background:var(--ink);border:1px solid var(--ink);box-shadow:none;border-radius:99px;padding:7px 20px;color:var(--paper);font:650 .96rem var(--ui)}
 .nav .navAccount:hover{background:var(--accent);border-color:var(--accent)}
+.nav .navAccount[aria-current=page]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.clipIcon{display:inline-block;vertical-align:-.12em;flex:none;pointer-events:none}
 .clipSettings{position:relative}
 .clipSettings summary{width:44px;height:44px;display:grid;place-items:center;list-style:none;cursor:pointer;border-radius:50%}
 .clipSettings summary::-webkit-details-marker{display:none}
