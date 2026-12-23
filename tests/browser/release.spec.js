@@ -128,3 +128,43 @@ test('marking two inbox pages as read keeps both pages and keyboard focus',async
   await expect(mark).toBeFocused();
   await checkAccessibility(page,browserName);
 });
+
+test('phone sign-in, campus pass and outings controls fit and stay usable',async ({page,browserName})=>{
+  await page.setViewportSize({width:320,height:740});
+  const checkWidth=async()=>{
+    await page.evaluate(()=>document.fonts.ready);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  };
+  await page.goto('/login');
+  await page.getByRole('button',{name:'Show password'}).click();
+  await expect(page.getByLabel('Password',{exact:true})).toHaveAttribute('type','text');
+  await checkWidth();
+  await checkAccessibility(page,browserName);
+
+  await register(page.request,'mobile');
+  await post(page.request,'profile',{display:'Lina Jacob',sharePass:true});
+  await post(page.request,'groups',{name:'Weekend outings'},201);
+  await page.goto('/account');
+  await expect(page.getByRole('heading',{name:'Lina Jacob'})).toBeVisible();
+  await checkWidth();
+  await checkAccessibility(page,browserName);
+  await page.getByRole('link',{name:'View pass',exact:true}).click();
+  await expect(page.locator('.sharedPassCard')).toBeVisible();
+  await checkWidth();
+
+  await page.getByRole('navigation',{name:'Main navigation'}).getByText('Outings').click();
+  const ticket=page.locator('.tripAction');
+  await expect(ticket).toContainText('Pick a date');
+  await page.getByRole('button',{name:'Next ticket'}).click();
+  await expect(ticket).toContainText('Join with a code');
+  await page.getByRole('group',{name:'Outing tickets'}).press('ArrowLeft');
+  await expect(ticket).toContainText('Pick a date');
+  const next=await page.getByRole('button',{name:'Next ticket'}).boundingBox();
+  const map=await page.getByRole('button',{name:'Explore in 3D'}).boundingBox();
+  expect(next.x+next.width<=map.x || next.y+next.height<=map.y).toBe(true);
+  await checkWidth();
+  await checkAccessibility(page,browserName);
+  await ticket.click();
+  await expect(page).toHaveURL(/#outing-calendar$/);
+  await expect(page.locator('#outing-calendar')).toBeInViewport();
+});

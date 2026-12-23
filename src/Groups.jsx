@@ -215,7 +215,9 @@ export default function Groups({ user, signIn }) {
     if(form==='create')document.querySelector('#new-group input')?.focus();
   },[form,opening]);
   const actions=[
-    {id:'create',title:'Create group',pin:'Create',open:startGroup},
+    groups.length && !visitId
+      ? {id:'date',title:'Pick a date',pin:'Calendar',open:()=>{location.hash='outing-calendar';}}
+      : {id:'create',title:'Create group',pin:'Create',open:startGroup},
     {id:'join',title:'Join with a code',pin:'Join',open:()=>location.assign(invitesHref)},
     {id:'inbox',title:'Open inbox',pin:'Inbox',open:()=>location.assign(inboxHref)}
   ];
@@ -402,13 +404,13 @@ export default function Groups({ user, signIn }) {
         </li>)}</ul>}
       </>}</article>)}
     </> : <>
+      <CounterScene items={stations}/>
       {user && <nav className="outingJump" aria-label="Outings shortcuts">
         <a href="#my-groups">Groups <Icon name="down"/></a>
         <a href="#outing-calendar">Calendar <Icon name="down"/></a>
         <a href="#trip-ideas">Ideas <Icon name="down"/></a>
         <a href={inboxHref}>Inbox <Icon/></a>
       </nav>}
-      <CounterScene items={stations}/>
       {!user && groupId && <button onClick={()=>signIn(location.pathname+location.search+location.hash)}>Sign in to open this group</button>}
       {user && <div className="tripPlanner"><section className="tripGroups" aria-labelledby="my-groups">
         <div className="row"><h2 id="my-groups" tabIndex={-1}>My groups</h2><nav className="tripLinks" aria-label="Group actions">

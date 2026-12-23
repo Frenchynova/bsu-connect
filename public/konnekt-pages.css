@@ -1,26 +1,3 @@
-/* The coastal print is shared by the sign-in poster and the default pass.
-   Uploaded cover photos retain their own colors. */
-.loginLayout .accessArchitecture,
-.passCoverImage[src="/images/coast.svg"]{
-  filter:grayscale(1) sepia(1) hue-rotate(157deg) saturate(2.55) brightness(1.07);
-}
-.loginLayout .accessArchitecture{
-  background:linear-gradient(180deg,#13253860,transparent 48%,#07192815 65%,#071928d6),url(/images/coast.svg) center 53%/cover;
-}
-.loginLayout .accessArchitecture::before{content:none}
-.loginLayout .accessArchitecture::after{background:none}
-.loginLayout .accessStudio{background:#164967;font-family:var(--ui)}
-.accessStudio .posterType,.accessStudio .posterType em{
-  font-family:var(--k-display);
-  font-weight:400;
-  font-style:normal;
-  letter-spacing:0;
-  color:#f5fcff;
-  text-shadow:0 .04em 0 #123f5e;
-  line-height:.88;
-}
-.accessStudio .posterType{font-size:min(16cqw,15vh);left:5%}
-.accessStudio .posterType em{font-size:1em;color:#c0e3f7;padding-left:.14em}
 .loginLayout .accessPassStage::before{
   background:repeating-linear-gradient(6deg,#a0cbe6 0 1px,#437398 1px 3px);
 }
@@ -35,22 +12,17 @@
 }
 .loginLayout .accessPassCard::before{background:#092c46}
 .loginLayout .accessPassBrand{
-  position:absolute;inset:20px auto auto 16px;z-index:1;
-  width:64px;height:61px;transform:rotate(-6deg);pointer-events:none;
+  position:absolute;inset:23px auto auto 18px;z-index:1;
+  width:45px;height:43px;transform:rotate(-6deg);pointer-events:none;
 }
 .loginLayout .accessPassBrand img{
-  width:100%;height:100%;object-fit:contain;filter:drop-shadow(1px 2px 2px #0422388c);
+  width:100%;height:100%;object-fit:contain;
 }
-.loginLayout .accessPassStamp{background:#82bde1;border-radius:7px;margin:0 0 9px}
-.loginLayout .accessPassStamp img{filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply}
-.loginLayout .accessPassType strong{font:400 15px/1.1 var(--ui);letter-spacing:0}
+.loginLayout .accessPassStamp{background:#c0e3f7;border-radius:7px;margin:0 0 9px}
+.loginLayout .accessPassStamp svg{height:100%;width:100%;position:absolute;inset:0}
+.loginLayout .accessPassType strong{font:400 14px/1.1 var(--ui);letter-spacing:0}
 .loginLayout .accessPassType small{font-size:9px;color:#c0e3f7}
 .loginLayout .passCode{height:11px;background:repeating-linear-gradient(90deg,#e3f5ff 0 1px,transparent 1px 3px,#e3f5ff 3px 5px,transparent 5px 6px,#e3f5ff 6px 7px,transparent 7px 11px)}
-.loginLayout .accessCaption p{font-weight:400;color:#fff}
-.loginLayout .accessCaption button{background:#0d3757c7;color:white;min-height:44px}
-.loginLayout .accessCaption button:hover{background:#c0e3f7;color:#102f46}
-.loginLayout .accessCaption button:focus-visible{outline-color:white}
-
 .loginLayout .loginForm .auth h1{
   font:400 clamp(38px,4.9vw,70px)/1 var(--k-display);
   letter-spacing:0;
@@ -61,9 +33,7 @@
   border-radius:28px;
   font-weight:400;
 }
-.loginLayout .loginForm .auth .google{background:var(--ink);color:var(--paper)}
 .loginLayout .loginForm .auth .google::before{color:#1c5274}
-.loginLayout .loginForm .auth .google:hover{background:var(--accent-deep);color:var(--k-on-accent)}
 .loginLayout .loginForm .auth .actions button{color:var(--k-on-accent);background:var(--accent)}
 .loginLayout .loginForm .auth .panel input:not([type=checkbox]){
   border-color:var(--rule);
@@ -71,7 +41,6 @@
   color:var(--ink);
   min-height:50px;
 }
-.loginLayout .passwordField input{padding-right:78px}
 .loginLayout .passwordField button{
   background:var(--k-tint);color:var(--ink);border-radius:9px;
   font:400 .9rem/1 var(--ui);min-height:42px;padding:8px 12px;
@@ -116,7 +85,7 @@ main[data-page] .memberCard{
   line-height:1.07;
   border-color:var(--canvasTint,var(--k-surface));
   box-shadow:0 7px 14px #0e44621c;
-  border-radius:24%;
+  border-radius:50%;
   aspect-ratio:1;
   height:auto;
 }
@@ -138,15 +107,6 @@ main[data-page] .memberCard .studentType h1{
   border-radius:15px;
   background:color-mix(in srgb,var(--k-tint) 33%,var(--k-surface));
 }
-.profileStudio .profilePhotoControl input[type=file]::file-selector-button{
-  color:var(--ink);
-  background:var(--k-surface);
-  border:1px solid var(--rule);
-  border-radius:25px;
-  min-height:40px;
-  padding:6px 12px;
-  font-family:var(--ui);
-}
 main[data-page] .studentDesk>section{border-color:var(--rule)}
 .studentDesk .savedInfo img{border-radius:12px}
 .studentDesk .businessRow span{min-width:0}
@@ -163,24 +123,6 @@ main[data-page=outings]{
   --trip-lime:var(--k-surface);
   --trip-orange:var(--accent);
 }
-.tripBoard,.inboxHeading,main[data-page=outings] .tripGroup{
-  color:var(--k-on-accent);
-  background:var(--accent);
-  border-radius:22px;
-  box-shadow:none;
-}
-.tripBoard .ticketTop{border-color:currentColor}
-.tripBoard .ticketStub{background:var(--k-tint);border-color:var(--rule)}
-.tripBoard .ticketPhoto{background:#b8def4}
-.tripBoard .ticketPhoto svg{color:white}
-.tripBoard .tripIntro h1{
-  font:400 clamp(48px,8.35vw,117px)/1 var(--k-display);
-  letter-spacing:0;
-  color:inherit;
-}
-.tripBoard .tripAction,.tripBoard .tripMapTools button{font-weight:400;background:var(--k-surface);color:var(--ink)}
-.tripBoard .tripMapTools button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.tripBoard .ticketCounter button{color:inherit;border-color:currentColor;background:none}
 main[data-page=outings] :is(.tripGroup h1,.inboxHeading h1,.tripGroups h2,.tripSpots h2,.planCalendar h2,.tripPlanHeading h2,.outing h3,.inboxContent h2,.panel legend){
   font-family:var(--k-display);
   font-weight:400;
@@ -205,18 +147,339 @@ main[data-page=outings] .tripGroup details[open] details{padding-inline:0}
 .tripSpots .spotCards button>svg{border-radius:10px}
 .tripSpots .spotCards strong,.tripGroups .groupDirectory strong{font-weight:400;letter-spacing:0}
 .tripSpots .spotCards span{font-weight:400;letter-spacing:.055em}
-.tripBoard .ticketTop,.tripBoard .ticketStub,.tripBoard .ticketCounter{font-weight:400;letter-spacing:.06em}
-.tripBoard .ticketCounter span{white-space:nowrap}
-@media(max-width:800px){
-  .loginLayout .accessStudio .posterType{font-size:min(15cqw,8svh);top:14%}
-  .loginLayout .loginForm .auth h1{font-size:clamp(34px,9vw,48px)}
-  .tripBoard .tripIntro h1{font-size:clamp(50px,16vw,98px)}
-  .tripBoard .ticketCounter{color:var(--paper);background:var(--ink)}
-  .tripBoard .ticketCounter button{border:0}
-  .tripBoard .tripMapTools button{font-size:.78rem;padding-inline:11px}
+
+/* Carry the homepage's dotted sky, lettering and paper edges into each section. */
+.loginLayout .accessStudio,.campusScene,main[data-page] :is(.tripBoard,.inboxHeading,.tripGroup,.marketHeading,.orderDesk>h1){
+  background-color:var(--k-hero);
+  background-image:radial-gradient(#fff4 1.05px,transparent 1.1px);
+  background-size:10px 10px;
+  color:var(--k-hero-ink);
 }
-@media(max-width:420px){
+html[data-theme=dark] :is(.accessStudio,.campusScene,.tripBoard,.inboxHeading,.tripGroup,.marketHeading,.orderDesk>h1){
+  background-image:radial-gradient(#fff1 1px,transparent 1px);
+}
+.kPassSky{
+  position:absolute;inset:0;pointer-events:none;
+  translate:var(--access-light-x,0px) var(--access-light-y,0px);
+  transition:translate .7s var(--ease-out);
+}
+.kPassSky .kSky{display:block;top:12%;height:54%}
+.loginLayout .accessStudio{font-family:var(--ui);container-type:size}
+.loginLayout .accessDisplay{inset:0}
+.loginLayout .accessPassStage{--access-pass-scale:1}
+.loginLayout .accessPassCard:after{opacity:.36}
+.kHello{
+  position:absolute;inset:61% 3% auto;text-align:center;pointer-events:none;
+  font:400 min(21cqw,14cqh)/.87 var(--k-display);
+  color:var(--k-hero-ink);transform:rotate(-3deg);
+}
+.kHello span{
+  color:white;-webkit-text-stroke:.054em #174f79;
+  paint-order:stroke fill;text-shadow:.008em .052em #174f79;
+}
+.loginLayout .accessCaption{min-height:0;border:0;bottom:5%;padding:0;color:var(--k-hero-ink)}
+.loginLayout .accessCaption p{color:inherit;font-weight:400;text-shadow:none}
+.loginLayout .accessCaption button{
+  border:1px solid currentColor;color:inherit;background:var(--k-soft);
+  min-height:44px;padding:8px 16px;font-size:14px;
+}
+.loginLayout .accessCaption button:hover{background:var(--ink);color:var(--paper)}
+.loginLayout .accessCaption button:focus-visible{outline-color:var(--ink)}
+.loginLayout .loginForm .auth h1{margin-bottom:20px;color:var(--accent-deep)}
+.loginLayout .loginForm .auth .google{background:white;border:1.5px solid #83b5d5;color:#123f61}
+.loginLayout .loginForm .auth .google:hover{background:#e4f3fd;color:#123f61}
+.loginLayout .loginForm .auth .actions button{
+  min-height:48px;border:0;box-shadow:0 3px 0 #0e3654;
+}
+.loginLayout .loginForm .auth .panel{margin-top:0;padding:0}
+.loginLayout .auth .panel fieldset{min-width:0}
+.loginLayout .auth .panel label{margin:12px 0 6px}
+.loginLayout .auth .panel .authOptions{align-items:center;gap:0 8px;margin:8px 0 12px}
+.loginLayout .auth .panel .authOptions label{margin:0}
+.loginLayout .auth .panel .authOptions input{flex:none;margin:0}
+.loginLayout .auth .panel .authOptions :is(label,button){font:400 clamp(.78rem,1.2vw,.88rem)/1.3 var(--ui)}
+.loginLayout .passwordField button{right:5px;bottom:4px;top:auto}
+.loginLayout .loginForm .auth .panel .passwordField input{padding-right:82px}
+.loginLayout .loginForm .auth .panel input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.loginLayout .loginForm .auth .actions{margin-top:4px}
+.loginLayout .accessStudio>.kWave{display:none}
+@media(min-width:801px){
+  .loginLayout .loginForm .auth h1{font-size:clamp(35px,4.1vw,54px)}
+  @container (min-height:700px){.loginLayout .accessPassStage{--access-pass-scale:1.12}}
+  @container (min-height:765px){.loginLayout .accessPassStage{--access-pass-scale:1.22}}
+  @container (min-height:840px){.loginLayout .accessPassStage{--access-pass-scale:1.34}}
+  @container (min-height:930px){.loginLayout .accessPassStage{--access-pass-scale:1.48}}
+}
+@media(max-width:800px){
+  main[data-page=access] .loginLayout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .loginLayout .loginIntro{min-height:0;height:clamp(180px,47vw,248px)}
+  .loginLayout .accessDisplay{inset:-3% 0 0 48%}
+  .loginLayout .accessPassStage{--access-pass-scale:.44}
+  .loginLayout .accessStudio>.kWave{display:block}
+  .kPassSky .kSky{top:0;height:100%;width:122%;left:-11%}
+  .kPassSky .kSky g[stroke]{clip-path:inset(0 0 0 52%)}
+  .kHello{inset:14% 43% auto 2%;font-size:min(12cqw,26cqh)}
+  .accessStudio:not(:has(.accessCaption button)) .kHello{top:22%}
+  .loginLayout .accessCaption{bottom:13%;left:4%;right:48%;justify-content:center}
+  .loginLayout .accessCaption p{display:none}
+  .loginLayout .accessCaption button{font-size:.8rem;min-height:44px;padding:6px 14px}
+  .loginLayout .loginForm{padding:18px 0 36px;align-self:start;width:min(89%,450px)}
+  .loginLayout .loginForm .auth h1{text-align:center;font-size:clamp(36px,9.2vw,50px);margin-bottom:14px}
+  .loginLayout .loginForm .auth .accessOr{margin:9px 0 0}
+  .loginLayout .loginForm .auth .panel input:not([type=checkbox]){min-height:48px}
+  .loginLayout .loginForm .auth .passwordField button{bottom:3px}
+}
+@media(min-width:422px) and (max-width:800px){
+  .loginLayout .accessPassStage{--access-pass-scale:.51}
+}
+@media(min-width:500px) and (max-width:800px){
+  .loginLayout .accessPassStage{--access-pass-scale:.6}
+}
+@media(max-width:380px){
+  .loginLayout .auth .panel .authOptions :is(label,button){font-size:clamp(11.8px,3.4vw,13px)}
   .profileStudio .profilePreview.hasPassCover strong{font-size:clamp(27px,8vw,35px)}
-  .accessStudio .accessCaption button{font-size:.72rem}
-  .tripBoard .ticketTop{font-size:10px;letter-spacing:.025em}
+}
+
+/* Campus passes and the signed-in dashboard */
+.campusScene{display:block;overflow:hidden;pointer-events:none}
+main .memberCard .profileSeal,.profileStudio .profilePreview .profileSeal{
+  border-radius:50%;border-color:var(--canvasTint,var(--k-surface));
+  background:var(--accent);color:var(--k-on-accent);overflow:hidden;
+  box-shadow:0 5px 0 var(--k-shadow);rotate:0deg;
+}
+main .memberCard .profileSeal:not(:has(img)){padding-top:.1em}
+main .memberCard .profileSeal img{border-radius:50%}
+main .memberCard .studentType small{
+  display:inline-flex;align-items:center;gap:6px;
+  font:400 .85rem/1.4 var(--ui);letter-spacing:0;text-transform:none;
+}
+.memberCard .studentType small .clipIcon{width:14px;height:14px;color:var(--accent)}
+.memberCard .studentButtons button:not(.back){
+  display:inline-flex;justify-content:center;align-items:center;gap:9px;
+  background:var(--accent);color:var(--k-on-accent);border:0;min-height:46px;
+}
+.memberCard .studentButtons .back{gap:6px;text-decoration:none}
+.memberCard .studentButtons .back:hover,.memberCard .passShortcuts a:hover{text-decoration:underline;text-underline-offset:4px}
+.memberCard .passShortcuts b{font:400 1.55rem/1 var(--k-display)}
+.memberCard .passShortcuts{background:var(--k-soft);border-top:0}
+.studentDesk{gap:18px;margin-top:18px;align-items:stretch}
+main[data-page] .studentDesk>section{
+  background:var(--canvasTint,var(--k-surface));border:1px solid var(--rule);
+  padding:clamp(16px,2.5vw,30px);border-radius:22px;
+}
+main .studentDesk>section h2{color:var(--accent-deep);font-size:clamp(27px,3vw,39px)}
+.studentDesk .security .row{flex-wrap:wrap}
+.studentDesk .security .row button.back{color:var(--ink);background:var(--k-soft);border:1px solid var(--rule)}
+.studentDesk .businessHandle,.studentDesk .businessOrders{border-color:var(--rule)}
+.studentDesk .businessOrders a{gap:7px}
+.studentDesk .deskRow{border-color:var(--rule)}
+.studentDesk .agendaLinks,.studentDesk .securityChoices{flex-wrap:wrap}
+.studentDesk .nextPlan{border-radius:16px;padding:14px;background:var(--k-soft)}
+main .canvasHeading h2{letter-spacing:0;color:var(--accent-deep)}
+main .profileSetupIntro p,.memberCard .profileLinks{overflow-wrap:anywhere}
+main .profileStudio .kPhotoPicker{position:relative;display:grid;margin-block:8px;min-width:0}
+.profileStudio .kPhotoPicker span{
+  display:grid;place-items:center;border:1px solid var(--rule);background:var(--k-surface);color:var(--ink);
+  border-radius:25px;min-height:44px;font-size:.9rem;
+}
+.profileStudio .kPhotoPicker:focus-within span{outline:2px solid var(--accent);outline-offset:2px}
+.profileStudio .kPhotoPicker:hover span{background:var(--accent);color:var(--k-on-accent)}
+main .profileStudio .kPhotoPicker input{opacity:0;position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0}
+.profileStudio .profilePhotoControl small{overflow-wrap:anywhere}
+main[data-page] .profileStudio .panel,main[data-page=outings] .panel{border-radius:20px;background:var(--k-surface);border-color:var(--rule)}
+main[data-page] .profileStudio .panel :is(textarea,input:not([type=file],[type=checkbox])),
+main[data-page=outings] .panel :is(input,select,textarea){border-radius:12px;border-color:var(--rule);background:var(--paper);color:var(--ink)}
+@media(max-width:800px){
+  .studentDesk{gap:14px;grid-template-columns:minmax(0,1fr)}
+  .memberCard .profileIdentity{grid-template-columns:minmax(0,1fr);gap:0;justify-items:center;text-align:center;padding-bottom:15px}
+  .memberCard .studentType{margin-top:12px}
+  .memberCard .studentType small{margin-bottom:6px;font-size:.79rem}
+  .memberCard .studentButtons{width:100%;margin-top:15px}
+  .memberCard .studentType p{margin-top:5px;font-size:.94rem}
+  main .memberCard .profileSeal{width:98px;font-size:64px;border-width:5px;margin-top:-52px}
+  main[data-page] .memberCard .studentType h1{font-size:clamp(31px,9.6vw,55px)}
+  .memberCard .passCoverImage{height:clamp(130px,38vw,214px)}
+  .memberCard .studentButtons .back{gap:4px}
+  .studentDesk .nextPlan{display:flex;flex-wrap:wrap}
+}
+@media(max-width:400px){
+  main .canvasChoices{grid-template-columns:minmax(0,1fr)}
+  main .canvasChoices label:last-child{display:flex;flex-direction:column;align-items:stretch;white-space:normal}
+  main .canvasChoices select{width:100%;min-width:0}
+  .memberCard .studentButtons .back{font-size:.79rem}
+}
+
+/* Outings. The artwork and live map share a viewport and the same stop controls. */
+main[data-page=outings] .tripBoard{
+  width:100%;border:0;border-radius:0;box-shadow:none;align-items:stretch;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto;
+  padding:clamp(24px,3vw,48px) 2% clamp(42px,4vw,65px);
+}
+main[data-page=outings]:has(>.tripBoard){
+  padding-top:0;--side:max(4%,calc((100% - 1320px)/2));
+  width:100%;max-width:none;margin:0 auto;padding-inline:var(--side);overflow-x:clip;
+}
+main[data-page=outings]>.tripBoard{
+  width:auto;margin-inline:min(-4.347826%,calc((100% - 100vw)/2));
+  padding-inline:max(4%,calc((100vw - 1320px)/2));
+}
+.tripBoard .tripIntro{align-items:center;justify-content:center;text-align:center;padding:8px 4%;gap:18px}
+.tripBoard .tripIntro h1{
+  color:var(--k-hero-ink);font:400 clamp(65px,8.9vw,125px)/.9 var(--display);
+  letter-spacing:0;margin:0;transform:rotate(-3deg);text-shadow:0 .04em white;
+}
+html[data-theme=dark] .tripBoard .tripIntro h1{text-shadow:0 .045em #082136}
+.tripBoard .tripSelection{justify-items:center;min-width:0;max-width:100%;gap:15px}
+.tripBoard .tripSelection small{font-size:clamp(15px,1.45vw,21px);line-height:1.4}
+.tripBoard .tripAction{
+  background:#123f61;color:white;border:1px solid transparent;min-height:48px;
+  font:400 clamp(15px,1.3vw,19px)/1.3 var(--ui);letter-spacing:0;
+  box-shadow:0 3px 0 #082a44;gap:13px;justify-content:center;text-align:center;
+}
+.tripBoard .ticketCounter{
+  position:static;margin:0;gap:12px;padding:0;background:transparent;color:inherit;
+  white-space:nowrap;letter-spacing:.04em;font-weight:400;font-size:.81rem;
+}
+.tripBoard .ticketCounter button,.tripBoard .mapToggle,.tripBoard .tripMapTools button{
+  border:1px solid var(--accent);background:var(--k-surface);color:var(--ink);font-weight:400;
+}
+.tripBoard .ticketCounter button{padding:0;width:44px;height:44px;justify-content:center}
+.tripBoard :is(.tripAction,.ticketCounter button,.mapToggle,.tripMapTools button):hover,
+.tripBoard .tripMapTools button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.tripBoard .tripMap{background:transparent;align-items:center;margin-inline:4%}
+.tripBoard .tripViewport{background:none;border:0;min-height:325px;height:100%;position:relative}
+.tripBoard .tripMap[data-three=true]{background:var(--k-surface);border:2px solid white;border-radius:24px;overflow:hidden}
+.tripBoard .tripMap[data-three=false] .tripViewport{margin-top:6px;cursor:grab}
+.tripBoard .tripMap[data-three=false] .tripViewport:active{cursor:grabbing}
+.tripBoard .tripMapTools{max-width:calc(100% - 16px);top:8px;right:8px}
+.tripBoard .tripMapTools button{font-size:.86rem;letter-spacing:0}
+.tripControlRow{display:flex;align-items:center;justify-content:center;gap:10px 20px;flex-wrap:wrap;margin-top:2px}
+.tripControlRow .mapToggle{font-size:.87rem;min-height:44px;padding:8px 16px;border-radius:24px}
+html[data-theme=dark] .tripBoard .tripAction{background:var(--accent);color:var(--k-on-accent)}
+html[data-theme=dark] .tripBoard .tripAction:hover{background:var(--ink);color:var(--paper)}
+.kRoad{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;overflow:visible}
+.kVan,.kStop{filter:drop-shadow(0 7px 0 #19548332)}
+main .outingJump{justify-content:center;gap:6px clamp(14px,4vw,60px);margin:16px auto 0}
+main .outingJump a{font-weight:400;border-radius:22px}
+main .outingJump a:hover{background:var(--k-soft)}
+main .tripPlanner{margin-top:26px;gap:clamp(20px,3vw,44px)}
+main .tripGroups .row{gap:12px;flex-wrap:wrap}
+.tripGroups .tripLinks{flex-wrap:wrap;align-items:center}
+main .tripGroups .tripLinks button.plain{border:0;background:var(--accent);color:var(--k-on-accent);padding-inline:18px}
+main .tripGroups .groupDirectory{border-top:none;margin-top:14px;display:grid;gap:10px}
+main .tripGroups .groupDirectory a{
+  border:1px solid var(--rule);background:var(--k-surface);padding:12px 14px;border-radius:18px;
+}
+main .tripGroups .groupDirectory a:hover{background:var(--k-soft)}
+main .tripGroups .groupDirectory i{border-radius:50%;padding-top:.12em}
+main .tripGroups .groupDirectory strong{font-size:clamp(16px,1.5vw,21px);line-height:1.3}
+main .tripSpots h2{text-align:center;margin:0 auto 20px;color:var(--accent-deep)}
+main .tripSpots .spotCards button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+main[data-page=outings] :is(.tripGroup,.inboxHeading){
+  border-radius:22px;border:0;box-shadow:none;padding:clamp(18px,3vw,40px)
+}
+main[data-page=outings] :is(.inboxHeading,.tripGroup) h1{
+  color:var(--k-hero-ink);font-size:clamp(41px,7.4vw,92px);overflow-wrap:anywhere;
+}
+main[data-page=outings] .tripGroup details:not([open]) summary{color:var(--k-hero-ink)}
+main[data-page=outings] .tripGroup>details{border-color:var(--rule)}
+main[data-page=outings] .tripGroup>details[open]{padding-inline:clamp(10px,2vw,22px)}
+main[data-page=outings] :is(.inboxActions>button:not(.plain),.inboxEmpty>button:not(.plain),.inviteAdmin>button:not(.dangerAction)):enabled{
+  background:var(--accent);color:var(--k-on-accent)
+}
+main[data-page=outings] .inboxHeading h1{margin:0;text-align:center}
+main[data-page=outings] .inboxHeading h1 span{color:inherit}
+main[data-page=outings] .planTabs button[aria-pressed=true],
+main[data-page=outings] .ballotRow button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+@media(max-width:800px){
+  main[data-page=outings] .tripBoard{
+    grid-template-columns:minmax(0,1fr);padding-block:26px 33px;row-gap:4px;
+  }
+  .tripBoard .tripIntro{gap:11px;padding:0 3%}
+  .tripBoard .tripIntro h1{font-size:clamp(59px,16vw,91px)}
+  .tripBoard .tripSelection{gap:10px}
+  .tripControlRow{gap:12px}
+  .tripBoard .ticketCounter{gap:8px;margin-top:0}
+  .tripControlRow .mapToggle{font-size:.78rem;padding-inline:12px}
+  .tripBoard .tripMap{margin:0 auto;width:min(100%,520px)}
+  .tripBoard .tripMap .tripViewport{height:clamp(182px,55vw,295px);min-height:0}
+  .tripBoard .tripMap[data-three=true] .tripViewport{height:clamp(320px,77vw,440px)}
+  .tripBoard .tripMapTools button{padding:7px 11px;font-size:.78rem}
+  .tripBoard .tripMap[data-three=false] .tripViewport{margin-top:0}
+  .tripBoard .tripMap[data-three=true]{margin-top:12px}
+  main .outingJump{justify-content:space-between;flex-wrap:wrap;gap:0 4px;margin-top:9px}
+  main .outingJump a{gap:3px;font-size:clamp(.74rem,3.45vw,1rem)}
+  main .tripPlanner{grid-template-columns:minmax(0,1fr);margin-top:19px}
+  main .tripGroups .groupDirectory{margin-top:15px;border:0}
+  main .tripGroups .tripLinks{gap:6px 14px}
+  main .tripGroups .tripLinks :is(button.plain,a){font-size:clamp(.85rem,3.6vw,1rem)}
+  main .tripSpots .spotCards button{padding:12px}
+  .tripGroup details{min-width:0}
+  .tripPlanHeading .groupTools{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-motion=off]) .kVan{animation:roadRide 4s ease-in-out infinite}
+  html:not([data-motion=off]) .kStop{animation:pinDrop .5s var(--ease-out) both}
+  @keyframes pinDrop{from{transform:translateY(-22px);opacity:0}65%{transform:translateY(4px)}to{transform:none;opacity:1}}
+  @keyframes roadRide{0%,100%{transform:translate(0,0)}48%{transform:translate(6px,-5px)}56%{transform:translate(7px,-3px)}}
+}
+
+/* Smaller destinations use a short masthead so search and filters stay visible. */
+main[data-page=market] .marketHeading,main[data-page=account] .orderDesk>h1{
+  padding:clamp(15px,2.2vw,34px) clamp(15px,3vw,42px);
+  border-radius:22px;border:0;
+}
+main[data-page=market] .marketHeading #seller-index{
+  display:flex;align-items:center;gap:.26em;color:inherit;
+  font:400 clamp(37px,6.3vw,86px)/1 var(--k-display);margin:0;
+}
+.kSectionArt{flex:none;width:1.25em;transform:rotate(-9deg);filter:drop-shadow(0 4px 0 #10497025)}
+.kSectionArt svg{display:block;width:100%;height:auto}
+main[data-page=account] .orderDesk>h1{text-align:center;margin:8px auto 19px;font-size:clamp(42px,7vw,76px)}
+main[data-page=market] .marketHeading .marketPrimary{background:#123f61;color:white}
+main[data-page=market] .marketHeading .marketPrimary:hover{background:var(--ink);color:var(--paper)}
+main[data-page=market] :is(.productStage,.shopHero,.marketFirstSeller,.marketEmpty,.shopEditor){border-radius:22px}
+main[data-page=market] .detail.shopHero h1{letter-spacing:0;line-height:1.03}
+html[data-theme=dark] main:not([data-page=access]) :is(.actions>button:first-child,.row>button:not(.plain,.back,.dangerAction)){
+  background:var(--ink);color:var(--paper);
+}
+@media(max-width:600px){
+  main[data-page=market] .marketHeading{padding:14px;column-gap:8px}
+  main[data-page=market] .marketHeading #seller-index{font-size:clamp(29px,7.8vw,45px);gap:6px}
+  main[data-page=market] .marketHeading .marketPrimary{font-size:clamp(12px,3.2vw,15px);padding:9px 12px}
+  .kSectionArt{width:1.34em}
+}
+@media(max-width:365px){
+  main[data-page=market] .marketHeading{justify-content:center}
+  main[data-page=market] .marketHeading .marketPrimary{flex:1 0 100%}
+  .kSectionArt{width:1.18em}
+}
+
+
+main[data-page=outings] :is(.outing .buttonRail button,.planManagement button,.ownerActions button,.inviteAdmin button){
+  min-height:44px;border-radius:24px;padding-inline:15px;
+}
+main[data-page=outings] .outing .buttonRail button{background:var(--k-soft);border-color:var(--rule);color:var(--ink)}
+main[data-page=outings] .outing .buttonRail button:hover{background:var(--k-tint)}
+main[data-page=outings] .outing h3 a{text-decoration:none}
+main[data-page=outings] .outing h3 a:hover{text-decoration:underline;text-underline-offset:.15em}
+main[data-page=outings] .inboxTabs{
+  display:flex;background:var(--k-soft);border:0;border-radius:30px;padding:4px;
+  margin:16px auto;width:min(100%,430px);gap:3px;
+}
+main[data-page=outings] .inboxTabs a{
+  justify-content:center;text-align:center;flex:1;min-height:44px;border:0;border-radius:24px;color:var(--ink);
+}
+main[data-page=outings] .inboxTabs a[aria-current=page]{background:var(--accent);color:var(--k-on-accent)}
+.kPrints{display:flex;align-items:center;justify-content:center;width:100%;padding-block:14px;isolation:isolate}
+.kPrints svg{
+  flex:none;width:44%;aspect-ratio:1.15;transform:rotate(-9deg);border:clamp(5px,.7vw,10px) solid white;
+  border-bottom-width:clamp(14px,2vw,26px);box-shadow:0 4px 14px #0e305631;max-width:230px;border-radius:4px;
+}
+.kPrints svg:last-child{transform:rotate(12deg);margin-left:-7%;background:#c0e3f7}
+@media(max-width:750px){.kPrints{grid-row:1;max-width:360px;margin:auto}}
+@media(max-width:359px){
+  .tripControlRow{gap:7px}
+  .tripBoard .ticketCounter{gap:4px;font-size:.74rem}
+  .tripControlRow .mapToggle{font-size:.75rem;padding-inline:10px}
 }

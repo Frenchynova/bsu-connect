@@ -1,3 +1,5 @@
+import {PassArt} from './CampusArt';
+import {Sky,Wave} from './KonnektArt';
 import Icon from './Icon';
 import React, {useEffect, useRef, useState} from 'react';
 
@@ -52,16 +54,17 @@ export default function Pass() {
   }
 
   return <div className="accessStudio" ref={studio} onPointerMove={aimLight} onPointerLeave={resetLight}>
-    <div className="accessArchitecture" aria-hidden="true"/>
-    <div className="posterType" aria-hidden="true">After<br/><em>class.</em></div>
+    <div className="kPassSky"><Sky/></div>
+    <Wave/>
+    <div className="kHello" aria-hidden="true">Hello,<br/><span>campus.</span></div>
     <div className="accessDisplay" aria-hidden="true">
       <div className="accessPassStage" ref={stage} data-interactive={interactive}>
         <canvas width="360" height="380"/>
         <div className="accessPassSleeve">
           <div className="accessPassClip"/>
           <div className="accessPassCard">
-            <span className="accessPassBrand"><img src="/images/konnekt-light.png" alt="Konnekt"/></span>
-            <div className="accessPassStamp"><img src="/images/print-room.webp" alt="" draggable="false"/></div>
+            <span className="accessPassBrand"><img src="/images/konnekt-dark.png" alt="Konnekt"/></span>
+            <div className="accessPassStamp"><PassArt/></div>
             <div className="accessPassType"><strong>Campus pass</strong><small>BSU · RAK</small></div>
             <div className="passCode"/>
           </div>
@@ -70,7 +73,7 @@ export default function Pass() {
     </div>
     <div className="accessCaption">
       <p>Bath Spa University <span>Ras Al Khaimah</span></p>
-      {interactive && <button type="button" onClick={()=>controller.current?.swing()}>Swing pass <span aria-hidden="true"><Icon/></span></button>}
+      {interactive && <button type="button" onClick={()=>controller.current?.swing()}>Swing pass <span aria-hidden="true"><Icon name="spark"/></span></button>}
     </div>
   </div>;
 }

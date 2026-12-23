@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Bag,Camera,Sky} from './KonnektArt';
+import {Bag,Camera,Sky,Wave} from './KonnektArt';
 import {displayText} from './displayText';
 import {api} from './ui';
 import Spotlight from './Spotlight';
@@ -30,10 +30,7 @@ function Welcome({ready,play}){
       </div>
       <a className="kSticker kCamera" href="/groups" aria-label="Explore outings" onClick={()=>play('page')}><Camera/></a>
     </div>
-    <svg className="kWave" width="100%" height="30" aria-hidden="true">
-      <defs><pattern id="scallops" width="78" height="30" patternUnits="userSpaceOnUse"><path d="M0 8C18 8 20 24 39 24S60 8 78 8V31H0Z" fill="var(--paper)"/></pattern></defs>
-      <rect width="100%" height="30" fill="url(#scallops)"/>
-    </svg>
+    <Wave/>
   </section>;
 }
 

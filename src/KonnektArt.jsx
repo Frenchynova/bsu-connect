@@ -84,3 +84,10 @@ export function Sky(){
     <g fill="currentColor"><use href="#glint" transform="translate(1068 321) scale(.67)"/><use href="#glint" transform="translate(298 64) scale(.42)"/></g>
   </svg>;
 }
+
+export function Wave(){
+  return <svg className="kWave" width="100%" height="30" aria-hidden="true">
+      <defs><pattern id="scallops" width="78" height="30" patternUnits="userSpaceOnUse"><path d="M0 8C18 8 20 24 39 24S60 8 78 8V31H0Z" fill="var(--paper)"/></pattern></defs>
+      <rect width="100%" height="30" fill="url(#scallops)"/>
+    </svg>;
+}

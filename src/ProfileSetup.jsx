@@ -1,3 +1,4 @@
+import {CampusCover} from './CampusArt';
 import {displayText} from './displayText';
 import React,{useEffect,useId,useRef,useState} from 'react';
 import {api,Field,Form} from './ui';
@@ -68,14 +69,19 @@ function PhotoField({label,kind,photo}){
   return <div className="profilePhotoControl">
     <label htmlFor={id}>{label}</label>
     <small id={id+'-help'}>JPG, PNG, or WebP up to 3 MB.</small>
-    <input id={id} ref={photo.input} type="file" aria-describedby={id+'-help'} accept={photoTypes.join(',')} onChange={photo.choose}/>
+    <div className="kPhotoPicker">
+      <span aria-hidden="true">{photo.src?'Change photo':'Choose photo'}</span>
+      <input id={id} ref={photo.input} type="file" aria-describedby={id+'-help'} accept={photoTypes.join(',')} onChange={photo.choose}/>
+    </div>
+    {photo.file && <small role="status">{photo.file.name}</small>}
     {(photo.file || photo.src || photo.error) && <button type="button" className="plain" onClick={photo.error?photo.clearError:photo.remove}>{photo.error?'Clear selection':'Remove '+kind}</button>}
     {photo.error && <p role="alert">{photo.error}</p>}
   </div>;
 }
 
 export function ProfileCoverImage({src}){
-  return <img className="passCoverImage" src={src || '/images/coast.svg'} alt=""/>;
+  const [failed,setFailed]=useState('');
+  return src && src!==failed ? <img className="passCoverImage" src={src} alt="" onError={()=>setFailed(src)}/> : <CampusCover/>;
 }
 
 export function ProfileEditor({profile,user,onSave,cancel,onSkip}){

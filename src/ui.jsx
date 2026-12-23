@@ -108,7 +108,7 @@ export function Auth({ onUser, mode, setMode, google, campusOnly }) {
       <div className="passwordField"><Field label={recovering?'New password':'Password'} name="password" type={showPassword?'text':'password'} minLength={8} maxLength={128} autoComplete={register || recovering?'new-password':'current-password'}/>
       <button type="button" aria-label={showPassword?'Hide password':'Show password'} aria-pressed={showPassword} onClick={()=>setShowPassword(!showPassword)}>{showPassword?'Hide':'Show'}</button></div>
       {(register || recovering) && <small className="fieldNote">Use 8–128 characters.</small>}
-      {!recovering && <div className="authOptions"><label><input type="checkbox" name="remember"/>Stay signed in for 7 days</label>
+      {!recovering && <div className="authOptions"><label><input type="checkbox" name="remember"/>Stay signed in (7 days)</label>
         {!register && <button type="button" onClick={()=>{setRecovering(true);setMessage('');setShowPassword(false);}}>Forgot password?</button>}</div>}
     </Form>
     <div className="changeAccess">{recovering

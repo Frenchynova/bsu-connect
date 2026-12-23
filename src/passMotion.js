@@ -28,13 +28,15 @@ export function animatePass(stage) {
 
   function paint() {
     context.clearRect(0, 0, width, height);
-    stroke('#161713', 15, 0);
-    stroke('#282724', 12, -1);
+    stroke('#103955', 15, 0);
+    stroke('#22668b', 12, -1);
     context.setLineDash([1, 2.5]);
-    stroke('#F6EBDD', 10, -1);
+    stroke('#c0e3f7', 10, -1);
     context.setLineDash([]);
     const roll = Math.atan2(previous.x-end.x, end.y-previous.y) * 180 / Math.PI;
-    sleeve.style.transform = 'translate(' + end.x + 'px,' + end.y + 'px) rotate(' + roll + 'deg) rotateY(' + twist + 'deg)';
+    // At rest a flat transform keeps the small printed details crisp.
+    const tilt = Math.abs(twist) > .2 ? ' rotateY(' + twist + 'deg)' : '';
+    sleeve.style.transform = 'translate(' + end.x + 'px,' + end.y + 'px) rotate(' + roll + 'deg)' + tilt;
     sleeve.style.setProperty('--pass-glint', 55 + twist + '%');
   }
 

@@ -1,3 +1,5 @@
+import {CampusCover,PassArt} from './CampusArt';
+import {Bag,Camera} from './KonnektArt';
 import {displayText} from './displayText';
 import Icon from './Icon';
 import ShopTeam from './ShopTeam';
@@ -498,7 +500,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
       </PageCanvas>
     </> : !isBrowsing ? <section className="marketEmpty"><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : landing ? <MarketCover catalog={catalog} error={error} Cover={Cover} onSceneReady={onSceneReady} soundCue={soundCue}/> : <>
       <div className="marketHeading" data-reveal="">
-        <h2 id="seller-index" tabIndex={-1}>{services?'Services':'Shopping'}</h2>
+        <h1 id="seller-index" tabIndex={-1}><span className="kSectionArt">{services?<Camera/>:<Bag/>}</span>{services?'Services':'Shopping'}</h1>
         {catalog?.hasShops!==false && form!=='business' && <button className="marketPrimary" type="button" onClick={listBusiness}>{services?'Offer a service':'List a business'} <span aria-hidden="true"><Icon/></span></button>}
       </div>
       {catalog?.hasShops!==false && <div className="quadFilters" role="search">
@@ -546,7 +548,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
           <div><h3>{services?'Share a skill on campus.':'Be the first to set up shop.'}</h3>
           <p>{services?'Offer tutoring, photography or design. Your service will appear here.':'Share what you make with students on campus.'}</p>
           <button type="button" className="marketPrimary" onClick={listBusiness}>{services?'Offer a service':'List a business'} <span aria-hidden="true"><Icon/></span></button></div>
-          <div className="shopPrints" aria-hidden="true">{(services?['print-room.webp','studio.webp']:['print-room.webp','textile-editorial.jpg','pastry-editorial.jpg']).map(file=><img key={file} alt="" loading="lazy" src={'/images/'+file}/>)}</div>
+          <div className="kPrints" aria-hidden="true"><CampusCover/><PassArt/></div>
       </section>}
       {Boolean(catalog?.pickups.length) && <section className="weekStrip"><h2>This week on campus</h2>{catalog.pickups.map(p=>
         <div className="pickupRow" key={p._id}>

@@ -116,18 +116,18 @@ export default function Account({user,logout}){
         <div className="profileIdentity">
           <ProfileAvatar name={name} src={identity.avatarUrl}/>
           <div className="studentType">
-            <small>Campus pass · {shareable?'Shared with students':identity.passHidden?'Sharing paused':'Only me'}</small>
+            <small><Icon name="spark"/> Campus pass · {shareable?'Shared':identity.passHidden?'Sharing paused':'Only me'}</small>
             <h1>{displayText(name)}</h1>
             <p>{displayText([google?'':('@'+user),identity.course,identity.interest].filter(Boolean).join(' · '))}</p>
             {identity.bio && <p className="profileBio">{displayText(identity.bio)}</p>}
           </div>
           <div className="studentButtons">
-            <button ref={editorButton} type="button" onClick={()=>{setEditing(true);setNotice('');}}>{google && !display?'Add display name':'Edit campus pass'}</button>
-            <a className="back" href={passAddress(user)}>View campus pass <Icon/></a>
-            {shareable && <button className="back" type="button" onClick={async()=>{
+            <button ref={editorButton} type="button" onClick={()=>{setEditing(true);setNotice('');}}><Icon name="services"/> {google && !display?'Add display name':'Edit campus pass'}</button>
+            <a className="back" href={passAddress(user)}>View pass <Icon/></a>
+            {shareable && <button className="back" type="button" aria-label="Copy link to campus pass" onClick={async()=>{
               try{await navigator.clipboard.writeText(link);setCopyFallback(false);setNotice('Pass link copied.');}
               catch{setCopyFallback(true);setNotice('Select the pass link to copy it.');}
-            }}>Copy pass link</button>}
+            }}><Icon name="copy"/> Copy link</button>}
             {copyFallback && shareable && <input aria-label="Pass link" readOnly value={link} onFocus={e=>e.target.select()}/>}
           </div>
         </div>
@@ -151,8 +151,8 @@ export default function Account({user,logout}){
       <CampusDesk data={data} profile={identity}/>
       <section id="profile-shops" tabIndex={-1}><h2>My businesses</h2>
         <div className="businessOrders">
-          <a href="/account?view=orders">My orders <Icon name="right"/></a>
-          {data.shops.length>0 && <a href="/account?view=orders&tab=received">Incoming orders
+          <a href="/account?view=orders"><Icon name="orders"/> My orders <Icon name="right"/></a>
+          {data.shops.length>0 && <a href="/account?view=orders&tab=received"><Icon name="bag"/> Incoming orders
             {data.pendingOrders>0 && <span>{data.pendingOrders} pending</span>} <Icon name="right"/>
           </a>}
         </div>
