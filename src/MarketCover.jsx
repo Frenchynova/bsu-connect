@@ -1,141 +1,101 @@
-import Icon from './Icon';
 import React,{useEffect,useRef,useState} from 'react';
-import {mountClip} from './gallery3d';
+import {Bag,Camera,Sky} from './KonnektArt';
+import {displayText} from './displayText';
+import {api} from './ui';
+import Spotlight from './Spotlight';
+import Icon from './Icon';
 
-const departments=[
-  ['Fashion','atelier-rail.webp','Clothing on a brass rail'],
-  ['Art & design','elephant-study.webp','Elephants on a painted hillside'],
-  ['Food','pastry-case.webp','Chocolate-topped croissants']
-];
-const indexOf=name=>Math.max(0,departments.findIndex(([label])=>label===name));
+const topics=[['Newly added',''],['Artists','Art & design'],['Services','Services']];
+const allLink=category=>category==='Services'?'/?section=services':'/?section=shopping'+(category?'&category='+encodeURIComponent(category):'');
+function shopLink(id){return {href:'/?shop='+encodeURIComponent(id)};}
 
-function Paperclip({stage}){
-  const canvas=useRef(null);
-  useEffect(()=>{
-    const media=matchMedia('(prefers-reduced-motion: reduce)');
-    const el=stage.current,node=canvas.current;
-    let clip,frame,enabled,visible=true,x=0,y=0;
-    const render=()=>{
-      frame=0;
-      if(!enabled || !visible)return;
-      const progress=Math.min(1,Math.max(0,-el.getBoundingClientRect().top/el.offsetHeight+.16));
-      el.style.setProperty('--fan',progress);
-      el.style.setProperty('--tilt-x',x);
-      el.style.setProperty('--tilt-y',y);
-      clip?.render(x*.45+progress*.95,y*.34);
-    };
-    const schedule=()=>{if(!frame && visible && enabled)frame=requestAnimationFrame(render);};
-    const point=e=>{
-      if(!enabled || e.pointerType==='touch')return;
-      const box=el.getBoundingClientRect();
-      x=(e.clientX-box.left)/box.width-.5;
-      y=(e.clientY-box.top)/box.height-.5;
-      schedule();
-    };
-    const reset=()=>{x=0;y=0;schedule();};
-    const lost=()=>{node.hidden=true;};
-    function sync(){
-      enabled=!media.matches && document.documentElement.dataset.motion!=='off';
-      if(enabled && !clip && !navigator.connection?.saveData){
-        try{clip=mountClip(node);}catch{/* The printed clip remains on the photo. */}
-      }
-      node.hidden=!enabled || !clip;
-      if(!enabled)for(const prop of ['--tilt-x','--tilt-y','--fan'])el.style.removeProperty(prop);
-      else schedule();
-    }
-    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();});
-    observer.observe(el);
-    el.addEventListener('pointermove',point);
-    el.addEventListener('pointerleave',reset);
-    node.addEventListener('webglcontextlost',lost);
-    window.addEventListener('scroll',schedule,{passive:true});
-    window.addEventListener('bsu-motion-change',sync);
-    media.addEventListener('change',sync);
-    sync();
-    return ()=>{
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-      el.removeEventListener('pointermove',point);
-      el.removeEventListener('pointerleave',reset);
-      window.removeEventListener('scroll',schedule);
-      window.removeEventListener('bsu-motion-change',sync);
-      media.removeEventListener('change',sync);
-      node.removeEventListener('webglcontextlost',lost);
-      clip?.dispose();
-    };
-  },[]);
-  return <div className="wireClip" aria-hidden="true">
-    <canvas ref={canvas} width="320" height="530" hidden/>
-    <svg viewBox="0 0 160 265" fill="none">
-      <defs><linearGradient id="metal" x2=".94" y2=".24" spreadMethod="repeat">
-        <stop stopColor="#464649"/><stop offset=".4" stopColor="#f4f4ef"/><stop offset=".6" stopColor="#767478"/><stop offset="1" stopColor="#e0e1e2"/>
-      </linearGradient>
-      <path id="wire" d="M28 177V68a46 46 0 0 1 92 0v125a38 38 0 0 1-76 0V76a30 30 0 0 1 60 0v93"/></defs>
-      <use href="#wire" stroke="#333430" strokeWidth="13"/><use href="#wire" stroke="url(#metal)" strokeWidth="10"/>
-      <use href="#wire" stroke="white" opacity=".66" strokeWidth="2" transform="translate(2 -2)"/>
+function Welcome({ready,play}){
+  const hero=useRef(null);
+  useEffect(()=>{ready?.(true);},[ready]);
+  function aim(e){
+    if(e.pointerType==='touch' || document.documentElement.dataset.motion==='off')return;
+    const box=hero.current.getBoundingClientRect();
+    hero.current.style.setProperty('--dx',((e.clientX-box.left)/box.width-.5)*25+'px');
+    hero.current.style.setProperty('--dy',((e.clientY-box.top)/box.height-.5)*20+'px');
+  }
+  function release(){hero.current.style.removeProperty('--dx');hero.current.style.removeProperty('--dy');}
+  return <section className="kHero" ref={hero} onPointerMove={aim} onPointerLeave={release} aria-labelledby="campus-title">
+    <div className="kScene">
+      <Sky/>
+      <a className="kSticker kBag" href="/?section=shopping" aria-label="Browse shopping" onClick={()=>play('page')}><Bag/></a>
+      <div className="kIntro">
+        <div className="kCampus"><Icon name="spark"/>Bath Spa University · RAK<Icon name="spark"/></div>
+        <h1 id="campus-title">Campus life,<br/><span>connected.</span></h1>
+        <a className="kExplore" href="#featured" onClick={()=>play('select')}>Explore listings <Icon name="down"/></a>
+      </div>
+      <a className="kSticker kCamera" href="/groups" aria-label="Explore outings" onClick={()=>play('page')}><Camera/></a>
+    </div>
+    <svg className="kWave" width="100%" height="30" aria-hidden="true">
+      <defs><pattern id="scallops" width="78" height="30" patternUnits="userSpaceOnUse"><path d="M0 8C18 8 20 24 39 24S60 8 78 8V31H0Z" fill="var(--paper)"/></pattern></defs>
+      <rect width="100%" height="30" fill="url(#scallops)"/>
     </svg>
-  </div>;
+  </section>;
 }
 
-export default function MarketCover({category,browse,onSceneReady,soundCue}){
-  const [index,setIndex]=useState(indexOf(category)),stage=useRef(null),gesture=useRef(null),swiped=useRef(false);
-  useEffect(()=>{onSceneReady?.(true);},[onSceneReady]);
-  useEffect(()=>{if(departments.some(([label])=>label===category))setIndex(indexOf(category));},[category]);
-  function choose(n){
-    setIndex((n+departments.length)%departments.length);
-    soundCue?.('select');
-  }
-  function finish(e){
-    if(!gesture.current)return;
-    const dx=e.clientX-gesture.current.x,dy=e.clientY-gesture.current.y;
-    gesture.current=null;
-    if(Math.abs(dx)>Math.max(26,Math.abs(dy))){
-      swiped.current=true;
-      choose(index+(dx<0?1:-1));
-    }
-  }
-  return <section className="clipHero" aria-labelledby="campus-title">
-    <div className="coverWords">
-      <p className="coverLabel"><span aria-hidden="true"><Icon name="asterisk"/></span> Bath Spa University · RAK</p>
-      <h1 id="campus-title">Campus,<br/><em>clipped.</em></h1>
-      <p>Student shops and plans with friends.</p>
-      <a href="#seller-index">Explore market <span aria-hidden="true"><Icon name="down"/></span></a>
-    </div>
-    <div className="desk" ref={stage}>
-      <div className="clippings" role="group" aria-label="Gallery departments"
-        onKeyDown={e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){
-          e.preventDefault();choose(index+(e.key==='ArrowRight'?1:-1));
-        }}}
-        onPointerDown={e=>{
-          if(!e.isPrimary)return;
-          swiped.current=false;
-          gesture.current={x:e.clientX,y:e.clientY};
-          e.target.setPointerCapture?.(e.pointerId);
-        }}
-        onPointerCancel={()=>{gesture.current=null;}} onPointerUp={finish}>
-        {departments.map(([label,photo,alt],i)=>
-          <button key={label} data-slot={(i-index+departments.length)%departments.length} type="button"
-            className="clipPhoto" aria-label={i===index?'Browse '+label:label}
-            onClick={e=>{if(swiped.current && e.detail)return; i===index?browse(label):choose(i);}}>
-            <img draggable="false" fetchPriority={i===index?'high':'auto'} src={'/images/'+photo} alt={alt}/>
-            <span>{label} <b aria-hidden="true"><Icon/></b></span>
-          </button>)}
-        <Paperclip stage={stage}/>
-        <svg className="seal" aria-hidden="true" viewBox="0 0 120 120">
-          <path d="M60 0 70 13 83 5 87 21 103 17 101 34 116 38 108 51 120 60 108 69 116 82 101 86 103 103 87 99 83 115 70 107 60 120 50 107 37 115 33 99 17 103 19 86 4 82 12 69 0 60 12 51 4 38 19 34 17 17 33 21 37 5 50 13Z" fill="currentColor"/>
-          <g fill="none" stroke="#fffdf5" strokeWidth="5" strokeLinecap="round">
-            <path d="M32 62C39 94 79 99 89 59M47 40v12m24-12v12"/>
-          </g>
-        </svg>
+function Listing({item}){
+  const section=item.category==='Services'?'services':'shopping';
+  const url='/?section='+section+'&shop='+item.shop+'&product='+item._id;
+  const name=displayText(item.name);
+  return <article className="kListing" data-reveal="">
+    <a className="kPhoto" href={url} tabIndex={-1} aria-label={'Open '+name}>
+      {item.hasPhoto?<img src={'/api/products/'+item._id+'/image'} alt={item.alt || name} loading="lazy"/>:<span>{name.slice(0,1)}</span>}
+      {item.availability==='Sold out' && <small>Sold out</small>}
+    </a>
+    <a className="kMaker" href={'/?section='+section+'&shop='+item.shop}>{displayText(item.sellerName)} <Icon/></a>
+    <h3><a href={url}>{name}</a></h3>
+    <div className="kPrice"><span>{displayText(item.price)}</span><a href={url} aria-label={'View listing for '+name}>View listing <Icon name="right"/></a></div>
+  </article>;
+}
+
+export default function MarketCover({catalog,error,Cover,onSceneReady,soundCue}){
+  const [topic,setTopic]=useState(''),[result,setResult]=useState(null);
+  const [attempt,retry]=useState(0);
+  useEffect(()=>{
+    if(!topic)return;
+    let active=true;
+    api('listings/catalog?category='+encodeURIComponent(topic)).then(data=>{
+      if(active)setResult({topic,data});
+    }).catch(e=>{if(active)setResult({topic,error:e.message});});
+    return ()=>{active=false;};
+  },[topic,attempt]);
+  const data=!topic?catalog:result?.topic===topic?result.data:null;
+  const issue=topic?result?.topic===topic && result.error:error;
+  const items=data?.products.items.slice(0,6);
+  const categories=catalog?.categories || [];
+  const custom=topic && !topics.some(([,value])=>topic===value);
+  function choose(value){soundCue('select');setTopic(value);setResult(null);}
+  return <div className="kLanding">
+    <Welcome ready={onSceneReady} play={soundCue}/>
+    <section id="featured" aria-labelledby="k-spotlight" tabIndex={-1}>
+      <h2 id="k-spotlight"><Icon name="spark"/>Featured spotlight<Icon name="spark"/></h2>
+      <div className="kTopics" role="group" aria-label="Featured listings">
+        {topics.map(([name,value])=><button key={name} onClick={()=>{if(topic!==value)choose(value);}} aria-pressed={topic===value}>{name}</button>)}
+        <label data-current={Boolean(custom)}><span>{custom?topic:'Category'}</span><Icon name="chevron"/>
+          <select aria-label="Browse category" value={topic} onChange={e=>choose(e.target.value)}>
+            <option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}
+          </select>
+        </label>
       </div>
-      <a className="outingStub" href="/groups" onClick={()=>soundCue?.('page')}>
-        <span><small>BSU · RAK</small>Outings <Icon/></span><i aria-hidden="true"/>
-      </a>
-      <div className="browsePrints">
-        <button type="button" aria-label="Previous photo" onClick={()=>choose(index-1)}><Icon name="left"/></button>
-        <span aria-live="polite">0{index+1} <i aria-hidden="true"/> 03 <span className="srOnly">{departments[index][0]}</span></span>
-        <button type="button" aria-label="Next photo" onClick={()=>choose(index+1)}><Icon name="right"/></button>
-      </div>
-    </div>
-  </section>;
+      {issue?topic && <p role="alert">{issue} <button onClick={()=>{setResult(null);retry(n=>n+1);}}>Retry</button></p>:
+        !items?<p className="kWait" role="status">Loading listings…</p>:
+        items.length?<div className="kGrid" key={topic}>{items.map(item=><Listing item={item} key={item._id}/>)}</div>:
+        <div className="kEmpty" role="status">
+          {data.sellers.items.length?<><h3>Explore the shops</h3>{data.sellers.items.slice(0,6).map(s=><a key={s.id} {...shopLink(s.id)}>{displayText(s.name)} <Icon/></a>)}</>:
+          <><h3>{topic==='Services'?'Be the first to offer a service.':'Be the first to set up shop.'}</h3>
+          <a href={allLink(topic)+'&new=1'}>{topic==='Services'?'Offer a service':'List a business'} <Icon/></a></>}
+        </div>}
+      {Boolean(items?.length) && <a className="kMore" href={allLink(topic)}>{topic==='Services'?'Browse all services':topic?'More in '+topic:'Browse all shops'} <Icon name="right"/></a>}
+    </section>
+    {catalog?.stories?.length>0 && <Spotlight key={catalog.stories.map(s=>s.id).join(',')} stories={catalog.stories} Cover={Cover} shopLink={shopLink}/>}
+    <footer className="kFoot"><a className="kHome" href="/" aria-label="Back to Konnekt home"><span className="kWord"/></a>
+      <a href="/?section=shopping&new=1">List a business <Icon/></a>
+      <a href="/?section=services&new=1">Offer a service <Icon/></a>
+      <a href="/groups">Plan an outing <Icon/></a>
+    </footer>
+  </div>;
 }

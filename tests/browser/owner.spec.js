@@ -58,7 +58,7 @@ test('owner actions remove only their own data and revoke old links',async ({pag
   await expect(page.locator('.productCards article')).toHaveCount(1);
   expect((await api.get('/api/products/'+first._id+'/image')).status()).toBe(404);
   await remove('business');
-  await expect(page.locator('.clipHero')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Shopping',exact:true})).toBeVisible();
   expect((await api.get('/api/canvas/shop/'+shop.id)).status()).toBe(404);
   expect((await api.get('/api/products/'+second._id+'/image')).status()).toBe(404);
   expect((await (await request.get('/api/desk')).json()).saved).toHaveLength(0);

@@ -16,7 +16,7 @@ export function ProductPhoto({product}) {
   </>;
 }
 
-export function SearchBox({value,onChange}) {
+export function SearchBox({value,onChange,services}) {
   const input=useRef(null);
   useEffect(()=>{
     function shortcut(e){
@@ -28,6 +28,6 @@ export function SearchBox({value,onChange}) {
     return ()=>document.removeEventListener('keydown',shortcut);
   },[]);
   return <div className="searchBox"><input ref={input} type="search" aria-label="Search businesses and products" aria-keyshortcuts="/"
-    placeholder="Search shops or products" value={value} onChange={e=>onChange(e.target.value)}/>
+    placeholder={services?'Search services':'Search shops or products'} value={value} onChange={e=>onChange(e.target.value)}/>
     {value ? <button className="clearSearch" type="button" aria-label="Clear search" onClick={()=>{onChange('');input.current.focus();}}>Clear</button> : <kbd aria-hidden="true">/</kbd>}</div>;
 }

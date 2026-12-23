@@ -2,6 +2,15 @@ import React from 'react';
 
 // Inline shapes keep navigation consistent across mobile emoji fonts.
 const paths = {
+  orders:'M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h5',
+  bag:'M4 7h16l1 14H3L4 7Zm4 2V6a4 4 0 0 1 8 0v3',
+  services:'M6 3v6M3 6h6m9 9v6m-3-3h6M4 20l-1-2L17 4q1-1 3 1t1 3L7 22zM14 7l4 4',
+  compass:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0ZM8 16l2-6 6-2-2 6-6 2Z',
+  user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-1a8 6 0 0 1 16 0v1',
+  moon:'M20.8 14.2A9.3 9.3 0 0 1 9.8 3.1 9.1 9.1 0 1 0 20.8 14.2Z',
+  sound:'M2 10v4m5-8v12m5-16v20m5-16v12m5-8v4',
+  chevron:'m6 9 6 6 6-6',
+  logout:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',
   upRight: 'M5 19 19 5M6 5h13v13',
   right: 'M3 12h18m-8-8 8 8-8 8',
   left: 'M21 12H3m8-8-8 8 8 8',

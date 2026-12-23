@@ -1,6 +1,6 @@
 import {displayText} from './displayText';
 import Icon from './Icon';
-import {StudentPassLink} from './SharedPass';
+import ShopTeam from './ShopTeam';
 import React, { useEffect, useState } from 'react';
 import {Finds,LoadMore,ProductPage} from './Finds';
 import { flushSync } from 'react-dom';
@@ -22,10 +22,10 @@ function Cover({ shop }) {
   const initials = displayText(shop.name,'Shop').trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('');
   return <span className={'monogram shopPrint swatch'+swatch} aria-hidden="true"><b>{initials}</b></span>;
 }
-function BusinessForm({shop, categories, save, cancel, user}) {
+function BusinessForm({shop, categories, save, cancel, user,services}) {
   return <Form draftKey={'business:'+user+':'+(shop?.id||'new')} title={shop ? 'Edit business' : 'List your business'} submit={shop ? 'Save changes' : 'Publish business'} onSave={save} cancel={cancel}>
     <Field label="Business name" name="name" maxLength={70} defaultValue={shop?.name}/>
-    <label>Category<select name="category" defaultValue={shop?.category}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
+    <label>Category<select name="category" defaultValue={shop?.category || (services?'Services':undefined)}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
     <label>Products or services<textarea required name="description" maxLength={240} defaultValue={shop?.description}/></label>
     <Field label="Public contact link (optional)" name="contact" type="url" required={false} placeholder="https://…" maxLength={500} defaultValue={shop?.contact || ''}/>
     <label>Shop cover<select name="cover" defaultValue={shop?.coverProduct?'product:'+shop.coverProduct:shop?.cover || ''}><option value="">Latest product photo</option>{shop?.products.filter(p=>p.hasPhoto && p.availability!=='Archived').map(p=><option key={p._id} value={'product:'+p._id}>Feature {displayText(p.name)}</option>)}{[['art.jpg','Art studio'],['food.jpg','Bakery'],['fashion.jpg','Textiles'],['studio.webp','Workshop']].map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
@@ -35,7 +35,7 @@ function BusinessForm({shop, categories, save, cancel, user}) {
     <small>Only published stories are saved. Unchecking this box removes your story when you save.</small>
   </Form>;
 }
-function ProductForm({item,save,cancel,shopId,user}) {
+function ProductForm({item,save,cancel,shopId,user,service}) {
   const draftKey='product:'+user+':'+shopId+':'+(item?._id||'new');
   const [kind,setKind]=useState(()=>{try{return JSON.parse(sessionStorage.getItem('draft:'+draftKey))?.kind || item?.kind || (item && !item.currency?'Legacy':'Fixed');}catch{return item?.kind||'Fixed';}});
   const [photo,setPhoto]=useState('');
@@ -55,19 +55,19 @@ function ProductForm({item,save,cancel,shopId,user}) {
     reader.onloadend=()=>{ if(current!==revision.current)return; setReading(false); if(reader.error)setError('Photo could not be read.'); else setPhoto(reader.result); };
     reader.readAsDataURL(file);
   }
-  return <Form draftKey={draftKey} title={item ? 'Edit product' : 'Add a product or service'} submit="Save product" cancel={cancel} onSave={f=>{
+  return <Form draftKey={draftKey} title={service?(item?'Edit service':'Add a service'):item?'Edit product':'Add a product'} submit={service?'Save service':'Save product'} cancel={cancel} onSave={f=>{
     if(error || reading) throw Error(error || 'Please wait for the photo.');
     return save({...f,revision:item?.revision ?? 0,photo:removed?null:photo});
   }}>
-    <Field label="Product name" name="name" maxLength={70} defaultValue={item?.name}/>
+    <Field label={service?'Service name':'Product name'} name="name" maxLength={70} defaultValue={item?.name}/>
     <label>Availability<select name="availability" defaultValue={item?.availability || 'Available'}><option>Available</option><option>Sold out</option><option>Archived</option></select></label>
-    <small>Archive to hide a product. Choose Available to list it again.</small>
+    <small>Archive to hide this listing. Choose Available to list it again.</small>
     <label>Pricing<select name={kind==='Legacy'?undefined:'kind'} value={kind} onChange={e=>setKind(e.target.value)}>{kind==='Legacy'&&<option>Legacy</option>}<option>Fixed</option><option>From</option><option>Free</option></select></label>
     {kind==='Legacy'?<Field label="Price" name="price" defaultValue={item.price}/>:kind!=='Free' && <Field label="Price (AED)" name="amount" inputMode="decimal" type="number" step=".01" min="0" max="1000000" defaultValue={item?.amount}/>}
     <label>Description<textarea required name="description" maxLength={240} defaultValue={item?.description}/></label>
-    <Field label="Next pickup date (optional)" type="date" name="pickupDate" required={false} defaultValue={item?.pickupDate}/>
-    <Field label="Pickup or turnaround (optional)" name="pickup" required={false} maxLength={200} defaultValue={item?.pickup}/>
-    <label>Product photo (optional, up to 3 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={choose}/></label>
+    <Field label={service?'Next available date (optional)':'Next pickup date (optional)'} type="date" name="pickupDate" required={false} defaultValue={item?.pickupDate}/>
+    <Field label={service?'Location or turnaround (optional)':'Pickup or turnaround (optional)'} name="pickup" required={false} maxLength={200} defaultValue={item?.pickup}/>
+    <label>{service?'Service':'Product'} photo (optional, up to 3 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={choose}/></label>
     {error && <p role="alert">{error}</p>}
     {item?.hasPhoto && !photo && <button type="button" className="back" onClick={()=>setRemoved(!removed)}>{removed?'Undo photo removal':'Remove photo'}</button>}
     {removed && <p role="status">Saving removes the photo from this product and any shop cover using it.</p>}
@@ -79,10 +79,12 @@ const defaults={search:'',category:'All',available:false,budget:false,sort:'Newe
 function readMarketRoute(){
   const params=new URLSearchParams(location.search);
   return {
+    home:!location.search && !['#seller-index','#market-products','#market-shops','#maker-spotlight'].includes(location.hash),
     shop:params.get('shop'), product:params.get('product'), addBusiness:params.has('new'),
     filters:{
+      section:['shopping','services'].includes(params.get('section'))?params.get('section'):'',
       search:(params.get('q') || '').slice(0,100),
-      category:params.get('category') || defaults.category,
+      category:params.has('section') && params.get('category')==='Services'?'All':params.get('category') || defaults.category,
       available:params.get('stock')==='available',
       budget:params.get('price')==='under-50',
       sort:params.get('sort')==='price'?'Lowest AED price':defaults.sort,
@@ -90,8 +92,9 @@ function readMarketRoute(){
   };
 }
 
-function filterParams({search,category,available,budget,sort}){
+function filterParams({section,search,category,available,budget,sort}){
   const params=new URLSearchParams();
+  if(section)params.set('section',section);
   if(search.trim())params.set('q',search.trim());
   if(category!==defaults.category)params.set('category',category);
   if(available)params.set('stock','available');
@@ -149,8 +152,13 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   const [form,setForm]=useState(user && route.addBusiness ? 'business' : '');
   const {shop:selected,product:requested,filters}=route;
   const {search}=filters;
+  const services=filters.section==='services';
+  const landing=route.home;
   const isBrowsing=!selected && !requested;
-  const catalogQuery=filterParams(filters).toString();
+  useEffect(()=>{
+    if(route.addBusiness && !user)signIn(location.pathname+location.search);
+  },[route.addBusiness,user]);
+  const catalogQuery=landing?'featured=1':filterParams(filters).toString();
   const catalogKey=catalogQuery+'|'+catalogChange;
   const detailParams=new URLSearchParams();
   if(selected)detailParams.set('shop',selected);
@@ -162,10 +170,11 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   const detailData=detailState?.key===detailKey ? detailState.data : null;
   const shop=detailData?.business;
   const detail=detailData?.product;
+  const service=shop?.category==='Services';
   const categories=detailData?.categories || catalogState?.data.categories;
   const category=categories?.includes(filters.category) ? filters.category : defaults.category;
   const stories=catalog?.stories || (catalog?.spotlight?[catalog.spotlight]:[]);
-  const owner=Boolean(user && shop?.owner===user);
+  const owner=Boolean(user && (shop?.canManage || shop?.owner===user));
   const error=requestError?.key===currentKey ? requestError.message : '';
   const pagination=loadingShelf?.key===catalogKey ? loadingShelf.shelf : '';
   const previousLink=React.useRef(null), focusTarget=React.useRef(''), editingSearch=React.useRef(false);
@@ -243,14 +252,14 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     const next={...filters,...changes};
     const params=filterParams(next);
     if(route.addBusiness && form==='business')params.set('new','1');
-    const url=marketUrl(params);
+    const url=params.size?marketUrl(params):'/?section=shopping';
     if(url!==location.pathname+location.search){
       if(replace)history.replaceState(history.state,'',url);
       else history.pushState(history.state,'',url);
     }
     setRequestError(null);
     setActionError('');
-    setRoute(current=>({...current,filters:next}));
+    setRoute(current=>({...current,home:false,filters:next}));
   }
   function changeSearch(value){
     updateFilters({search:value.slice(0,100)},{replace:editingSearch.current});
@@ -262,6 +271,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   }
   function address(shopId,productId){
     const params=filterParams(filters);
+    if(!params.size && shop)params.set('section',service?'services':'shopping');
     if(shopId)params.set('shop',shopId);
     if(productId)params.set('product',productId);
     return marketUrl(params);
@@ -330,9 +340,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
       signIn(marketUrl(params));
     }
   }
-  function browse(chosenCategory){
-    applyFiltersAndFocus({search:'',category:chosenCategory});
-  }
+
   function applyFiltersAndFocus(changes){
     changeFilters(changes);
     const title=document.getElementById('seller-index');
@@ -409,7 +417,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   }
   function productTools(p,full=false){
     if(!owner)return null;
-    return <StockTools product={p} featured={shop.coverProduct===p._id} busy={busy}
+    return <StockTools service={service} product={p} featured={shop.coverProduct===p._id} busy={busy}
       edit={setForm} manage={manage} remove={removeProductOrShop} full={full}/>;
   }
   const item=shop?.products.find(p=>p._id===form);
@@ -417,25 +425,25 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     if(!form)return null;
     if(form==='business' && categories && (isBrowsing || owner)){
       return <ShopEditor title={shop?'Edit business':'List your business'}>
-        <BusinessForm user={user} shop={shop} categories={categories} cancel={closeEditor} save={async fields=>{
+        <BusinessForm services={services} user={user} shop={shop} categories={categories} cancel={closeEditor} save={async fields=>{
           if(shop){
-            await api('listings/'+shop.id+'/edit',fields);
+            await api('listings/'+shop.id+'/edit',{...fields,revision:shop.revision ?? 0});
             await saved('Business updated.');
           }else{
             const business=await api('listings',fields);
             setCatalogChange(value=>value+1);
             setNotice('Business published.');
             if(route.addBusiness)history.replaceState(history.state,'',address()+'#seller-index');
-            select(business.id);
+            location.replace('/?shop='+encodeURIComponent(business.id)+'&customize=choose');
           }
         }}/>
       </ShopEditor>;
     }
     if(!owner || (!item && form!=='newProduct'))return null;
-    return <ShopEditor title={item?'Edit product':'Add product'}>
-      <ProductForm user={user} shopId={shop.id} item={item} cancel={closeEditor} save={async fields=>{
+    return <ShopEditor title={(item?'Edit ':'Add ')+(service?'service':'product')}>
+      <ProductForm service={service} user={user} shopId={shop.id} item={item} cancel={closeEditor} save={async fields=>{
         const result=await api('listings/'+shop.id+'/products'+(item?'/'+item._id+'/edit':''),fields);
-        await saved(item?'Product updated.':'Product added.','item-'+(item?._id||result._id));
+        await saved((service?'Service':'Product')+(item?' updated.':' added.'),'item-'+(item?._id||result._id));
       }}/>
     </ShopEditor>;
   }
@@ -457,8 +465,8 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
       : <section className="marketEmpty"><h1>Product unavailable</h1><p>This product may have been archived by the seller.</p><a className="marketPrimary" href={shop?address(shop.id):address()+'#seller-index'}>{shop?'Return to shop':'Browse marketplace'} <Icon/></a></section>
     : shop ? <>
       <nav className="shopPath" aria-label="Shop navigation">
-        <button id="shop-back" className="back" onClick={()=>select(null)}><Icon name="left"/> Market</button>
-        <a href="#shop-products">Products <Icon name="down"/></a>
+        <button id="shop-back" className="back" onClick={()=>select(null)}><Icon name="left"/>{(filters.section?services:service)?' Services':' Shopping'}</button>
+        <a href="#shop-products">{service?'Services':'Products'} <Icon name="down"/></a>
         <ShopLink id={shop.id}/>
       </nav>
       <PageCanvas key={shop.id} kind="shop" id={shop.id} editable={owner} title={shop.name}>
@@ -467,9 +475,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
             <small>{shop.category}</small>
             <h1>{displayText(shop.name)}</h1>
             <p>{displayText(shop.description)}</p>
-            {shop.owner && <div className="sellerStudent"><span>Run by</span>
-              <StudentPassLink handle={shop.owner} summary={shop.ownerPass}/>
-            </div>}
+            <ShopTeam key={shop.id} shop={shop} user={user} reload={loadDetail}/>
             {shop.story && <details className="shopStory"><summary>Our story</summary><p>{displayText(shop.story)}</p></details>}
             <div className="shopActions">
               {owner && <button type="button" className="plain" disabled={busy} onClick={()=>setForm('business')}>Edit business</button>}
@@ -485,24 +491,24 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
             tools={productTools} busy={busy} save={bookmark} add={()=>setForm('newProduct')} back={()=>select(null)}/>
           {owner && <div className="shopFooter">
             <a href="/account#profile-shops"><Icon name="left"/> My businesses</a>
-            <ConfirmDelete kind="business" name={shop.name} disabled={busy} remove={()=>removeProductOrShop()}/>
+            <a href="/account?view=orders&tab=received">Orders received <Icon name="right"/></a>
+            {user===shop.owner && <ConfirmDelete kind="business" name={shop.name} disabled={busy} remove={()=>removeProductOrShop()}/>}
           </div>}
         </React.Fragment>
       </PageCanvas>
-    </> : !isBrowsing ? <section className="marketEmpty"><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : <>
-      <MarketCover category={category} browse={browse} onSceneReady={onSceneReady} soundCue={soundCue}/>
+    </> : !isBrowsing ? <section className="marketEmpty"><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : landing ? <MarketCover catalog={catalog} error={error} Cover={Cover} onSceneReady={onSceneReady} soundCue={soundCue}/> : <>
       <div className="marketHeading" data-reveal="">
-        <h2 id="seller-index" tabIndex={-1}>The market</h2>
-        {catalog?.hasShops!==false && form!=='business' && <button className="marketPrimary" type="button" onClick={listBusiness}>List a business <span aria-hidden="true"><Icon/></span></button>}
+        <h2 id="seller-index" tabIndex={-1}>{services?'Services':'Shopping'}</h2>
+        {catalog?.hasShops!==false && form!=='business' && <button className="marketPrimary" type="button" onClick={listBusiness}>{services?'Offer a service':'List a business'} <span aria-hidden="true"><Icon/></span></button>}
       </div>
       {catalog?.hasShops!==false && <div className="quadFilters" role="search">
-        <SearchBox value={search} onChange={changeSearch}/>
+        <SearchBox services={services} value={search} onChange={changeSearch}/>
         {categories && <>
           <Filters count={activeFilters.length}>
-              <label htmlFor="market-category">Category</label>
-              <select id="market-category" value={category} onChange={event=>changeFilters({category:event.target.value})}>{['All',...categories].map(value=><option key={value}>{value}</option>)}</select>
+              {!services && <><label htmlFor="market-category">Category</label>
+              <select id="market-category" value={category} onChange={event=>changeFilters({category:event.target.value})}>{['All',...categories.filter(c=>filters.section!=='shopping' || c!=='Services')].map(value=><option key={value}>{value}</option>)}</select></>}
               <fieldset>
-                <legend>Product filters</legend>
+                <legend>{services?'Service':'Product'} filters</legend>
                 <label><input type="checkbox" checked={filters.available} onChange={event=>changeFilters({available:event.target.checked})}/> Available now</label>
                 <label><input type="checkbox" checked={filters.budget} onChange={event=>changeFilters({budget:event.target.checked})}/> Under AED 50</label>
               </fieldset>
@@ -517,15 +523,15 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
       </div>}
       {categories && catalog?.hasShops!==false && <>
           <nav className="marketJump" aria-label="Market sections">
-            <a href="#market-products">Products <Icon name="down"/></a>
-            <a href="#market-shops">Shops <Icon name="down"/></a>
+            <a href="#market-products">{services?'Services':'Products'} <Icon name="down"/></a>
+            <a href="#market-shops">{services?'Providers':'Shops'} <Icon name="down"/></a>
             {stories.length>0 && <a href="#maker-spotlight">Spotlight <Icon name="down"/></a>}
           </nav>
           <Finds page={catalog?.products} failed={Boolean(error)} filters={filters} shopLink={shopLink}
             href={product=>address(product.shop,product._id)} pagination={pagination} loadMore={()=>loadMore('products')}/>
           <section className="marketSellers" aria-labelledby="market-shops">
             <div className="marketShelfHeading" data-reveal="">
-              <h2 id="market-shops">Shops</h2>{catalog && <p role="status">{catalog.sellers.items.length}{catalog.sellers.next?'+':''}<span className="srOnly"> shops</span></p>}
+              <h2 id="market-shops">{services?'Providers':'Shops'}</h2>{catalog && <p role="status">{catalog.sellers.items.length}{catalog.sellers.next?'+':''}<span className="srOnly"> shops</span></p>}
             </div>
             {catalog ? catalog.sellers.items.length ? <div className="index">{catalog.sellers.items.map(s=><button id={'seller-'+s.id} data-reveal="" className="sellerRow" key={s.id} onClick={()=>select(s.id,'seller-'+s.id)}>
               <span className="thumb" style={{viewTransitionName:'shop-'+s.id}}><Cover shop={s}/></span>
@@ -537,10 +543,10 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
           </section>
         </>}
       {catalog?.hasShops===false && form!=='business' && <section className="marketEmpty marketFirstSeller" data-reveal="">
-          <div><h3>Be the first to set up shop.</h3>
-          <p>Share what you make with students on campus.</p>
-          <button type="button" className="marketPrimary" onClick={listBusiness}>List a business <span aria-hidden="true"><Icon/></span></button></div>
-          <div className="shopPrints" aria-hidden="true">{['print-room.webp','textile-editorial.jpg','pastry-editorial.jpg'].map(file=><img key={file} alt="" loading="lazy" src={'/images/'+file}/>)}</div>
+          <div><h3>{services?'Share a skill on campus.':'Be the first to set up shop.'}</h3>
+          <p>{services?'Offer tutoring, photography or design. Your service will appear here.':'Share what you make with students on campus.'}</p>
+          <button type="button" className="marketPrimary" onClick={listBusiness}>{services?'Offer a service':'List a business'} <span aria-hidden="true"><Icon/></span></button></div>
+          <div className="shopPrints" aria-hidden="true">{(services?['print-room.webp','studio.webp']:['print-room.webp','textile-editorial.jpg','pastry-editorial.jpg']).map(file=><img key={file} alt="" loading="lazy" src={'/images/'+file}/>)}</div>
       </section>}
       {Boolean(catalog?.pickups.length) && <section className="weekStrip"><h2>This week on campus</h2>{catalog.pickups.map(p=>
         <div className="pickupRow" key={p._id}>

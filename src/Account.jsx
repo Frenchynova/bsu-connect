@@ -8,6 +8,22 @@ import {displayName,ProfileAvatar,ProfileCoverImage,ProfileEditor} from './Profi
 import {passAddress} from './SharedPass';
 import PageCanvas from './PageCanvas';
 
+function BusinessHandle({user}){
+  const [result,setResult]=useState('');
+  async function copy(){
+    try{await navigator.clipboard.writeText('@'+user);setResult('copied');}
+    catch{setResult('manual');}
+  }
+  return <div className="businessHandle">
+    <button type="button" className="back" onClick={copy}>
+      <Icon name={result==='copied'?'check':'copy'}/> Copy my username
+    </button>
+    {result==='manual' && <input aria-label="Your username" value={'@'+user} readOnly onFocus={e=>e.target.select()}/>}
+    <small role="status">{result==='copied'?'Copied. Send it privately to the shop owner.':
+      result==='manual'?'Select and copy your username above.':'Share it privately to join a shop as a co-owner.'}</small>
+  </div>;
+}
+
 function Security({hasCode,logout,google}){
   const [code,setCode]=useState('');
   const [issued,setIssued]=useState(hasCode);
@@ -134,8 +150,18 @@ export default function Account({user,logout}){
     <div className="studentDesk">
       <CampusDesk data={data} profile={identity}/>
       <section id="profile-shops" tabIndex={-1}><h2>My businesses</h2>
-        {data.shops.map(s=><a className="deskRow" key={s.id} href={'/?shop='+s.id}>{displayText(s.name)} <Icon/></a>)}
-        <a className="back" href="/?new=1">+ List a business</a></section>
+        <div className="businessOrders">
+          <a href="/account?view=orders">My orders <Icon name="right"/></a>
+          {data.shops.length>0 && <a href="/account?view=orders&tab=received">Incoming orders
+            {data.pendingOrders>0 && <span>{data.pendingOrders} pending</span>} <Icon name="right"/>
+          </a>}
+        </div>
+        {data.shops.map(s=><a className="deskRow businessRow" key={s.id} href={'/?shop='+encodeURIComponent(s.id)}>
+          <span>{displayText(s.name)}</span><small>{s.isCoOwner?'Co-owner':'Owner'}</small><Icon/>
+        </a>)}
+        <a className="back" href="/?new=1"><Icon name="plus"/> List a business</a>
+        <BusinessHandle user={user}/>
+      </section>
       <section id="saved-finds" tabIndex={-1}><h2>Saved products</h2>{data.saved.length ? data.saved.map(p=><div className="savedRow" key={p._id}>
         <div className="savedInfo">
           {p.hasPhoto && <img src={'/api/products/'+p._id+'/image'} alt=""/>}

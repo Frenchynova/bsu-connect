@@ -42,7 +42,7 @@ export function ShopLink({id}){
   </>;
 }
 
-export function StockTools({product:p,featured,edit,manage,remove,busy,full}){
+export function StockTools({product:p,service,featured,edit,manage,remove,busy,full}){
   const archived=p.availability==='Archived';
   const [expanded,setExpanded]=useState(false);
   const extras=<>
@@ -60,7 +60,7 @@ export function StockTools({product:p,featured,edit,manage,remove,busy,full}){
           {stock.map(value=><option key={value}>{value}</option>)}
         </select>
       </label>
-      <button type="button" className="plain editItem" disabled={busy} onClick={()=>edit(p._id)}>Edit product</button>
+      <button type="button" className="plain editItem" disabled={busy} onClick={()=>edit(p._id)}>Edit {service?'service':'product'}</button>
     </>}
     {!full && <button type="button" className="itemMore" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
       {expanded?'Less':'More'}<span className="srOnly"> options for {p.name}</span>
@@ -72,19 +72,21 @@ export function StockTools({product:p,featured,edit,manage,remove,busy,full}){
 export function ShopShelf({products,shop,owner,address,tools,save,busy,add,back}){
   const [search,setSearch]=useState('');
   const [status,setStatus]=useState('');
+  const service=shop.category==='Services';
+  const term=service?'service':'product';
   const filter=search.trim().toLowerCase();
   const shown=products.filter(p=>(!status || p.availability===status) &&
     (!filter || (p.name+' '+p.description).toLowerCase().includes(filter)));
   return <section className="shopShelf" aria-labelledby="shop-products">
     <div className="shelfTop">
-      <h2 id="shop-products" tabIndex={-1}>Products <span>{products.length}</span></h2>
+      <h2 id="shop-products" tabIndex={-1}>{service?'Services':'Products'} <span>{products.length}</span></h2>
       {owner && products.length>0 && <button type="button" className="marketPrimary" onClick={add} disabled={busy}>
-        <Icon name="plus"/>Add product
+        <Icon name="plus"/>Add {term}
       </button>}
     </div>
     {products.length>0 && (owner || products.length>4) &&
       <div className="shopFilter" role="search" aria-label="Search this shop">
-        <input type="search" placeholder="Find a product" aria-label="Find a product" value={search} onChange={e=>setSearch(e.target.value)}/>
+        <input type="search" placeholder={'Find a '+term} aria-label={'Find a '+term} value={search} onChange={e=>setSearch(e.target.value)}/>
         <label className="filterChoice"><select aria-label="Filter by stock" value={status} onChange={e=>setStatus(e.target.value)}>
           <option value="">All stock</option>
           {stock.filter(s=>owner || s!=='Archived').map(s=>
@@ -115,11 +117,11 @@ export function ShopShelf({products,shop,owner,address,tools,save,busy,add,back}
         </article>;
       })}
     </div>:products.length?<div className="marketEmpty marketEmptyCompact">
-      <p role="status">No matching products.</p>
+      <p role="status">No matching {term}s.</p>
       <button type="button" className="plain" onClick={()=>{setSearch('');setStatus('');}}>Clear filters</button>
     </div>:<div className="marketEmpty">
-      <h3>{owner?'Your shelf is ready':'No products listed yet'}</h3>
-      {owner?<button className="marketPrimary" type="button" onClick={add}>Add your first product</button>
+      <h3>{owner?'Your shelf is ready':'No '+term+'s listed yet'}</h3>
+      {owner?<button className="marketPrimary" type="button" onClick={add}>Add your first {term}</button>
         :<button type="button" className="plain" onClick={back}>Return to marketplace <Icon/></button>}
     </div>}
   </section>;

@@ -40,7 +40,7 @@ function fieldSheet(){
     }
     for(let i=0;i<=68;i++){let x=40+i*20;c.fillRect(x,h-18,1,i%5?5:10);}
     c.fillStyle=scenePalette.ink;c.font='bold 52px Arial';c.fillText('Outings',52,h-68);
-    c.font='20px monospace';c.fillText('CLIP  /  RAK',54,h-37);
+    c.font='20px monospace';c.fillText('Konnekt  /  RAK',54,h-37);
     c.textAlign='right';c.fillText('SCHEMATIC',w-42,h-39);
     const x=w-85,y=h-125;c.beginPath();c.moveTo(x,y-45);c.lineTo(x-13,y+12);c.lineTo(x,y+3);c.fill();
     c.beginPath();c.moveTo(x,y-45);c.lineTo(x+13,y+12);c.lineTo(x,y+3);c.closePath();c.stroke();
@@ -75,7 +75,7 @@ export function makeAtlas(canvas,items,notify,activate){
   const chart=mesh(new T.PlaneGeometry(width,depth),new T.MeshStandardMaterial({map:sheet,color:'#f7f5ee',roughness:.98}),0,.072,0);chart.rotation.x=-Math.PI/2;
   // Each ridge is a set of closed die-cut sheets, narrowing toward an off-centre summit.
   function ridge(cx,cz,rx,rz,layers,twist){
-    const colors=['#522521','#79241f','#b62821','#d3503e','#df9583',scenePalette.panel,scenePalette.kraft];
+    const colors=['#143957','#18597c','#22668b','#549ec8','#99d3f3',scenePalette.panel,scenePalette.kraft];
     for(let level=0;level<layers;level++){
       const t=level/layers,shape=new T.Shape();
       for(let i=0;i<=128;i++){

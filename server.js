@@ -91,7 +91,7 @@ async function startSession(res, handle, remember=true, passwordVersion=0) {
   await store.add('sessions', { _id: tokenHash(token), handle, passwordVersion, expires: new Date(Date.now() + maxAge) });
   res.cookie('bsu_session', token, remember ? {...cookie,maxAge} : cookie);
 }
-app.get('/api/me', (req, res) => res.json({ user: req.user || null, googleEnabled, demo, needsProfile: needsProfile(req.account), ...(access.domain ? {campusOnly:true} : {}) }));
+app.get('/api/me', (req, res) => res.json({ user: req.user || null, ...(req.account && {identity:passSummary(req.account)}), googleEnabled, demo, needsProfile: needsProfile(req.account), ...(access.domain ? {campusOnly:true} : {}) }));
 const stateCookie = { httpOnly: true, sameSite: 'lax', path: '/api/google', secure: access.secure };
 app.get('/api/google/start', (req, res) => {
   if (!googleEnabled) fail(503, 'Google sign-in requires project credentials.');
@@ -195,10 +195,21 @@ app.post('/api/auth/:action', async (req, res) => {
 function listing(row) {
   return { id: String(row._id), name: row.name, category: row.category, description: row.description, coverProduct:row.coverProduct,cover:row.cover,story:row.story,contact: row.contact || null, owner: row.owner || null };
 }
+const shopHandles = shop => [shop.owner, ...(shop.coOwners || [])].filter(Boolean);
+function canManage(shop, user) {
+  return Boolean(shop && user && (shop.owner === user || shop.coOwners?.includes(user)));
+}
 function shopSummary(shop, products, owners, viewer) {
   const photos = products.filter(product => product.hasPhoto && availability(product) !== 'Archived');
+  const manager = canManage(shop, viewer);
+  const team = shop.coOwners || [];
+  // Managers need handles to revoke access. Other students see only shared passes.
+  const coOwners = team.map(handle => ({ handle, pass: visiblePassSummary(owners.get(handle), viewer) }))
+    .filter(member => manager || member.pass);
   return {
     ...listing(shop),
+    canManage: manager, coOwnerCount: team.length, coOwners,
+    ...(manager && {revision: shop.revision ?? 0}),
     coverProduct: photos.find(product => product._id === shop.coverProduct)?._id || null,
     latestPhoto: photos[0]?._id || null,
     ownerPass: visiblePassSummary(owners.get(shop.owner), viewer),
@@ -213,11 +224,11 @@ app.get('/api/listings', async (req, res) => {
   const [shops, products] = await Promise.all([store.find('listings'), store.find('products', {}, { photo: 0 })]);
   const [bookmarks, owners] = req.user ? await Promise.all([
     store.find('bookmarks', {user:req.user}),
-    passAccounts(shops.map(shop => shop.owner).filter(Boolean)),
+    passAccounts(shops.flatMap(shopHandles)),
   ]) : [[], new Map()];
   const marks = new Set(bookmarks.map(b=>b.product));
-  const shopOwners = new Map(shops.map(shop=>[shop._id, shop.owner]));
-  const owns = p => Boolean(req.user && req.user === shopOwners.get(p.shop));
+  const managed = new Set(shops.filter(shop => canManage(shop, req.user)).map(shop => shop._id));
+  const owns = p => managed.has(p.shop);
   const summaries = products.filter(p=>availability(p)!=='Archived' || owns(p) || marks.has(p._id))
     .map(p=>productSummary(p, marks.has(p._id), owns(p)));
   const byShop = Map.groupBy(summaries.sort(newest), p => p.shop);
@@ -235,13 +246,13 @@ app.get('/api/listings/detail', async (req, res) => {
     linkedProduct ? [linkedProduct] : store.find('products', {
       shop: shop._id, ...(productId ? { _id: productId } : {}),
     }, { photo: 0 }),
-    req.user && shop.owner ? passAccounts([shop.owner]) : new Map(),
+    req.user ? passAccounts(shopHandles(shop)) : new Map(),
   ]);
   const bookmarks = req.user && products.length ? await store.find('bookmarks', {
     user: req.user, product: { $in: products.map(p=>p._id) },
   }) : [];
   const marks = new Set(bookmarks.map(b=>b.product));
-  const owner = Boolean(req.user && req.user === shop.owner);
+  const owner = canManage(shop, req.user);
   const visible = products.sort(newest)
     .filter(p=>availability(p)!=='Archived' || owner || (p._id === productId && marks.has(p._id)))
     .map(p=>productSummary(p, marks.has(p._id), owner));
@@ -257,7 +268,7 @@ app.get('/api/listings/catalog', async (req, res) => {
   const productCard = ({ seller, ...product }) => ({
     _id: product._id, shop: product.shop, name: product.name, price: product.price,
     availability: availability(product), hasPhoto: Boolean(product.hasPhoto), alt: product.alt,
-    sellerName: seller.name,
+    sellerName: seller.name, category:seller.category,
   });
   const payload = { categories, demo };
   if (result.sellers) payload.sellers = { ...result.sellers, items: result.sellers.items.map(sellerCard) };
@@ -299,35 +310,57 @@ app.post(['/api/listings', '/api/listings/:id/edit'], async (req, res) => {
     }
   }
   if (req.params.id) {
-    const row = await store.get('listings', req.params.id);
-    if (row?.owner !== owner) fail(403, 'Only the owner can edit this business.');
+    const row = await managedBusiness(req);
+    if (req.body.revision !== undefined && req.body.revision !== (row.revision ?? 0)) {
+      fail(409, 'Business changed. Refresh before editing again.');
+    }
     if(!await store.revise('listings',row,fields))fail(409,'Business changed. Refresh and retry.');
     return res.json(listing({...row, ...fields}));
   }
   const row = await store.add('listings', { owner, ...fields, created: now() });
   res.status(201).json(listing(row));
 });
-async function ownedBusiness(req) {
-  const owner = signed(req);
+async function managedBusiness(req) {
+  const user = signed(req);
   const shop = await store.get('listings',req.params.id);
   if (!shop) fail(404,'Business unavailable.');
-  if (shop.owner !== owner) fail(403,'Only the business owner can do this.');
+  if (!canManage(shop, user)) fail(403,'Only the shop team can do this.');
   return shop;
 }
+app.post('/api/listings/:id/coowners', async (req,res) => {
+  const shop = await managedBusiness(req);
+  const {action, handle} = req.body || {};
+  const team = shop.coOwners || [];
+  if (action !== 'leave' && shop.owner !== req.user) fail(403, 'Only the owner can manage co-owners.');
+  if (!['add','remove','leave'].includes(action)) fail(400, 'Choose a team action.');
+  const target = action === 'leave' ? req.user : field(handle, 27, 'username').replace(/^@/, '').toLowerCase();
+  if (!/^(?:[a-z0-9_]{3,24}|g\.[a-f0-9]{24})$/.test(target)) fail(400, 'Enter the exact username.');
+  if (target === shop.owner) fail(400, 'The owner cannot be added or removed.');
+  if (action === 'add') {
+    if (team.includes(target)) fail(409, 'This student is already a co-owner.');
+    if (team.length >= 5) fail(400, 'You can add up to five co-owners.');
+    const [account] = await store.find('users', {_id:target}, {provider:1, campusDomain:1});
+    if (!account || !campusMember(account,access.domain)) fail(404, 'Check the username and try again.');
+  } else if (!team.includes(target)) fail(404, 'Co-owner unavailable.');
+  const coOwners = action === 'add' ? [...team,target] : team.filter(member => member !== target);
+  if (!await store.revise('listings',shop,{coOwners})) fail(409, 'Shop changed. Refresh and retry.');
+  res.json({ok:true});
+});
 app.post('/api/listings/:id/delete', async (req,res) => {
-  const shop = await ownedBusiness(req);
+  const shop = await managedBusiness(req);
+  if (shop.owner !== req.user) fail(403, 'Only the owner can delete a business.');
   if (!await store.deleteBusiness(shop._id,req.user)) fail(404,'Business unavailable.');
   res.json({ok:true});
 });
 app.post('/api/listings/:id/products/:product/delete', async (req,res) => {
-  const shop = await ownedBusiness(req);
+  const shop = await managedBusiness(req);
   if (!await store.deleteProduct(shop._id,req.params.product)) fail(404,'Product unavailable.');
   res.json({ok:true});
 });
 const stockOptions=['Available','Sold out','Archived'];
 // Shelf controls only change stock or the shop cover. They never resubmit a product form.
 app.post('/api/listings/:id/products/:product/manage', async (req,res) => {
-  const shop=await ownedBusiness(req);
+  const shop=await managedBusiness(req);
   const id=req.params.product;
   const [item]=await store.find('products',{_id:id,shop:shop._id},{photo:0});
   if(!item)fail(404,'Product unavailable.');
@@ -359,11 +392,11 @@ app.get('/api/products/:id/image', async (req,res) => {
   const product = await store.get('products',req.params.id);
   if (!product?.photo) fail(404,'Image unavailable.');
   const shop = await store.get('listings', product.shop);
-  if (!shop || (availability(product)==='Archived' && (!req.user || shop.owner!==req.user))) fail(404, 'Image unavailable.');
+  if (!shop || (availability(product)==='Archived' && !canManage(shop,req.user))) fail(404, 'Image unavailable.');
   res.type('image/webp').send(Buffer.from(product.photo, 'base64'));
 });
 app.post(['/api/listings/:id/products','/api/listings/:id/products/:product/edit'], async (req, res) => {
-  const shop = await ownedBusiness(req);
+  const shop = await managedBusiness(req);
   const { name, description, price } = req.body || {};
   const previous = req.params.product && await store.get('products',req.params.product);
   if (req.params.product && previous?.shop !== shop._id) fail(404,'Product unavailable.');
@@ -402,6 +435,8 @@ app.post(['/api/listings/:id/products','/api/listings/:id/products/:product/edit
     fields.hasPhoto = true;
   }
   if (fields.hasPhoto ?? previous?.hasPhoto) fields.alt = field(req.body.alt,180,'photo description');
+  // Image processing can finish after the owner has revoked a teammate's access.
+  if (shop.owner !== req.user) await managedBusiness(req);
   if (previous) {
     if (!await store.revise('products',previous,fields)) fail(409,'Product changed. Refresh and retry.');
     if (fields.hasPhoto===false || fields.availability==='Archived') await store.clearCover(shop._id,previous._id);
@@ -434,6 +469,105 @@ app.post('/api/products/:id/bookmark', async (req,res) => {
   res.json({saved:req.body.saved});
 });
 
+// Order terms are snapshots. Access, contact links and availability follow the current shop.
+function orderAvailability(shop, item) {
+  if (!shop?.owner || !item || item.shop !== shop._id) return 'Unavailable';
+  return item.moderated ? 'Archived' : availability(item);
+}
+async function orderViews(orders,user) {
+  if (!orders.length) return [];
+  const ids = key => ({$in:[...new Set(orders.map(row=>row[key]))]});
+  const [shops,items,accounts] = await Promise.all([
+    store.find('listings',{_id:ids('shop')},{owner:1,coOwners:1,contact:1}),
+    store.find('products',{_id:ids('product')},{shop:1,availability:1,moderated:1}),
+    passAccounts(orders.map(row=>row.buyer)),
+  ]);
+  const byShop = new Map(shops.map(shop=>[shop._id,shop]));
+  const byItem = new Map(items.map(item=>[item._id,item]));
+  return orders.flatMap(row => {
+    const shop = byShop.get(row.shop);
+    const buyer = row.buyer === user;
+    const seller = !buyer && canManage(shop,user);
+    if (!buyer && !seller) return [];
+    const stock = orderAvailability(shop,byItem.get(row.product));
+    const buyerPass = visiblePassSummary(accounts.get(row.buyer),user);
+    const pending = row.status === 'pending', approved = row.status === 'approved';
+    return [{
+      id:row._id, shop:row.shop, shopName:row.shopName, product:row.product, productName:row.productName,
+      price:row.price, quantity:row.quantity, note:row.note, created:row.created, updated:row.updated,
+      status:row.status, cancelledBy:row.cancelledBy, contact:shop?.contact || null, buyer:row.buyer,
+      buyerName:buyerPass?.display || passDisplay(null,row.buyer), buyerPass,
+      availability:stock, shopAvailable:Boolean(shop), productAvailable:stock==='Available' || stock==='Sold out',
+      canApprove:seller && pending && stock==='Available', canDecline:seller && pending,
+      canCancel:(buyer && pending) || (seller && approved), canComplete:seller && approved,
+    }];
+  });
+}
+app.post('/api/listings/:id/products/:product/orders', async (req,res) => {
+  const buyer = signed(req);
+  const {quantity,note='',revision} = req.body || {};
+  if (!Number.isInteger(quantity) || quantity<1 || quantity>99) fail(400,'Choose a quantity from 1 to 99.');
+  if (typeof note!=='string' || note.trim().length>300) fail(400,'Use up to 300 characters for the note.');
+  const [shop,[item]] = await Promise.all([
+    store.get('listings',req.params.id),
+    store.find('products',{_id:req.params.product,shop:req.params.id},{photo:0}),
+  ]);
+  if (canManage(shop,buyer)) fail(403,'You cannot order from your own shop.');
+  const stock = orderAvailability(shop,item);
+  if (stock==='Sold out') fail(409,'This item has sold out.');
+  if (stock!=='Available') fail(404,'This item is unavailable.');
+  if (revision!==undefined && revision!==(item.revision ?? 0)) fail(409,'This listing changed. Refresh to see the latest details.');
+  const created = now();
+  const order = await store.requestOrder({
+    buyer, shop:shop._id, shopName:shop.name, product:item._id, productName:item.name,
+    price:item.price, quantity, note:note.trim(), created, updated:created,
+  });
+  if (!order) fail(409,'You already have an open request for this item. Check your orders.');
+  const [view] = await orderViews([order],buyer);
+  if (view.availability!=='Available') {
+    // A simultaneous deletion may have missed an order that was still being inserted.
+    await store.changeOrder(order,{status:'cancelled',cancelledBy:'shop-removed',updated:now()});
+    fail(409,'This listing is no longer available.');
+  }
+  privateResponse(res).status(201).json(view);
+});
+app.get('/api/orders', async (req,res) => {
+  const user = signed(req);
+  const [sent,shops] = await Promise.all([store.find('orders',{buyer:user}),store.managedShops(user)]);
+  const incoming = shops.length ? await store.find('orders',{shop:{$in:shops.map(shop=>shop._id)}}) : [];
+  const rows = [...sent,...incoming.filter(order=>order.buyer!==user)].sort(newest);
+  const orders = await orderViews(rows,user);
+  const received = orders.filter(order=>order.buyer!==user);
+  privateResponse(res).json({
+    sent:orders.filter(order=>order.buyer===user),received,
+    pendingCount:received.filter(order=>order.status==='pending').length,
+  });
+});
+const orderActions = {
+  approve:['canApprove','approved'], decline:['canDecline','declined'],
+  cancel:['canCancel','cancelled'], complete:['canComplete','completed'],
+};
+app.post('/api/orders/:id', async (req,res) => {
+  const user = signed(req), action = req.body?.action;
+  if (typeof action!=='string' || !Object.hasOwn(orderActions,action)) fail(400,'Choose an order action.');
+  const order = await store.get('orders',req.params.id);
+  if (!order) fail(404,'Order unavailable.');
+  const [view] = await orderViews([order],user);
+  if (!view) fail(404,'Order unavailable.');
+  const [permission,status] = orderActions[action];
+  if (!view[permission]) {
+    if (order.buyer===user && action!=='cancel') fail(403,'Only the shop team can do this.');
+    if (action==='approve' && view.canDecline) fail(409,'Only an available item can be approved.');
+    fail(409,'This action is unavailable. Refresh your orders.');
+  }
+  const changes = {status,updated:now()};
+  if (status==='cancelled') changes.cancelledBy = order.buyer===user ? 'buyer' : 'seller';
+  if (!await store.changeOrder(order,changes)) fail(409,'This order changed. Refresh your orders.');
+  const [updated] = await orderViews([{...order,...changes}],user);
+  if (!updated) fail(404,'Order unavailable.');
+  privateResponse(res).json(updated);
+});
+
 async function roster(g){
   return g.roster || [...new Set([g.owner,...(await store.find('members',{group:g._id})).map(m=>m.user)])];
 }
@@ -447,15 +581,16 @@ const groupInfo=(group,user)=>({id:group._id,name:group.name,isOwner:group.owner
 app.get('/api/desk',async(req,res)=>{
   const user=signed(req);
   const [own,marks,groups]=await Promise.all([
-    store.find('listings',{owner:user},{name:1,created:1}),
+    store.managedShops(user),
     store.find('bookmarks',{user},{product:1}),
     store.memberGroups(user),
   ]);
   const group={$in:groups.map(g=>g._id)};
-  const [products,plans,declined]=await Promise.all([
+  const [products,plans,declined,pendingOrders]=await Promise.all([
     store.find('products',{_id:{$in:marks.map(m=>m.product)}},{photo:0}),
     store.find('outings',{group},{activity:0,note:0}),
     store.find('rsvps',{group,user,answer:'Declined'},{outing:1}),
+    store.pendingOrders(own.map(shop=>shop._id),user),
   ]);
   const shopNames=new Map((await store.find('listings',{_id:{$in:products.map(p=>p.shop)}},{name:1})).map(s=>[s._id,s.name]));
   const ignored=new Set(declined.map(r=>r.outing));
@@ -463,8 +598,9 @@ app.get('/api/desk',async(req,res)=>{
   const next=plans.filter(p=>!p.pollOpen && !p.cancelled && !ignored.has(p._id) && Date.parse(p.time)>time)
     .sort((a,b)=>Date.parse(a.time)-Date.parse(b.time))[0];
   privateResponse(res).json({
+    pendingOrders,
     groups:groups.sort(newest).map(g=>groupInfo(g,user)),
-    shops:own.sort(newest).map(s=>({id:s._id,name:s.name})),
+    shops:own.sort(newest).map(s=>({id:s._id,name:s.name,isCoOwner:s.owner!==user})),
     saved:products.filter(p=>shopNames.has(p.shop)).sort(newest).map(p=>({
       _id:p._id,shop:p.shop,name:p.name,price:p.price,availability:availability(p),
       stockChanged:p.stockChanged,hasPhoto:p.hasPhoto && availability(p)!=='Archived',shopName:shopNames.get(p.shop)
@@ -905,7 +1041,7 @@ async function canvasTarget(req, write = false) {
   } else if (type === 'shop') {
     const shop = await store.get('listings', id);
     if (!shop) fail(404, 'Shop unavailable.');
-    if (write && shop.owner !== owner) fail(403, 'Only the shop owner can edit this canvas.');
+    if (write && !canManage(shop,owner)) fail(403, 'Only the shop team can edit this canvas.');
   } else {
     fail(404, 'Canvas unavailable.');
   }
@@ -999,6 +1135,8 @@ app.post('/api/canvas/:type/:id', async (req, res) => {
   if (!Number.isSafeInteger(revision) || revision < 0) fail(400, 'Reload this canvas before saving.');
   if (revision !== (current?.revision || 0)) fail(409, 'This canvas changed. Reload it before saving again.');
   const fields = await canvasChanges(req.body, current);
+  // Recheck after the upload, before committing background or sticker changes.
+  if (req.params.type === 'shop') await managedBusiness(req);
   if (current) {
     if (!await store.revise('canvases', current, fields)) fail(409, 'This canvas changed. Reload it before saving again.');
   } else {

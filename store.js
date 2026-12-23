@@ -19,6 +19,14 @@ export async function openStore(demo) {
     await db.collection('groups').createIndex({ roster: 1 });
     await db.collection('groups').createIndex({ owner: 1, roster: 1 });
     await db.collection('members').createIndex({ user: 1 });
+    await db.collection('listings').createIndex({ owner: 1 });
+    await db.collection('listings').createIndex({ coOwners: 1 });
+    await db.collection('orders').createIndexes([
+      {key:{buyer:1,created:-1},name:'orders_sent'},
+      {key:{shop:1,status:1},name:'orders_received'},
+      // A buyer can order again when the previous request is closed.
+      {key:{buyer:1,product:1},name:'orders_one_active',unique:true,partialFilterExpression:{active:true}},
+    ]);
   }
   const tables = new Map();
   function table(name) {
@@ -48,8 +56,14 @@ export async function openStore(demo) {
     return count;
   }
   async function changeWhere(name, query, fields, options) {
-    if (db) return db.collection(name).updateMany(query,{ $set:fields },options);
-    for (const row of table(name).values()) if (matches(row,query)) Object.assign(row,fields);
+    if (db) return (await db.collection(name).updateMany(query,{ $set:fields },options)).modifiedCount;
+    let count = 0;
+    for (const [id,row] of table(name)) {
+      if (!matches(row,query)) continue;
+      table(name).set(id,{...row,...fields});
+      count++;
+    }
+    return count;
   }
   async function detachProducts(ids, options) {
     if (!ids.length) return;
@@ -76,6 +90,9 @@ export async function openStore(demo) {
     deleteBusiness(shop, owner) {
       return cascade(async options => {
         if (!await removeWhere('listings', {_id:shop,owner}, options)) return false;
+        await changeWhere('orders',{shop,active:true},{
+          status:'cancelled',active:false,cancelledBy:'shop-removed',updated:new Date().toISOString(),
+        },options);
         const products = await rows('products',{shop},{_id:1},options);
         await removeWhere('products',{shop},options);
         await removeWhere('canvases',{_id:'shop:'+shop},options);
@@ -107,6 +124,26 @@ export async function openStore(demo) {
       return db ? db.collection(name).findOne({ _id: id }) : table(name).get(id);
     },
     find: rows,
+    async managedShops(user) {
+      if (db) return rows('listings', { $or: [{ owner: user }, { coOwners: user }] }, {name:1,owner:1,created:1});
+      return [...table('listings').values()].filter(shop => shop.owner === user || shop.coOwners?.includes(user));
+    },
+    async requestOrder(fields) {
+      if (!db && [...table('orders').values()].some(row =>
+        row.active && row.buyer === fields.buyer && row.product === fields.product)) return null;
+      try { return await this.add('orders',{...fields,status:'pending',active:true}); }
+      catch (err) { if (err.code === 11000) return null; throw err; }
+    },
+    changeOrder(order, changes) {
+      // The original status is a write condition so two decisions cannot both succeed.
+      return changeWhere('orders',{_id:order._id,status:order.status},{...changes,active:changes.status==='approved'});
+    },
+    async pendingOrders(shops,user) {
+      if (!shops.length) return 0;
+      const query = {shop:{$in:shops},status:'pending'};
+      if (db) return db.collection('orders').countDocuments({...query,buyer:{$ne:user}});
+      return (await rows('orders',query)).filter(row=>row.buyer!==user).length;
+    },
     async browseCatalog(input) {
       return browseCatalog(db, table, input);
     },

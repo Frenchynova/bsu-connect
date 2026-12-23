@@ -76,7 +76,7 @@ export default function CounterScene({items}) {
 
   return <section className="tripBoard" aria-labelledby="scene-title">
     <div className="tripIntro">
-      <div className="ticketTop"><span>CLIP / RAK</span><span>{current.kind?'Up next':'Private groups'}</span></div>
+      <div className="ticketTop"><span>Konnekt / RAK</span><span>{current.kind?'Up next':'Private groups'}</span></div>
       <h1 id="scene-title">Outings</h1>
       <div className="tripSelection" aria-live="polite">
         <small>{displayText(current.meta) || ['Make a plan with friends.', 'Already have an invite?', 'Catch up on your plans.'][selected]}</small>

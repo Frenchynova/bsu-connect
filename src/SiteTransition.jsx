@@ -2,11 +2,11 @@ import React,{useEffect,useState} from 'react';
 
 // Uncover the page when it's ready. Never trap a visitor behind a sound choice.
 export function Arrival({ready}) {
-  const [visible,setVisible]=useState(()=>!sessionStorage.getItem('clip-entered'));
+  const [visible,setVisible]=useState(()=>!sessionStorage.getItem('konnekt-entered'));
   const [leaving,setLeaving]=useState(false);
   useEffect(()=>{
     if(!visible)return;
-    sessionStorage.setItem('clip-entered','1');
+    sessionStorage.setItem('konnekt-entered','1');
     const timer=setTimeout(()=>setLeaving(true),ready?100:1300);
     return ()=>clearTimeout(timer);
   },[visible,ready]);
@@ -16,12 +16,12 @@ export function Arrival({ready}) {
     return ()=>clearTimeout(timer);
   },[leaving]);
   return visible && <div className="siteArrival" aria-hidden="true" data-leaving={leaving}>
-    <div className="arrivalLockup"><i className="archMark"/>CLIP.</div>
+    <div className="arrivalLockup"><img src="/images/konnekt-light.png" alt="Konnekt"/></div>
   </div>;
 }
 
 export function RouteLoading({label='Opening this page…'}){
-  return <div className="routeLoading" role="status"><i className="archMark arrivalMark" aria-hidden="true"/>{label}</div>;
+  return <div className="routeLoading" role="status"><span className="kWord" aria-hidden="true"/>{label}</div>;
 }
 
 export function useReveals(enabled){

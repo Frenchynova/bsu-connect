@@ -2,7 +2,7 @@ import React,{useId,useRef,useState} from 'react';
 
 const consequences={
   product:'The photo, listing and saved copies will be removed. To hide it temporarily, choose Archived in Edit product.',
-  business:'All products, photos, saved listings and the shop canvas will be removed.',
+  business:'Open orders will be cancelled. All products, photos, saved listings and the shop canvas will be removed.',
   group:'Everyone will lose access to this group, its plans, polls and invites.',
 };
 

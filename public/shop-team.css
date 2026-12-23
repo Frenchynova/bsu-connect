@@ -1,0 +1,60 @@
+/* Shared shop management and the storefront's team portraits. */
+.shopTeam,.teamFaces,.teamTitle,.teamDialog li,.teamActions,.businessRow,.businessHandle .back{
+  display:flex;align-items:center;gap:9px
+}
+.shopTeam{flex-wrap:wrap;margin-block:12px 8px;gap:4px 8px;overflow-wrap:anywhere}
+.shopTeam .studentPassLink,.teamDialog .studentPassLink{padding-inline:0;color:inherit}
+.shopTeam .studentPassName,.teamDialog .studentPassName{padding-inline:0}
+.shopTeam .studentPassLink .profileSeal,.teamDialog .studentPassLink .profileSeal,.teamFaces .profileSeal{
+  width:40px;height:40px;display:grid;place-items:center;outline:0;border:0;border-radius:50%;
+  font:400 1.4rem/1 var(--k-display);background:var(--accent);color:var(--k-on-accent)
+}
+.teamFaces{gap:0;border-radius:80px;padding:2px;background:var(--k-surface);border:1px solid var(--line)}
+.teamFaces :is(a,.teamPrivate,button){
+  display:grid;place-items:center;width:44px;height:44px;min-height:44px;border:0;padding:0;border-radius:50%;margin:0
+}
+.shopTeam .teamFaces button,.teamFaces .teamPrivate .profileSeal{background:var(--k-tint);color:var(--ink)}
+.shopTeam button.teamOpen{
+  color:var(--ink);border:0;background:transparent;min-height:44px;padding:4px;
+  margin:0;font:inherit;text-decoration:underline;text-underline-offset:4px
+}
+.teamFaces a:hover .profileSeal,.teamFaces button:hover{outline:2px solid var(--accent);outline-offset:1px}
+.shopTeam .teamOpen:hover,.teamDialog .studentPassLink:hover{color:var(--accent)}
+
+body:has(.teamDialog[open]){overflow:hidden}
+main[data-page] .teamDialog{
+  margin:auto;padding:0 clamp(16px,5vw,28px) 24px;width:min(460px,calc(100vw - 24px));max-width:100%;
+  max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:24px;border:1px solid var(--line);
+  background:var(--k-surface);color:var(--ink);font:400 1rem/1.45 var(--ui);overflow-wrap:anywhere
+}
+.teamDialog::backdrop{background:#071d2b91}
+.teamDialog .teamTitle{position:sticky;top:0;z-index:1;justify-content:space-between;background:inherit;padding:14px 0 5px}
+main[data-page] .teamTitle h2{margin:0;font:400 clamp(1.7rem,7vw,2.3rem)/1.1 var(--k-display);letter-spacing:normal;color:inherit}
+.teamDialog .teamShopName{margin-top:0;color:var(--accent)}
+.teamDialog ul{padding:0;list-style:none}
+.teamDialog li{flex-wrap:wrap;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.teamDialog li>div{flex:1 1 138px;min-width:0}
+.teamDialog small,.businessHandle small{display:block;line-height:1.5;font-size:.86rem;overflow-wrap:anywhere}
+.teamDialog form{margin-top:16px;padding:16px;border:0;border-radius:16px;background:var(--k-tint)}
+.teamDialog label{display:block}
+.teamDialog form input,.businessHandle input{
+  width:100%;font-size:1rem;padding:10px 12px;margin-block:6px;min-height:46px;border:1px solid var(--line);
+  border-radius:12px;background:var(--k-surface);color:var(--ink)
+}
+.teamDialog form button{margin-top:12px}
+.teamActions{flex-wrap:wrap;justify-content:flex-end}
+main[data-page] .teamDialog button{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;
+  border-radius:36px;border:1px solid var(--line);font:inherit;color:var(--ink);background:transparent
+}
+main[data-page] .teamDialog .teamTitle button{width:44px;flex:none;padding:0}
+main[data-page] .teamDialog button.teamPrimary{background:var(--accent);border-color:transparent;color:var(--k-on-accent)}
+main[data-page] .teamDialog button:not(:disabled):hover{background:var(--ink);color:var(--paper)}
+.teamDialog .teamSignIn{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;gap:8px}
+.teamDialog [role=alert],.teamDialog [role=status]{color:var(--ink);padding:10px;background:var(--k-tint);border-radius:12px}
+.businessRow span{flex:1;min-width:0}
+.businessRow small{padding:5px 9px;white-space:nowrap;border-radius:20px;background:var(--k-tint);color:var(--ink);font-weight:400}
+.businessRow svg{flex:none}
+.businessHandle{padding-top:8px;border-top:1px solid var(--line)}
+.businessHandle button.back{gap:7px;padding-inline:0}
+#profile-shops>a.back{gap:5px;min-height:44px}

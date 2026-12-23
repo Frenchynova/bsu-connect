@@ -32,6 +32,19 @@ export default function Spotlight({stories,shopLink,Cover}){
   const count=order.length;
   const shop=stories.find(item=>item.id===order[index]);
   const rotating=count>1 && visible && motion && !paused && !hovered && !focused;
+  function togglePlayback(){
+    if(paused){
+      // If loading photos pushed the story below the fold, bring it back before resuming.
+      const rect=section.current.getBoundingClientRect();
+      if(rect.top>innerHeight*.7 || rect.bottom<innerHeight*.3){
+        section.current.scrollIntoView({block:'center',behavior:'instant'});
+      }
+      setVisible(!document.hidden);
+      setHovered(false);
+      setFocused(false);
+    }
+    setPaused(!paused);
+  }
   function move(step){setIndex(i=>(i+step+count)%count);}
 
   useEffect(()=>{
@@ -63,7 +76,7 @@ export default function Spotlight({stories,shopLink,Cover}){
     const next=[...order.slice(index+1),...order.slice(0,index+1)];
     try{sessionStorage.setItem(rotationKey,JSON.stringify(next));}catch{/* Storage is optional. */}
   },[index,visible,order]);
-  useEffect(()=>{
+  React.useLayoutEffect(()=>{
     if(!rotating)return;
     const timer=setTimeout(()=>move(1),interval);
     return ()=>clearTimeout(timer);
@@ -75,7 +88,7 @@ export default function Spotlight({stories,shopLink,Cover}){
       {count>1 && <div className="storyControls">
         <span>{index+1} / {count}</span>
         <button type="button" aria-label="Previous story" onClick={()=>move(-1)}><Icon name="left"/></button>
-        {motion && <button type="button" aria-label={paused?'Resume stories':'Pause stories'} onClick={()=>setPaused(!paused)}>
+        {motion && <button type="button" aria-label={paused?'Resume stories':'Pause stories'} onClick={togglePlayback}>
           <Icon name={paused?'play':'pause'}/>
         </button>}
         <button type="button" aria-label="Next story" onClick={()=>move(1)}><Icon name="right"/></button>

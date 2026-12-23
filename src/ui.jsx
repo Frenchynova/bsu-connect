@@ -83,7 +83,7 @@ export function Auth({ onUser, mode, setMode, google, campusOnly }) {
   const [recovering,setRecovering]=useState(false);
   const [message,setMessage]=useState('');
   const register=mode==='register';
-  const title=campusOnly?'Campus sign-in':recovering?'Reset password':register?'Join CLIP':'Welcome back';
+  const title=campusOnly?'Campus sign-in':recovering?'Reset password':register?'Join Konnekt':'Welcome back';
   return <div className="auth">
     <h1>{title}<i>.</i></h1>
     {campusOnly && <p>Use your campus Google account.</p>}
@@ -113,7 +113,7 @@ export function Auth({ onUser, mode, setMode, google, campusOnly }) {
     </Form>
     <div className="changeAccess">{recovering
       ? <button className="back" onClick={()=>{setRecovering(false);setShowPassword(false);}}><Icon name="left"/> Back to sign in</button>
-      : <>{register?'Already a member?':'New to CLIP?'} <button className="back" onClick={()=>setMode(register?'login':'register')}>{register?'Sign in':'Create account'}</button></>}
+      : <>{register?'Already a member?':'New to Konnekt?'} <button className="back" onClick={()=>setMode(register?'login':'register')}>{register?'Sign in':'Create account'}</button></>}
     </div>
     </>}
   </div>;

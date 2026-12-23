@@ -1,4 +1,4 @@
 export const scenePalette={
-  espresso:'#b62821', kraft:'#d4d3cd', ink:'#191915',
-  paper:'#f7f5ee', panel:'#e8e6de', rust:'#a32019'
+  espresso:'#22668b', kraft:'#9aceee', ink:'#0d3553',
+  paper:'#eff9ff', panel:'#c0e3f7', rust:'#174e70'
 };

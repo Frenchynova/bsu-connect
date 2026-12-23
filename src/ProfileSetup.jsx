@@ -99,6 +99,7 @@ export function ProfileEditor({profile,user,onSave,cancel,onSkip}){
       if(file!==undefined)changes[key]=file===null?null:await readPhoto(file);
     }
     const updated=await api('profile',changes);
+    window.dispatchEvent(new CustomEvent('konnekt-profile',{detail:updated}));
     onSave(updated);
   }
 

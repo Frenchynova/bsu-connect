@@ -127,10 +127,35 @@ function Upload({label,onChange,disabled}){
   </label>;
 }
 
-export default function PageCanvas({kind,id,editable=false,title='CLIP',children}){
+function ShopModePicker({choose,skip}){
+  const dialog=useRef(null);
+  const label=useId();
+  useEffect(()=>{
+    const node=dialog.current;
+    node.showModal();
+    return ()=>node.close();
+  },[]);
+  return <dialog className="canvasPicker" ref={dialog} aria-labelledby={label}
+    onCancel={event=>{event.preventDefault();skip();}}>
+    <h2 id={label}>Style your shop</h2>
+    <p>You can switch modes anytime.</p>
+    <button type="button" onClick={()=>choose('simple')}>
+      <Icon name="spark"/><span><strong>Simple</strong>Pick a template, font and background.</span><Icon name="right"/>
+    </button>
+    <button type="button" onClick={()=>choose('advanced')}>
+      <Icon name="settings"/><span><strong>Advanced</strong>Arrange stickers, layers and page sections too.</span><Icon name="right"/>
+    </button>
+    <button className="back" type="button" onClick={skip}>Skip for now</button>
+  </dialog>;
+}
+
+export default function PageCanvas({kind,id,editable=false,title='Konnekt',children}){
   const [canvas,setCanvas]=useState(null);
   const [{draft,past,future},dispatch]=useReducer(history,{draft:null,past:[],future:[]});
   const [preview,setPreview]=useState(false);
+  const [mode,setMode]=useState('advanced');
+  const [choosing,setChoosing]=useState(false);
+  const advanced=mode==='advanced';
   const batch=useRef(0);
   const panel=useRef(null);
   const beginGesture=()=>{batch.current++;};
@@ -165,6 +190,15 @@ export default function PageCanvas({kind,id,editable=false,title='CLIP',children
     return ()=>{active=false;};
   },[url,attempt]);
 
+  useEffect(()=>{
+    if(!editable || kind!=='shop' || !canvas)return;
+    const route=new URL(location.href);
+    if(route.searchParams.get('shop')!==id || route.searchParams.get('customize')!=='choose')return;
+    route.searchParams.delete('customize');
+    window.history.replaceState(window.history.state,'',route);
+    setChoosing(true);
+  },[canvas,editable,kind,id]);
+
   // A saved canvas can reorder a shop or profile. Wait for the actual section order.
   const initialSection=useRef(location.hash.slice(1));
   useEffect(()=>{
@@ -174,12 +208,17 @@ export default function PageCanvas({kind,id,editable=false,title='CLIP',children
     if(target?.closest('.canvasPage'))target.scrollIntoView({block:'start',behavior:'instant'});
   },[canvas,error,kind]);
 
-  function start(){
+  function start(choice){
+    setChoosing(false);
+    setMode(choice);
     setNotice('');
     setError('');
     setSelected('');
     setDraft(canvas);
-    requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}));
+    requestAnimationFrame(()=>{
+      heading.current?.focus({preventScroll:true});
+      panel.current?.scrollIntoView({block:'start'});
+    });
   }
   function close(){
     setDraft(null);
@@ -256,7 +295,13 @@ export default function PageCanvas({kind,id,editable=false,title='CLIP',children
     onPointerDownCapture={beginGesture} onKeyDownCapture={beginGesture} aria-labelledby={labelId}>
     <div className="canvasHeading">
       <h2 ref={heading} id={labelId} tabIndex={-1} className={editor?'':'srOnly'}>Canvas</h2>
-      {editable && canvas && !draft && <button ref={trigger} className="plain" type="button" onClick={start}>
+      {editable && canvas && !draft && kind==='shop' && <div className="canvasModes" role="group" aria-label="Design your shop">
+        <button ref={mode==='simple'?trigger:null} type="button" onClick={()=>start('simple')}>Simple</button>
+        <button ref={advanced?trigger:null} type="button" onClick={()=>start('advanced')}>
+          <span className="srOnly">{isCustomized(canvas)?'Edit canvas':'Design canvas'} in </span>Advanced
+        </button>
+      </div>}
+      {editable && canvas && !draft && kind!=='shop' && <button ref={trigger} className="plain" type="button" onClick={()=>start('advanced')}>
         {isCustomized(canvas)?'Edit canvas':'Design canvas'}
       </button>}
       {draft && <div className="canvasTools">
@@ -268,13 +313,21 @@ export default function PageCanvas({kind,id,editable=false,title='CLIP',children
           onClick={()=>setPreview(!preview)}>{preview?'Back to editing':'Preview'}</button>
       </div>}
     </div>
-    {showArtwork && <CanvasSurface canvas={current} title={title} edit={Boolean(draft && !preview)} selected={sticker?.id}
+    {choosing && editable && canvas && <ShopModePicker choose={start} skip={()=>{
+      setChoosing(false);
+      requestAnimationFrame(()=>trigger.current?.focus());
+    }}/>}
+    {kind==='shop' && draft && !preview && <div className="canvasModes" role="group" aria-label="Editing mode">
+      <button type="button" aria-pressed={!advanced} disabled={blocked} onClick={()=>setMode('simple')}>Simple</button>
+      <button type="button" aria-pressed={advanced} disabled={blocked} onClick={()=>setMode('advanced')}>Advanced</button>
+    </div>}
+    {showArtwork && <CanvasSurface canvas={current} title={title} edit={Boolean(draft && advanced && !preview)} selected={sticker?.id}
       onSelect={setSelected} onMove={updateSticker} help={helpId} disabled={blocked}/>}
-    {draft && <form className="canvasEditor" onSubmit={save}>
+    {draft && <form className="canvasEditor" data-mode={mode} onSubmit={save}>
       <fieldset disabled={blocked}>
         {!preview && <>
-        {draft.stickers.length>0 && <p id={helpId} className="canvasHint">Drag, tap to place or use the arrow keys.</p>}
-        {sticker && <div className="canvasSelection">
+        {advanced && draft.stickers.length>0 && <p id={helpId} className="canvasHint">Drag, tap to place or use the arrow keys.</p>}
+        {advanced && sticker && <div className="canvasSelection">
           <label>Sticker size <input type="range" min="6" max="40" value={sticker.size}
             onChange={event=>updateSticker(sticker.id,{size:Number(event.target.value)})}/></label>
           <label>Rotate <input type="range" min="-180" max="180" value={sticker.angle||0}
@@ -296,23 +349,23 @@ export default function PageCanvas({kind,id,editable=false,title='CLIP',children
             <option value="default">Original</option><option value="serif">Gloock</option>
             <option value="sans">Bricolage</option><option value="mono">Mono</option>
           </select></label>
-          <label>Show canvas<select value={position} onChange={event=>place(event.target.value)}>
+          {advanced && <label>Show canvas<select value={position} onChange={event=>place(event.target.value)}>
             <option value="top">At the top</option><option value="middle">{draft.detailsFirst?'After details':'After intro'}</option>
             {(sections.length>0 || position==='bottom') && <option value="bottom">At the end</option>}
-          </select></label>
+          </select></label>}
         </div>
-        {sections.length>0 && <label className="canvasOrder"><input type="checkbox" checked={!!draft.detailsFirst}
+        {advanced && sections.length>0 && <label className="canvasOrder"><input type="checkbox" checked={!!draft.detailsFirst}
           onChange={event=>change({detailsFirst:event.target.checked})}/>
           {kind==='shop'?'Show products before the shop intro':'Show details before the campus pass'}</label>}
         <div className="canvasToolGrid">
           <div className="canvasToolSet" role="group" aria-label="Canvas background">
-            <label className="canvasColor">Background <input type="color" value={draft.color || '#F6F0E6'}
+            <label className="canvasColor" style={{'--swatch':draft.color || '#c0e3f7'}}>Background <input type="color" value={draft.color || '#c0e3f7'}
               onChange={event=>change({color:event.target.value},true)}/></label>
             <Upload label="Upload background" onChange={file=>chooseImage(file,true)}/>
             {(draft.color || draft.background || (draft.background===undefined && draft.backgroundUrl)) && <button type="button" className="back"
               onClick={()=>change({color:null,background:null})}>Reset background</button>}
           </div>
-          <div className="canvasToolSet" role="group" aria-label="Canvas stickers">
+          {advanced && <div className="canvasToolSet" role="group" aria-label="Canvas stickers">
             <select aria-label="Add a sticker" value="" disabled={draft.stickers.length>=limit}
               onChange={event=>addSticker(event.target.value)}>
               <option value="">Add a sticker</option>
@@ -320,7 +373,7 @@ export default function PageCanvas({kind,id,editable=false,title='CLIP',children
             </select>
             <Upload label="Upload sticker" onChange={file=>chooseImage(file,false)} disabled={draft.stickers.length>=limit}/>
             {draft.stickers.length>=limit && <small>6 stickers maximum.</small>}
-          </div>
+          </div>}
         </div>
         </>}
         <div className="canvasActions">

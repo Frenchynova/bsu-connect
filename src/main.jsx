@@ -1,4 +1,5 @@
 import Icon from './Icon';
+import Header from './Header';
 import {usePhoneLayout} from './displayText';
 import React,{lazy,Suspense,useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -9,6 +10,7 @@ import {useSiteSound} from './SiteSound';
 const Market=lazy(()=>import('./Market'));
 const Groups=lazy(()=>import('./Groups'));
 const Inbox=lazy(()=>import('./Inbox'));
+const Orders=lazy(()=>import('./Orders'));
 const Account=lazy(()=>import('./Account'));
 const Pass=lazy(()=>import('./Pass'));
 const ProfileSetup=lazy(()=>import('./ProfileSetup'));
@@ -41,16 +43,6 @@ function App(){
     return ()=>observer.disconnect();
   },[]);
   useReveals(motion && !reduced);
-  useEffect(()=>{
-    const menu=document.querySelector('.clipSettings');
-    function dismiss(e){
-      if(e.key==='Escape' && menu.open){menu.open=false;menu.querySelector('summary').focus();}
-      if(e.type==='focusin' && e.target.tabIndex<0)return;
-      if(!e.key && !menu.contains(e.target))menu.open=false;
-    }
-    for(const event of ['pointerdown','focusin','keydown'])document.addEventListener(event,dismiss);
-    return ()=>{for(const event of ['pointerdown','focusin','keydown'])document.removeEventListener(event,dismiss);};
-  },[]);
   const [recoveryPrompt,setPrompt]=useState(sessionStorage.getItem('recovery-prompt')==='yes');
   useEffect(()=>{const ready=()=>setPrompt(false);window.addEventListener('recovery-ready',ready);return ()=>window.removeEventListener('recovery-ready',ready);},[]);
   const path=location.pathname;
@@ -102,19 +94,8 @@ function App(){
     window.addEventListener('session-expired',expired);return ()=>window.removeEventListener('session-expired',expired);
   },[]);
   async function logout(){try{await api('auth/logout',{});sessionStorage.removeItem('bsu-next');sessionStorage.removeItem('recovery-prompt');location.replace('/login');}catch(e){setError(e.message);}}
-  return <><a className="skipLink" href="#content">Skip to content</a><header><div className="nav"><a className="brand" href="/" aria-label="CLIP home"><i className="archMark" aria-hidden="true"/><strong>CLIP.</strong></a>
-    {!setup && <nav aria-label="Main navigation"><a href="/#seller-index" onClick={()=>soundCue('page')} aria-current={path==='/'?'page':undefined}>Market</a>
-    <a href="/groups" onClick={()=>soundCue('page')} aria-current={path==='/groups'?'page':undefined}>Outings</a></nav>}
-    <div className="navTools"><details className="clipSettings"><summary aria-label="Sound and motion" title="Sound and motion">
-      <svg viewBox="0 0 24 24" fill="none" stroke={soundOn?'var(--accent)':'currentColor'} strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-        <path d="M2 10v4m5-8v12m5-16v20m5-16v12m5-8v4"/>
-      </svg>
-    </summary><div>
-      <button type="button" className="motionToggle" disabled={reduced} title={reduced?'Reduced motion is enabled on your device':undefined} aria-pressed={motion && !reduced} onClick={()=>setMotion(!motion)}>Motion {motion && !reduced?'on':'off'}</button>
-      <button type="button" className="soundToggle" aria-pressed={soundOn} onClick={()=>setSound(!soundOn)}>Sound {soundOn?'on':'off'}</button>
-    </div></details>
-    {setup && session?.user?<button type="button" className="navAccount" onClick={logout}>Sign out</button>:!login && <a className="navAccount" aria-current={path==='/account' || pass?'page':undefined} href={session?.user?'/account':'/login'}>{session?.user?'Profile':'Sign in'}</a>}</div></div></header>
-    <main data-page={setup?"setup":login?"access":pass?"pass":path==="/account"?"account":path==="/groups"?"outings":"market"} id="content" tabIndex={-1}>{!setup && session?.user && recoveryPrompt && <aside className="setupPrompt"><a href="/account#recover">Save a recovery code <Icon name="right"/></a><button aria-label="Dismiss setup reminder" onClick={()=>{sessionStorage.removeItem('recovery-prompt');setPrompt(false);}}>×</button></aside>}{error && <p role="alert">{error}</p>}<Suspense fallback={<RouteLoading/>}>{!session ? error ? <button type="button" onClick={()=>location.reload()}>Retry connection</button> : <RouteLoading label="Loading CLIP…"/> : setup ?
+  return <><a className="skipLink" href="#content">Skip to content</a><Header {...{session,setup,login,logout,path,soundCue,soundOn,setSound,reduced,motion,setMotion}}/>
+    <main data-page={setup?"setup":login?"access":pass?"pass":path==="/account"?"account":path==="/groups"?"outings":"market"} id="content" tabIndex={-1}>{!setup && session?.user && recoveryPrompt && <aside className="setupPrompt"><a href="/account#recover">Save a recovery code <Icon name="right"/></a><button aria-label="Dismiss setup reminder" onClick={()=>{sessionStorage.removeItem('recovery-prompt');setPrompt(false);}}>×</button></aside>}{error && <p role="alert">{error}</p>}<Suspense fallback={<RouteLoading/>}>{!session ? error ? <button type="button" onClick={()=>location.reload()}>Retry connection</button> : <RouteLoading label="Loading Konnekt…"/> : setup ?
     session.user?<ProfileSetup user={session.user} finish={finishLogin}/>:<button type="button" onClick={()=>signIn(returnAddress(next))}>Sign in again</button>
     : session.expired ? <button type="button" onClick={()=>signIn(location.pathname+location.search+location.hash)}>Sign in again</button>
     : login ?
@@ -126,10 +107,11 @@ function App(){
         google={session.googleEnabled && <a className="google" href="/api/google/start" onClick={()=>sessionStorage.setItem('bsu-next',next)}>Continue with Google</a>}/>
       {session.demo && <p className="muted">Practice accounts reset when the demo stops.</p>}</div></section>
     :pass ? (session.user?<SharedPass viewer={session.user} handle={path.slice('/pass/'.length) || session.user}/>:<button type="button" onClick={()=>signIn(path)}>Sign in again</button>)
-    :path==='/account' && session.user ? <Account user={session.user} logout={logout}/>
+    :path==='/account' && session.user ? query.get('view')==='orders'?<Orders/>:<Account user={session.user} logout={logout}/>
     :path==='/groups'?(inbox?<Inbox user={session.user} signIn={signIn}/>:<Groups user={session.user} signIn={signIn}/>):<Market user={session.user} signIn={signIn} onSceneReady={setSceneReady} soundCue={soundCue}/>}</Suspense></main>
     {showArrival && <Arrival ready={sceneReady}/>}</>;
 }
+document.documentElement.dataset.theme=localStorage.getItem('konnekt-theme')==='dark'?'dark':'light';
 document.documentElement.dataset.motion=localStorage.getItem('bsu-motion')==='off'?'off':'on';
 createRoot(document.getElementById('root')).render(<App/>);
 

@@ -1,10 +1,18 @@
-# CLIP.
+# Konnekt
 
-CLIP is a MERN student project for Bath Spa RAK businesses and private group outings. Students can design a Canvas for their campus pass or shop with a background and movable stickers.
+Konnekt is a MERN student project for Bath Spa RAK businesses and private group outings. Students can design a Canvas for their campus pass or shop with a background and movable stickers.
+
+## Browsing and orders
+
+Anyone can open Shopping, Services or a listing. The homepage shows the newest listing from each of up to six shops. The Artists tab uses the Art & design category. Select the avatar in the top right to switch theme or sign in.
+
+On an available listing, select **Request order** or **Request service**. Sign in, enter the quantity and an optional note, review, then send. There is no online payment. Buyers can cancel pending requests from **My orders → Sent**. The shop team uses **My orders → Received** to approve, decline, complete or cancel an order. A request does not reserve stock. The seller controls availability. Only one open request per buyer and listing is allowed.
+
+Use **Manage team** on a shop to grant access by username. The owner can add up to five co-owners. Access starts as soon as the owner confirms. Co-owners can manage listings, orders and the shop canvas. Only the original owner can change team membership or delete the shop. A co-owner can leave.
 
 ## Managing your pages
 
-Open **Profile → My businesses** and select your shop. You can edit or delete products, remove a photo, or delete the entire business. To take a product off sale temporarily, choose **Edit product → Availability → Archived**. Choose **Edit or restore** to bring it back. Moderator-archived products cannot be republished by their seller.
+Open **Profile → My businesses** and select your shop. You can edit or delete products, remove a photo, or delete the entire business. To take a product off sale temporarily, choose **Archived** in the product’s stock menu. Choose **Available** to bring it back. Moderator-archived products cannot be republished by their seller.
 
 Open **Outings → My groups** and select a group. The owner can rename it or delete it in **Group settings**. Members can leave through **Members → Manage membership**. Deletion is permanent. Removing a group clears its plans, polls, memberships, invitations and responses. Removing a business clears its products, photos, saved copies and shop canvas. Plans linked to a deleted product stay in the group without the product link.
 
@@ -28,7 +36,7 @@ Run `npm run demo`. Open the printed URL in two separate browser profiles. The f
 4. As maker, open a shop to edit its stock, pickup date, cover or maker story. The spotlight is opt-in. In database mode a shop owner can choose one of their uploaded product photographs.
 5. As friend, report a product. Maker can dismiss the report or archive the listing in My campus in demo mode. For persistent accounts, assign the exact handles of reviewers in MODERATOR_HANDLES on the server.
 
-Open **Profile** or a shop you own and select **Design canvas**. Choose Newsprint, Postcard, Midnight or a blank design. Choose a heading font and page order. You can put the canvas above, between or below your other sections and move products or details before the intro. Upload a background (up to 2 MB) and up to six stickers (up to 1 MB each) as JPG, PNG or WebP. Drag a sticker, tap a location or use the arrow keys. You can rotate, resize and layer pieces. Preview is local. **Save canvas** publishes the design. Profile artwork follows campus pass sharing permissions. On the shop page, use **Edit business → Shop cover** to feature a product.
+Open **Profile → Design canvas** or choose **Simple** or **Advanced** in the shop’s Canvas section. Advanced adds sticker and layout controls. Choose Newsprint, Postcard, Midnight or a blank design. Choose a heading font and page order. You can put the canvas above, between or below your other sections and move products or details before the intro. Upload a background (up to 2 MB) and up to six stickers (up to 1 MB each) as JPG, PNG or WebP. Drag a sticker, tap a location or use the arrow keys. You can rotate, resize and layer pieces. Preview is local. **Save canvas** publishes the design. Profile artwork follows campus pass sharing permissions. On the shop page, use **Edit business → Shop cover** to feature a product.
 
 Run `npm test` for repeatable API checks for catalogue search, group membership, archived photos, campus pass moderation and Canvas permissions. Run `npx playwright install chromium firefox webkit` once, then `npm run test:browser` for the browser checks. On a fresh Linux machine install the browser dependencies with `npx playwright install --with-deps chromium firefox webkit`. The checks use a disposable demo server. They exercise narrow layouts and keyboard controls in all three engines, and run automated accessibility scans in Chromium. The release-check workflow template is in `tests/release-checks.workflow.yml`.
 
@@ -94,7 +102,7 @@ Instrument Serif and Instrument Sans were created by Instrument and are distribu
 
 ## Design research
 
-The CLIP wordmark and paperclip icon use an ivory, ink, red and silver palette. Earlier design files include two WebM contact sheets made from the project’s marketplace and outing illustrations.
+The team supplied both Konnekt logos, the blue palette, the homepage sketch and navigation flowchart. Modak and Young Serif are served locally from Fontsource under their included SIL Open Font Licenses.
 
 - Bath Spa University, *Refreshed brand unveiled* and homepage. https://www.bathspa.ac.uk/news-and-events/news/refreshed-bsu-brand/ and https://www.bathspa.ac.uk/
 - Taste Skill. Responsive visual review and photographic composition. https://www.tasteskill.dev/
@@ -137,7 +145,7 @@ The marketplace opens on locally hosted editorial photography. Each cover, categ
 
 ### Interactive market counter and planning table
 
-The market cover uses the three department photographs supplied for the project. Swipe the stack or use its arrows, then select the front photo to filter the market. The silver paperclip is a procedural WebGL wire mesh in src/gallery3d.js. Pointer and scroll position change its angle and the photo spread. A static SVG takes over when motion is reduced, data saving is requested or WebGL is unavailable. Use the waveform icon in the header to turn sound on or change motion. Sound is off by default.
+The homepage uses inline SVG illustrations in src/KonnektArt.jsx. The bag opens Shopping and the camera opens Outings. Pointer effects respect the motion preference.
 
 On Outings, flip the ticket, try **Explore in 3D** for the illustrative Three.js relief map or choose one of the three illustrated Ras Al Khaimah destinations. The map is decorative and does not track anyone. Group calendars display dates in Gulf Standard Time. Three.js is distributed under the MIT licence (https://threejs.org/).
 

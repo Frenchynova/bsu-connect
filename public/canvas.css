@@ -4,13 +4,16 @@
 .canvasPage[data-theme=press]{--canvasTint:#ebe5da;--canvasTrim:#5a4631}
 .canvasPage[data-theme=studio]{--canvasTint:#fae0d5;--canvasTrim:#a82620}
 .canvasPage[data-theme=night]{--canvasTint:#dde2ef;--canvasTrim:#323b62}
+html[data-theme=dark] .canvasPage[data-theme=press]{--canvasTint:#372d22;--canvasTrim:#ceb896}
+html[data-theme=dark] .canvasPage[data-theme=studio]{--canvasTint:#441e1b;--canvasTrim:#ffa99c}
+html[data-theme=dark] .canvasPage[data-theme=night]{--canvasTint:#1c263e;--canvasTrim:#a8b7ec}
 [data-page] .canvasPage[data-font]:not([data-font=default]) :is(.profileCover,.detail.seller) h1{
   font-family:var(--canvasHeading);
   overflow-wrap:anywhere;
 }
 [data-page] .canvasPage[data-theme]:not([data-theme=plain]) :is(.profileCover,.detail.seller){
   background:var(--canvasTint);
-  color:#191915;
+  color:var(--ink);
   border-top:5px solid var(--canvasTrim);
 }
 .pageCanvas {
@@ -239,3 +242,76 @@
 .canvasOrder{display:flex;align-items:center;gap:8px;font:500 .95rem var(--ui);min-height:44px}
 .canvasOrder input{width:19px;height:19px;margin:0;accent-color:var(--accent)}
 .canvasPage>.sharedPassBio{margin:20px 0}
+
+.canvasPage .pageCanvas:not(.canvasPublic){
+  border:1px solid var(--line);
+  background:var(--k-surface,var(--field));
+  border-radius:20px;
+  scroll-margin-top:calc(var(--nav-height,0px) + 12px);
+}
+.canvasPage .canvasHeading h2,.pageCanvas .canvasPicker h2{
+  font:400 clamp(2rem,3vw,2.6rem)/1 var(--k-display,var(--display));
+  letter-spacing:normal;
+}
+.canvasPage .canvasModes{
+  display:inline-flex;
+  flex-wrap:wrap;
+  gap:4px;
+  max-width:100%;
+  padding:4px;
+  border-radius:26px;
+  background:var(--k-tint,var(--linen));
+}
+.pageCanvas>.canvasModes{margin-top:14px}
+.pageCanvas .canvasModes button{
+  flex:1;
+  min-height:44px;
+  margin:0;
+  padding:6px clamp(10px,2vw,20px);
+  border:1px solid transparent;
+  border-radius:22px;
+  background:transparent;
+  color:var(--ink);
+  font:400 .94rem/1.25 var(--ui);
+}
+.pageCanvas .canvasModes button[aria-pressed=true],.pageCanvas .canvasModes button:not(:disabled):hover{
+  background:var(--accent);
+  color:var(--k-on-accent,var(--paper));
+}
+.canvasEditor[data-mode=simple] .canvasToolGrid{grid-template-columns:minmax(0,1fr)}
+.canvasEditor[data-mode=simple] .canvasChoices{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+.canvasEditor[data-mode=simple] .canvasChoices label{grid-column:auto;flex-direction:column;align-items:stretch;gap:5px}
+body:has(.canvasPicker[open]){overflow:hidden}
+.pageCanvas .canvasPicker{
+  margin:auto;
+  padding:clamp(18px,4vw,30px);
+  width:min(460px,94vw);
+  max-width:94vw;
+  max-height:92dvh;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:var(--k-surface,var(--paper));
+  color:var(--ink);
+  text-align:center;
+}
+.canvasPicker::backdrop{background:#051b32a8}
+.canvasPicker p{margin:8px 0 18px;font-size:.94rem}
+.canvasPicker button:not(.back){
+  width:100%;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:12px;
+  padding:14px;
+  margin:10px 0 0;
+  border-radius:16px;
+  background:var(--k-tint,var(--linen));
+  color:var(--ink);
+  border:1px solid transparent;
+  text-align:left;
+  font:400 .9rem/1.45 var(--ui);
+}
+.canvasPicker button:not(.back):hover{border-color:var(--accent)}
+.canvasPicker .clipIcon{color:var(--accent);font-size:1.35rem}
+.canvasPicker strong{display:block;font-size:1.2rem;font-weight:400}
+.canvasPicker .back{min-height:44px;color:var(--accent);margin-top:8px;text-decoration:underline;text-underline-offset:3px}

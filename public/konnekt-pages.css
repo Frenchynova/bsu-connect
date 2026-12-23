@@ -1,0 +1,222 @@
+/* The coastal print is shared by the sign-in poster and the default pass.
+   Uploaded cover photos retain their own colors. */
+.loginLayout .accessArchitecture,
+.passCoverImage[src="/images/coast.svg"]{
+  filter:grayscale(1) sepia(1) hue-rotate(157deg) saturate(2.55) brightness(1.07);
+}
+.loginLayout .accessArchitecture{
+  background:linear-gradient(180deg,#13253860,transparent 48%,#07192815 65%,#071928d6),url(/images/coast.svg) center 53%/cover;
+}
+.loginLayout .accessArchitecture::before{content:none}
+.loginLayout .accessArchitecture::after{background:none}
+.loginLayout .accessStudio{background:#164967;font-family:var(--ui)}
+.accessStudio .posterType,.accessStudio .posterType em{
+  font-family:var(--k-display);
+  font-weight:400;
+  font-style:normal;
+  letter-spacing:0;
+  color:#f5fcff;
+  text-shadow:0 .04em 0 #123f5e;
+  line-height:.88;
+}
+.accessStudio .posterType{font-size:min(16cqw,15vh);left:5%}
+.accessStudio .posterType em{font-size:1em;color:#c0e3f7;padding-left:.14em}
+.loginLayout .accessPassStage::before{
+  background:repeating-linear-gradient(6deg,#a0cbe6 0 1px,#437398 1px 3px);
+}
+.loginLayout .accessPassClip{border-color:#ebf8ff #649cc0 #b8dced #f3fbff;background:#abd3e755}
+.loginLayout .accessPassCard{
+  padding:15px 10px 9px;
+  color:#ecf8ff;
+  background:#12476a;
+  border:2px solid #bde1f7;
+  border-radius:14px;
+  box-shadow:0 2px 0 #1d4056,4px 15px 22px #09233978;
+}
+.loginLayout .accessPassCard::before{background:#092c46}
+.loginLayout .accessPassBrand{
+  position:absolute;inset:20px auto auto 16px;z-index:1;
+  width:64px;height:61px;transform:rotate(-6deg);pointer-events:none;
+}
+.loginLayout .accessPassBrand img{
+  width:100%;height:100%;object-fit:contain;filter:drop-shadow(1px 2px 2px #0422388c);
+}
+.loginLayout .accessPassStamp{background:#82bde1;border-radius:7px;margin:0 0 9px}
+.loginLayout .accessPassStamp img{filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply}
+.loginLayout .accessPassType strong{font:400 15px/1.1 var(--ui);letter-spacing:0}
+.loginLayout .accessPassType small{font-size:9px;color:#c0e3f7}
+.loginLayout .passCode{height:11px;background:repeating-linear-gradient(90deg,#e3f5ff 0 1px,transparent 1px 3px,#e3f5ff 3px 5px,transparent 5px 6px,#e3f5ff 6px 7px,transparent 7px 11px)}
+.loginLayout .accessCaption p{font-weight:400;color:#fff}
+.loginLayout .accessCaption button{background:#0d3757c7;color:white;min-height:44px}
+.loginLayout .accessCaption button:hover{background:#c0e3f7;color:#102f46}
+.loginLayout .accessCaption button:focus-visible{outline-color:white}
+
+.loginLayout .loginForm .auth h1{
+  font:400 clamp(38px,4.9vw,70px)/1 var(--k-display);
+  letter-spacing:0;
+  color:var(--ink);
+  text-wrap:balance;
+}
+.loginLayout .loginForm .auth .google,.loginLayout .loginForm .auth .actions button{
+  border-radius:28px;
+  font-weight:400;
+}
+.loginLayout .loginForm .auth .google{background:var(--ink);color:var(--paper)}
+.loginLayout .loginForm .auth .google::before{color:#1c5274}
+.loginLayout .loginForm .auth .google:hover{background:var(--accent-deep);color:var(--k-on-accent)}
+.loginLayout .loginForm .auth .actions button{color:var(--k-on-accent);background:var(--accent)}
+.loginLayout .loginForm .auth .panel input:not([type=checkbox]){
+  border-color:var(--rule);
+  background:var(--k-surface);
+  color:var(--ink);
+  min-height:50px;
+}
+.loginLayout .passwordField input{padding-right:78px}
+.loginLayout .passwordField button{
+  background:var(--k-tint);color:var(--ink);border-radius:9px;
+  font:400 .9rem/1 var(--ui);min-height:42px;padding:8px 12px;
+}
+.loginLayout .authOptions button{color:var(--accent-deep)}
+.loginLayout .auth :is(.authOptions button,.authOptions label,.changeAccess button){min-height:44px}
+
+/* Profile and setup */
+.profileSetup .profileSetupIntro h1,
+.profileSetup .profileSetupIntro h1 em,
+main[data-page] .profileStudio .panel legend,
+main[data-page] .studentDesk h2,
+main[data-page] .sharedPassBio h2,
+.profileStudio .profilePreview.hasPassCover strong{
+  color:var(--ink);
+  font-family:var(--k-display);
+  font-style:normal;
+  font-weight:400;
+  letter-spacing:0;
+  line-height:1.05;
+}
+.profileSetup .profileSetupIntro h1{font-size:clamp(40px,6vw,84px);text-wrap:balance}
+.profileSetup .profileSetupIntro h1 em{color:var(--accent);font-size:inherit;white-space:normal}
+main[data-page] .profileStudio .panel legend{font-size:clamp(29px,3vw,42px)}
+.profileStudio .profilePreview.hasPassCover,
+main[data-page] .memberCard{
+  border-radius:24px;
+  border-color:var(--rule);
+  background:var(--canvasTint,var(--k-surface));
+}
+.profileStudio .profilePreview h2,.memberCard .studentType small{
+  font-family:var(--ui);
+  font-weight:400;
+  letter-spacing:.08em;
+  color:var(--accent-deep);
+}
+.profileStudio .profilePreview .profileSeal,main .memberCard .profileSeal{
+  background:var(--k-tint);
+  color:var(--ink);
+  font-family:var(--k-display);
+  font-style:normal;
+  line-height:1.07;
+  border-color:var(--canvasTint,var(--k-surface));
+  box-shadow:0 7px 14px #0e44621c;
+  border-radius:24%;
+  aspect-ratio:1;
+  height:auto;
+}
+main[data-page] .memberCard .studentType h1{
+  color:var(--ink);
+  font-family:var(--canvasHeading,var(--k-display));
+  font-style:normal;
+  font-weight:400;
+  letter-spacing:0;
+  line-height:1.06;
+}
+.memberCard .studentType p:not(.profileBio),.sharedPassShell .sharedPassPath a{color:var(--ink)}
+.memberCard .passShortcuts{
+  border-color:var(--rule);
+  background:color-mix(in srgb,var(--k-tint) 36%,transparent);
+}
+.memberCard .passShortcuts :is(b,.clipIcon){color:var(--accent-deep)}
+.profileStudio .photoFieldPair .profilePhotoControl{
+  border-radius:15px;
+  background:color-mix(in srgb,var(--k-tint) 33%,var(--k-surface));
+}
+.profileStudio .profilePhotoControl input[type=file]::file-selector-button{
+  color:var(--ink);
+  background:var(--k-surface);
+  border:1px solid var(--rule);
+  border-radius:25px;
+  min-height:40px;
+  padding:6px 12px;
+  font-family:var(--ui);
+}
+main[data-page] .studentDesk>section{border-color:var(--rule)}
+.studentDesk .savedInfo img{border-radius:12px}
+.studentDesk .businessRow span{min-width:0}
+.studentDesk .businessRow small{margin-left:auto;flex:none;color:var(--accent-deep)}
+.memberCard .profileLinks button{background:var(--accent);color:var(--k-on-accent)}
+.studentDesk .recoveryReceipt input{background:var(--k-surface);color:var(--ink)}
+
+/* Ticket, calendar, group settings and inbox */
+main[data-page=outings]{
+  --trip-ink:var(--ink);
+  --trip-paper:var(--paper);
+  --trip-purple:var(--accent-deep);
+  --trip-lavender:var(--k-tint);
+  --trip-lime:var(--k-surface);
+  --trip-orange:var(--accent);
+}
+.tripBoard,.inboxHeading,main[data-page=outings] .tripGroup{
+  color:var(--k-on-accent);
+  background:var(--accent);
+  border-radius:22px;
+  box-shadow:none;
+}
+.tripBoard .ticketTop{border-color:currentColor}
+.tripBoard .ticketStub{background:var(--k-tint);border-color:var(--rule)}
+.tripBoard .ticketPhoto{background:#b8def4}
+.tripBoard .ticketPhoto svg{color:white}
+.tripBoard .tripIntro h1{
+  font:400 clamp(48px,8.35vw,117px)/1 var(--k-display);
+  letter-spacing:0;
+  color:inherit;
+}
+.tripBoard .tripAction,.tripBoard .tripMapTools button{font-weight:400;background:var(--k-surface);color:var(--ink)}
+.tripBoard .tripMapTools button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.tripBoard .ticketCounter button{color:inherit;border-color:currentColor;background:none}
+main[data-page=outings] :is(.tripGroup h1,.inboxHeading h1,.tripGroups h2,.tripSpots h2,.planCalendar h2,.tripPlanHeading h2,.outing h3,.inboxContent h2,.panel legend){
+  font-family:var(--k-display);
+  font-weight:400;
+  font-style:normal;
+  letter-spacing:0;
+  line-height:1.08;
+}
+.tripBoard .tripMapTools{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 24px)}
+main[data-page=outings] :is(.tripGroup details[open],.outing,.planCalendar,.spotCards button,.inviteTicket,.inboxEmpty,.ownerInviteRail,.inboxInviteGrid .panel){
+  border-color:var(--rule);
+  background:var(--k-surface);
+  color:var(--ink);
+  border-radius:17px;
+}
+main[data-page=outings] .tripGroup details:not([open]) summary{color:inherit}
+main[data-page=outings] .tripGroup details[open] details{padding-inline:0}
+.tripGroups .groupDirectory i,.planCalendar .monthGrid button[aria-pressed=true],.inboxUpdateBar button:not(.plain,[aria-disabled=true]){color:var(--k-on-accent)}
+.monthGrid span{color:var(--muted-ink)}
+.tripSpots .spotCards button{--sky:#b9e2f7;--sun:#fff4cf;--ridge:#6aa4ca;--near:#1c5377}
+.tripSpots .spotCards button:nth-child(2){--sky:#d4f0ed;--sun:#fff3ba;--ridge:#80c6c7;--near:#126877}
+.tripSpots .spotCards button:nth-child(3){--sky:#2b6696;--sun:#fff4d7;--ridge:#629bce;--near:#0b3753}
+.tripSpots .spotCards button>svg{border-radius:10px}
+.tripSpots .spotCards strong,.tripGroups .groupDirectory strong{font-weight:400;letter-spacing:0}
+.tripSpots .spotCards span{font-weight:400;letter-spacing:.055em}
+.tripBoard .ticketTop,.tripBoard .ticketStub,.tripBoard .ticketCounter{font-weight:400;letter-spacing:.06em}
+.tripBoard .ticketCounter span{white-space:nowrap}
+@media(max-width:800px){
+  .loginLayout .accessStudio .posterType{font-size:min(15cqw,8svh);top:14%}
+  .loginLayout .loginForm .auth h1{font-size:clamp(34px,9vw,48px)}
+  .tripBoard .tripIntro h1{font-size:clamp(50px,16vw,98px)}
+  .tripBoard .ticketCounter{color:var(--paper);background:var(--ink)}
+  .tripBoard .ticketCounter button{border:0}
+  .tripBoard .tripMapTools button{font-size:.78rem;padding-inline:11px}
+}
+@media(max-width:420px){
+  .profileStudio .profilePreview.hasPassCover strong{font-size:clamp(27px,8vw,35px)}
+  .accessStudio .accessCaption button{font-size:.72rem}
+  .tripBoard .ticketTop{font-size:10px;letter-spacing:.025em}
+}
