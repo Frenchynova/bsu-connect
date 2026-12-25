@@ -1,0 +1,87 @@
+/* Constrain native date, select and file controls to the dialog, including iOS. */
+main[data-page=market] .shopEditor{
+  color:var(--ink);background:var(--k-surface);border-radius:24px;
+  scroll-padding-block:76px 90px;max-height:min(92dvh,900px);
+}
+.shopEditor::backdrop{background:#071d2b91}
+.shopEditor .editorBar{
+  background:var(--k-hero) radial-gradient(#fff3 1px,transparent 1px) center/10px 10px;
+  color:var(--k-hero-ink);border-color:var(--rule);
+}
+main[data-page=market] .shopEditor .editorBar h2{
+  margin:0;min-width:0;color:inherit;line-height:1.08;overflow-wrap:anywhere;
+}
+.shopEditor .editorBar button{background:var(--k-surface);color:var(--accent-deep)}
+.shopEditor fieldset{padding:0;border:0;margin:0;min-inline-size:0}
+.shopEditor .panel label:not(.publishStory):not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1fr);min-width:0;
+  font:400 1rem/1.35 var(--ui);gap:6px;overflow-wrap:anywhere;
+}
+.shopEditor .panel label select{appearance:none;-webkit-appearance:none}
+main[data-page=market] .shopEditor .panel label select{
+  padding-right:32px;
+  background:linear-gradient(45deg,transparent 48%,var(--accent) 50% 69%,transparent 71%) right 19px center/7px 7px no-repeat,
+    linear-gradient(-45deg,transparent 48%,var(--accent) 50% 69%,transparent 71%) right 14px center/7px 7px no-repeat,var(--paper)
+}
+.shopEditor .panel label[hidden]{display:none}
+.shopEditor .panel small{display:block;color:var(--muted-ink);font-size:.86rem;line-height:1.45}
+.shopEditor .panel label :is(input,select,textarea):not([type=checkbox]){
+  min-inline-size:0;max-width:100%;background:var(--paper);border-radius:13px;
+  text-overflow:ellipsis;scroll-margin:5px;line-height:1.4;
+}
+.shopEditor .panel label :is(select,input[type=date]){height:48px}
+.shopEditor .panel label input[type=date]::-webkit-date-and-time-value{text-align:left}
+.shopEditor .panel :is(input,textarea)::placeholder{color:var(--muted-ink);opacity:1}
+.shopEditor .panel :is(input,textarea,select):focus-visible,.shopEditor .editorFile:focus-within{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+.shopEditor .panel .publishStory{margin-bottom:12px;line-height:1.4}
+.shopEditor .panel .publishStory input{accent-color:var(--accent)}
+.shopEditor .editorPrice,.shopEditor .editorImageRow{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;
+}
+.shopEditor .editorPrice{margin-bottom:17px}
+.shopEditor .editorPrice:has([hidden]){grid-template-columns:minmax(0,1fr)}
+.shopEditor :is(.editorCover,.editorPrice,.editorPhoto) label{margin:0}
+.shopEditor .editorPhoto,.shopEditor .editorCover{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;
+  padding:14px;margin-bottom:18px;border-radius:18px;background:var(--k-soft);
+}
+.shopEditor .editorCover:has(img){grid-template-columns:78px minmax(0,1fr);align-items:center}
+.shopEditor .editorCover small{grid-column:1/-1}
+.shopEditor .editorCover img{width:100%;height:76px;object-fit:cover;border-radius:12px}
+.shopEditor .editorImageRow{grid-template-columns:minmax(0,1fr);align-items:center}
+.shopEditor .editorImageRow:has(img){grid-template-columns:minmax(0,1fr) minmax(132px,1fr)}
+.shopEditor .panel .editorPhoto .preview{height:118px;display:block;object-fit:contain;background:var(--k-surface);border-radius:13px}
+.shopEditor .editorFile{position:relative;border-radius:24px;background:var(--k-surface)}
+.shopEditor .editorFile span,.shopEditor .editorPhoto button.back{
+  min-height:44px;display:flex;justify-content:center;align-items:center;
+  gap:6px;font:400 .94rem/1.25 var(--ui);color:var(--accent-deep);width:100%;text-align:center;
+}
+.shopEditor .editorFile span{border:1px solid var(--rule);border-radius:24px}
+.shopEditor .editorFile:hover span{background:var(--accent);color:var(--k-on-accent)}
+.shopEditor .panel .editorFile input[type=file]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;height:100%;width:100%;padding:0;
+}
+main[data-page=market] .shopEditor .panel .actions{
+  background:var(--k-surface);z-index:1;border-color:var(--rule);grid-template-columns:minmax(0,1fr) auto;
+}
+main[data-page=market] .shopEditor .panel .actions button{
+  min-height:46px;border-radius:24px;justify-content:center;line-height:1.2;gap:8px;padding-inline:16px;
+}
+main[data-page=market] .shopEditor .panel .actions button:first-child{
+  background:var(--accent);color:var(--k-on-accent);border-color:transparent;
+}
+main[data-page=market] .shopEditor .panel .actions button:first-child:hover{background:var(--ink);color:var(--paper)}
+@media(max-width:420px){
+  .shopEditor .editorImageRow:has(img){grid-template-columns:minmax(0,1fr)}
+  .shopEditor .editorCover:has(img){grid-template-columns:minmax(0,1fr)}
+  .shopEditor .editorCover img{height:96px}
+  .shopEditor .editorPrice{grid-template-columns:2fr 3fr;gap:8px}
+  main[data-page=market] .shopEditor .panel .actions button{padding-inline:10px;font-size:.88rem}
+  .shopEditor .editorPrice label input,.shopEditor .editorPrice label select{padding-inline:8px}
+}
+@media(max-height:460px){
+  .shopEditor .editorBar,main[data-page=market] .shopEditor .panel .actions{position:static}
+  main[data-page=market] .shopEditor{scroll-padding-block:10px}
+}

@@ -6,7 +6,10 @@ import ShopTeam from './ShopTeam';
 import React, { useEffect, useState } from 'react';
 import {Finds,LoadMore,ProductPage} from './Finds';
 import { flushSync } from 'react-dom';
-import { api, Field, Form } from './ui';
+import {api} from './ui';
+import {BusinessForm,ProductForm} from './SellerFields';
+import {Awning} from './ShopArt';
+import {SellerOrdersLink} from './Orders';
 import MarketCover from './MarketCover';
 import Spotlight from './Spotlight';
 import PageCanvas from './PageCanvas';
@@ -23,59 +26,6 @@ function Cover({ shop }) {
   const swatch = [...shop.name].reduce((sum,letter)=>sum+letter.codePointAt(0),0) % 4;
   const initials = displayText(shop.name,'Shop').trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('');
   return <span className={'monogram shopPrint swatch'+swatch} aria-hidden="true"><b>{initials}</b></span>;
-}
-function BusinessForm({shop, categories, save, cancel, user,services}) {
-  return <Form draftKey={'business:'+user+':'+(shop?.id||'new')} title={shop ? 'Edit business' : 'List your business'} submit={shop ? 'Save changes' : 'Publish business'} onSave={save} cancel={cancel}>
-    <Field label="Business name" name="name" maxLength={70} defaultValue={shop?.name}/>
-    <label>Category<select name="category" defaultValue={shop?.category || (services?'Services':undefined)}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
-    <label>Products or services<textarea required name="description" maxLength={240} defaultValue={shop?.description}/></label>
-    <Field label="Public contact link (optional)" name="contact" type="url" required={false} placeholder="https://…" maxLength={500} defaultValue={shop?.contact || ''}/>
-    <label>Shop cover<select name="cover" defaultValue={shop?.coverProduct?'product:'+shop.coverProduct:shop?.cover || ''}><option value="">Latest product photo</option>{shop?.products.filter(p=>p.hasPhoto && p.availability!=='Archived').map(p=><option key={p._id} value={'product:'+p._id}>Feature {displayText(p.name)}</option>)}{[['art.jpg','Art studio'],['food.jpg','Bakery'],['fashion.jpg','Textiles'],['studio.webp','Workshop']].map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
-    {shop?.products.some(p=>p.hasPhoto && p.availability!=='Archived') && <small>Choose a product to pin it first in your shop.</small>}
-    <label>Your story (optional)<textarea name="story" maxLength={240} defaultValue={shop?.story}/></label>
-    <label className="publishStory"><input type="checkbox" name="feature" defaultChecked={!!shop?.story}/>Publish on my shop and in the spotlight</label>
-    <small>Only published stories are saved. Unchecking this box removes your story when you save.</small>
-  </Form>;
-}
-function ProductForm({item,save,cancel,shopId,user,service}) {
-  const draftKey='product:'+user+':'+shopId+':'+(item?._id||'new');
-  const [kind,setKind]=useState(()=>{try{return JSON.parse(sessionStorage.getItem('draft:'+draftKey))?.kind || item?.kind || (item && !item.currency?'Legacy':'Fixed');}catch{return item?.kind||'Fixed';}});
-  const [photo,setPhoto]=useState('');
-  const [removed,setRemoved]=useState(false);
-  const [error,setError]=useState('');
-  const [reading,setReading]=useState(false);
-  const revision=React.useRef(0);
-  function choose(event) {
-    const file=event.target.files[0], current=++revision.current;
-    setPhoto(''); setError(''); setReading(false);setRemoved(false);
-    if(!file) return;
-    if(!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size>3*1024*1024) {
-      setError('Choose a JPEG, PNG or WebP image up to 3 MB.'); return;
-    }
-    setReading(true);
-    const reader=new FileReader();
-    reader.onloadend=()=>{ if(current!==revision.current)return; setReading(false); if(reader.error)setError('Photo could not be read.'); else setPhoto(reader.result); };
-    reader.readAsDataURL(file);
-  }
-  return <Form draftKey={draftKey} title={service?(item?'Edit service':'Add a service'):item?'Edit product':'Add a product'} submit={service?'Save service':'Save product'} cancel={cancel} onSave={f=>{
-    if(error || reading) throw Error(error || 'Please wait for the photo.');
-    return save({...f,revision:item?.revision ?? 0,photo:removed?null:photo});
-  }}>
-    <Field label={service?'Service name':'Product name'} name="name" maxLength={70} defaultValue={item?.name}/>
-    <label>Availability<select name="availability" defaultValue={item?.availability || 'Available'}><option>Available</option><option>Sold out</option><option>Archived</option></select></label>
-    <small>Archive to hide this listing. Choose Available to list it again.</small>
-    <label>Pricing<select name={kind==='Legacy'?undefined:'kind'} value={kind} onChange={e=>setKind(e.target.value)}>{kind==='Legacy'&&<option>Legacy</option>}<option>Fixed</option><option>From</option><option>Free</option></select></label>
-    {kind==='Legacy'?<Field label="Price" name="price" defaultValue={item.price}/>:kind!=='Free' && <Field label="Price (AED)" name="amount" inputMode="decimal" type="number" step=".01" min="0" max="1000000" defaultValue={item?.amount}/>}
-    <label>Description<textarea required name="description" maxLength={240} defaultValue={item?.description}/></label>
-    <Field label={service?'Next available date (optional)':'Next pickup date (optional)'} type="date" name="pickupDate" required={false} defaultValue={item?.pickupDate}/>
-    <Field label={service?'Location or turnaround (optional)':'Pickup or turnaround (optional)'} name="pickup" required={false} maxLength={200} defaultValue={item?.pickup}/>
-    <label>{service?'Service':'Product'} photo (optional, up to 3 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={choose}/></label>
-    {error && <p role="alert">{error}</p>}
-    {item?.hasPhoto && !photo && <button type="button" className="back" onClick={()=>setRemoved(!removed)}>{removed?'Undo photo removal':'Remove photo'}</button>}
-    {removed && <p role="status">Saving removes the photo from this product and any shop cover using it.</p>}
-    {!removed && (photo || item?.hasPhoto) && <><img className="preview" src={photo || '/api/products/'+item._id+'/image'} alt="Selected product preview"/>
-    <Field label="Photo description" name="alt" defaultValue={item?.alt} maxLength={180}/></>}
-  </Form>;
 }
 const defaults={search:'',category:'All',available:false,budget:false,sort:'Newest'};
 function readMarketRoute(){
@@ -419,7 +369,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   }
   function productTools(p,full=false){
     if(!owner)return null;
-    return <StockTools service={service} product={p} featured={shop.coverProduct===p._id} busy={busy}
+    return <StockTools shopId={shop.id} service={service} product={p} featured={shop.coverProduct===p._id} busy={busy}
       edit={setForm} manage={manage} remove={removeProductOrShop} full={full}/>;
   }
   const item=shop?.products.find(p=>p._id===form);
@@ -472,28 +422,29 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
         <ShopLink id={shop.id}/>
       </nav>
       <PageCanvas key={shop.id} kind="shop" id={shop.id} editable={owner} title={shop.name}>
-        <section className="detail seller shopHero">
+        <section className="detail seller shopHero" data-owner={owner}>
           <div className="shopIntro">
-            <small>{shop.category}</small>
+            <small><Icon name="spark"/>{shop.category}<Icon name="spark"/></small>
             <h1>{displayText(shop.name)}</h1>
             <p>{displayText(shop.description)}</p>
+            {owner && <div className="shopActions">
+              <SellerOrdersLink shop={shop}/>
+              <button type="button" className="plain" disabled={busy} onClick={()=>setForm('business')}><Icon name="edit"/>Edit business</button>
+            </div>}
             <ShopTeam key={shop.id} shop={shop} user={user} reload={loadDetail}/>
             {shop.story && <details className="shopStory"><summary>Our story</summary><p>{displayText(shop.story)}</p></details>}
-            <div className="shopActions">
-              {owner && <button type="button" className="plain" disabled={busy} onClick={()=>setForm('business')}>Edit business</button>}
-              {shop.contact && <a className={owner?'back':'marketPrimary'} href={shop.contact} target="_blank" rel="noopener noreferrer">
-                {owner?'Check contact link':'Contact seller'} <Icon/>
-              </a>}
-            </div>
+            {!owner && shop.contact && <div className="shopActions">
+              <a className="marketPrimary" href={shop.contact} target="_blank" rel="noopener noreferrer">Contact seller <Icon/></a>
+            </div>}
           </div>
-          <div className="shopHeroPhoto" style={{viewTransitionName:'shop-'+shop.id}}><Cover key={shelfVersion} shop={shop}/></div>
+          <div className="shopHeroPhoto" style={{viewTransitionName:'shop-'+shop.id}}><Cover key={shelfVersion} shop={shop}/><Awning/></div>
         </section>
         <React.Fragment>
           <ShopShelf key={shelfVersion} products={shopProducts} shop={shop} owner={owner} address={address}
             tools={productTools} busy={busy} save={bookmark} add={()=>setForm('newProduct')} back={()=>select(null)}/>
           {owner && <div className="shopFooter">
             <a href="/account#profile-shops"><Icon name="left"/> My businesses</a>
-            <a href="/account?view=orders&tab=received">Orders received <Icon name="right"/></a>
+            {shop.contact && <a href={shop.contact} target="_blank" rel="noopener noreferrer">Check contact link <Icon/></a>}
             {user===shop.owner && <ConfirmDelete kind="business" name={shop.name} disabled={busy} remove={()=>removeProductOrShop()}/>}
           </div>}
         </React.Fragment>

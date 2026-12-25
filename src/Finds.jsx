@@ -1,6 +1,6 @@
 import {displayText} from './displayText';
 import Icon from './Icon';
-import {OrderButton} from './Orders';
+import {OrderButton,SellerOrdersLink} from './Orders';
 import React,{useState} from 'react';
 import {api,Form,Field} from './ui';
 import {ProductPhoto} from './Interactions';
@@ -78,25 +78,31 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools
     <nav className="marketPath" aria-label="Product location">
       <a href={marketHref}><Icon name="left"/> Marketplace</a><span aria-hidden="true">/</span><a href={shopHref}>{displayText(shop.name)}</a>
     </nav>
-    <section className="productSpread">
+    <section className="productSpread" data-owner={owner}>
       <div ref={visual} className="productVisual">{p.hasPhoto?<ProductPhoto product={p}/>:<MissingPhoto name={p.name}/>}</div>
       <div className="productDetails">
-        <small className="productCategory">{shop.category}{shop.coverProduct===p._id?' · Featured':''}</small>
+        <small className="productCategory"><Icon name="spark"/>{shop.category}{shop.coverProduct===p._id?' · Featured':''}</small>
         <h1>{displayText(p.name)}</h1>
         <p className="productFacts"><strong>{displayText(p.price)}</strong><span className="marketStock" data-stock={p.availability || 'Available'}>{p.availability || 'Available'}</span></p>
         <p>{displayText(p.description)}</p>
         {(p.pickup || upcoming || (owner && p.pickupDate)) && <div className="pickupInfo">
-          <strong>{service?'Availability':'Pickup'}</strong>
+          <strong><Icon name="calendar"/>{service?'Availability':'Pickup'}</strong>
           {upcoming?<time dateTime={p.pickupDate}>{new Date(p.pickupDate+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}</time>
             :owner && p.pickupDate && <span>Date passed. Edit to update it.</span>}
           {p.pickup && <p>{displayText(p.pickup)}</p>}
         </div>}
-        {owner && <div className="manageProduct"><h2>Manage {service?'service':'product'}</h2>{tools}</div>}
+        {owner && <section className="manageProduct">
+          <div className="manageProductTop">
+            <h2>Manage {service?'service':'product'}</h2>
+            <SellerOrdersLink shop={shop} product={p}/>
+          </div>
+          {tools}
+        </section>}
         {(!owner || p.saved) && <div className="buttonRail marketProductActions">
           {!owner && p.availability==='Available' && <OrderButton product={p} shop={shop} user={user} signIn={signIn}/>}
-          {!archived && !owner && shop.contact && <a className="plain" href={shop.contact} target="_blank" rel="noreferrer">Contact seller <Icon/></a>}
-          {!archived && <button className="plain" ref={visitButton} disabled={Boolean(pending)} aria-expanded={mode==='visit'} onClick={()=>act('visit')}>{pending==='visit'?'Opening groups…':'Plan a visit with friends'}</button>}
-          {(!archived || p.saved) && <button ref={bookmark} disabled={Boolean(pending)} aria-pressed={p.saved} onClick={()=>act('save')}>{pending==='save'?'Saving…':p.saved?'Unsave product':'Save product'}</button>}
+          {!archived && !owner && shop.contact && <a className="plain contactShop" href={shop.contact} target="_blank" rel="noreferrer">Contact seller <Icon/></a>}
+          {!archived && <button className="plain visitFriends" ref={visitButton} disabled={Boolean(pending)} aria-expanded={mode==='visit'} onClick={()=>act('visit')}>{pending==='visit'?'Opening groups…':'Plan a visit with friends'}</button>}
+          {(!archived || p.saved) && <button className="saveListing" ref={bookmark} disabled={Boolean(pending)} aria-pressed={p.saved} onClick={()=>act('save')}>{pending==='save'?'Saving…':p.saved?'Unsave product':'Save product'}</button>}
         </div>}
         <div className="marketUtility">
           {!archived && <button type="button" className="back" disabled={Boolean(pending)} aria-expanded={mode==='share'} onClick={()=>act('share')}><Icon name="copy"/> Copy link</button>}

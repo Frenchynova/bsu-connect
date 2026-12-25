@@ -42,17 +42,20 @@ export function ShopLink({id}){
   </>;
 }
 
-export function StockTools({product:p,service,featured,edit,manage,remove,busy,full}){
+export function StockTools({shopId,product:p,service,featured,edit,manage,remove,busy,full}){
   const archived=p.availability==='Archived';
   const [expanded,setExpanded]=useState(false);
   const extras=<>
+    {!full && <a href={'/account?view=orders&tab=received&shop='+encodeURIComponent(shopId)+'&product='+encodeURIComponent(p._id)}>
+      <Icon name="orders"/>Item orders
+    </a>}
     {!archived && !p.moderated && p.hasPhoto &&
       <button type="button" className="back pinProduct" disabled={busy} onClick={()=>manage(p,featured?'unfeature':'feature')}>
         {featured?'Use latest photo':'Feature as shop cover'}
       </button>}
     <ConfirmDelete kind="product" name={p.name} disabled={busy} remove={()=>remove(p)}/>
   </>;
-  return <div className="stockTools">
+  return <div className="stockTools" data-full={full}>
     {p.moderated?<span>Hidden by moderation</span>:<>
       <label className="stockChoice" data-stock={p.availability}>
         <span className="srOnly">Stock status for {p.name}</span>
@@ -60,10 +63,10 @@ export function StockTools({product:p,service,featured,edit,manage,remove,busy,f
           {stock.map(value=><option key={value}>{value}</option>)}
         </select>
       </label>
-      <button type="button" className="plain editItem" disabled={busy} onClick={()=>edit(p._id)}>Edit {service?'service':'product'}</button>
+      <button type="button" className="plain editItem" disabled={busy} onClick={()=>edit(p._id)}><Icon name="edit"/>Edit<span className={full?'':'srOnly'}> {service?'service':'product'}</span></button>
     </>}
     {!full && <button type="button" className="itemMore" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
-      {expanded?'Less':'More'}<span className="srOnly"> options for {p.name}</span>
+      {expanded?'Less':'More'}<Icon name="chevron"/><span className="srOnly"> options for {p.name}</span>
     </button>}
     {(full || expanded) && <div className="stockExtras">{extras}</div>}
   </div>;
@@ -86,7 +89,7 @@ export function ShopShelf({products,shop,owner,address,tools,save,busy,add,back}
     </div>
     {products.length>0 && (owner || products.length>4) &&
       <div className="shopFilter" role="search" aria-label="Search this shop">
-        <input type="search" placeholder={'Find a '+term} aria-label={'Find a '+term} value={search} onChange={e=>setSearch(e.target.value)}/>
+        <label className="shelfSearch"><Icon name="search"/><input type="search" placeholder={'Find a '+term} aria-label={'Find a '+term} value={search} onChange={e=>setSearch(e.target.value)}/></label>
         <label className="filterChoice"><select aria-label="Filter by stock" value={status} onChange={e=>setStatus(e.target.value)}>
           <option value="">All stock</option>
           {stock.filter(s=>owner || s!=='Archived').map(s=>
@@ -99,11 +102,11 @@ export function ShopShelf({products,shop,owner,address,tools,save,busy,add,back}
         const href=address(shop.id,p._id);
         return <article key={p._id} id={'item-'+p._id} tabIndex={-1} data-archived={p.availability==='Archived'}>
           <a href={href} className="itemPhoto" tabIndex={-1} aria-label={'View '+p.name}>
-            {p.hasPhoto?<img src={'/api/products/'+p._id+'/image'} alt={p.alt} loading="lazy"/>:
+            {p.hasPhoto?<img src={'/api/products/'+p._id+'/image'+(p.revision?'?v='+p.revision:'')} alt={p.alt} loading="lazy"/>:
               <span className="itemInitial" aria-hidden="true">{Array.from(displayText(p.name,'Item').trim())[0]}</span>}
           </a>
           <div className="itemInfo">
-            {featured && <small>Featured</small>}
+            {featured && <small><Icon name="spark"/> Featured</small>}
             <h3><a href={href}>{displayText(p.name)}</a></h3>
             <strong>{displayText(p.price)}</strong>
             {!owner && p.availability!=='Available' && <span className="marketStock">{p.availability}</span>}

@@ -54,7 +54,16 @@ test('private order requests, stock changes, seller decisions and deleted shops'
   assert.ok(first.canCancel && !first.canApprove);
   const action = (row,user,name,expected)=>request('orders/'+row.id,user,{action:name},expected);
   assert.equal((await request('desk',partner)).pendingOrders,1);
-  assert.equal((await request('orders',owner)).pendingCount,1);
+  const overview=await request('orders',owner);
+  assert.equal(overview.pendingCount,1);
+  assert.ok(overview.shops.some(shop=>shop.id===id && shop.name===details.name));
+  const page='listings/detail?shop='+id;
+  assert.equal((await request(page,owner)).business.pendingOrders,1);
+  assert.equal((await request(page+'&product='+item._id,partner)).business.pendingOrders,1);
+  assert.equal((await request(page,buyer)).business.pendingOrders,undefined);
+  assert.equal((await request(page)).business.pendingOrders,undefined);
+  const another=await request(shop+'/products',owner,{...fields,name:'Badge'},201);
+  assert.equal((await request(page+'&product='+another._id,owner)).business.pendingOrders,0);
   assert.deepEqual(await request('orders',other),{sent:[],received:[],pendingCount:0});
   assert.equal((await request('orders',partner)).received[0].buyerPass,null);
   await request('profile',buyer,{sharePass:true});
@@ -63,6 +72,8 @@ test('private order requests, stock changes, seller decisions and deleted shops'
   await action(first,buyer,'approve',403);
   await action(first,partner,'complete',409);
   await request(product+'/manage',owner,{action:'stock',status:'Sold out',revision:0});
+  assert.equal((await request('orders',owner)).received[0].canRestock,true);
+  assert.equal((await request('orders',buyer)).sent[0].canRestock,false);
   await request(order,other,terms,409);
   await action(first,partner,'approve',409);
   await request(product+'/manage',owner,{action:'stock',status:'Archived',revision:1});
@@ -70,6 +81,7 @@ test('private order requests, stock changes, seller decisions and deleted shops'
   await request(product+'/edit',owner,{...fields,availability:'Available',amount:12});
   const approved = await action(first,partner,'approve');
   assert.equal(approved.price,'From AED 5.00');
+  assert.equal((await request(page,owner)).business.pendingOrders,0);
   assert.ok(approved.canComplete && approved.canCancel);
   await action(first,buyer,'cancel',409);
   await request(order,buyer,terms,409);

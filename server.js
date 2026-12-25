@@ -242,21 +242,23 @@ app.get('/api/listings/detail', async (req, res) => {
   const id = shopId || linkedProduct?.shop;
   const shop = id ? await store.get('listings', id) : null;
   if (!shop) return privateResponse(res).json({ categories, demo, business: null, product: null });
-  const [products, owners] = await Promise.all([
+  const owner = canManage(shop, req.user);
+  const [products, owners, pending] = await Promise.all([
     linkedProduct ? [linkedProduct] : store.find('products', {
       shop: shop._id, ...(productId ? { _id: productId } : {}),
     }, { photo: 0 }),
     req.user ? passAccounts(shopHandles(shop)) : new Map(),
+    owner ? store.pendingOrders([shop._id],req.user,productId) : 0,
   ]);
   const bookmarks = req.user && products.length ? await store.find('bookmarks', {
     user: req.user, product: { $in: products.map(p=>p._id) },
   }) : [];
   const marks = new Set(bookmarks.map(b=>b.product));
-  const owner = canManage(shop, req.user);
   const visible = products.sort(newest)
     .filter(p=>availability(p)!=='Archived' || owner || (p._id === productId && marks.has(p._id)))
     .map(p=>productSummary(p, marks.has(p._id), owner));
   const business = shopSummary(shop, visible, owners, req.user);
+  if(owner) business.pendingOrders = pending;
   privateResponse(res).json({ categories, demo, business, product: visible.find(p=>p._id === productId) || null });
 });
 app.get('/api/listings/catalog', async (req, res) => {
@@ -479,7 +481,7 @@ async function orderViews(orders,user) {
   const ids = key => ({$in:[...new Set(orders.map(row=>row[key]))]});
   const [shops,items,accounts] = await Promise.all([
     store.find('listings',{_id:ids('shop')},{owner:1,coOwners:1,contact:1}),
-    store.find('products',{_id:ids('product')},{shop:1,availability:1,moderated:1}),
+    store.find('products',{_id:ids('product')},{shop:1,availability:1,moderated:1,hasPhoto:1}),
     passAccounts(orders.map(row=>row.buyer)),
   ]);
   const byShop = new Map(shops.map(shop=>[shop._id,shop]));
@@ -489,7 +491,9 @@ async function orderViews(orders,user) {
     const buyer = row.buyer === user;
     const seller = !buyer && canManage(shop,user);
     if (!buyer && !seller) return [];
-    const stock = orderAvailability(shop,byItem.get(row.product));
+    const item = byItem.get(row.product);
+    const stock = orderAvailability(shop,item);
+    const productAvailable = stock==='Available' || stock==='Sold out';
     const buyerPass = visiblePassSummary(accounts.get(row.buyer),user);
     const pending = row.status === 'pending', approved = row.status === 'approved';
     return [{
@@ -497,7 +501,9 @@ async function orderViews(orders,user) {
       price:row.price, quantity:row.quantity, note:row.note, created:row.created, updated:row.updated,
       status:row.status, cancelledBy:row.cancelledBy, contact:shop?.contact || null, buyer:row.buyer,
       buyerName:buyerPass?.display || passDisplay(null,row.buyer), buyerPass,
-      availability:stock, shopAvailable:Boolean(shop), productAvailable:stock==='Available' || stock==='Sold out',
+      availability:stock, shopAvailable:Boolean(shop), productAvailable,
+      hasPhoto:productAvailable && Boolean(item?.hasPhoto),
+      canRestock:seller && pending && !item?.moderated && (stock==='Archived' || stock==='Sold out'),
       canApprove:seller && pending && stock==='Available', canDecline:seller && pending,
       canCancel:(buyer && pending) || (seller && approved), canComplete:seller && approved,
     }];
@@ -540,6 +546,7 @@ app.get('/api/orders', async (req,res) => {
   const received = orders.filter(order=>order.buyer!==user);
   privateResponse(res).json({
     sent:orders.filter(order=>order.buyer===user),received,
+    ...(shops.length && {shops:shops.map(shop=>({id:shop._id,name:shop.name}))}),
     pendingCount:received.filter(order=>order.status==='pending').length,
   });
 });

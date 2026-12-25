@@ -138,9 +138,9 @@ export async function openStore(demo) {
       // The original status is a write condition so two decisions cannot both succeed.
       return changeWhere('orders',{_id:order._id,status:order.status},{...changes,active:changes.status==='approved'});
     },
-    async pendingOrders(shops,user) {
+    async pendingOrders(shops,user,product) {
       if (!shops.length) return 0;
-      const query = {shop:{$in:shops},status:'pending'};
+      const query = {shop:{$in:shops},status:'pending',...(product && {product})};
       if (db) return db.collection('orders').countDocuments({...query,buyer:{$ne:user}});
       return (await rows('orders',query)).filter(row=>row.buyer!==user).length;
     },

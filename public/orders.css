@@ -36,7 +36,8 @@ main[data-page] .orderPrimary:hover,.orderDesk button:hover,.orderDesk nav a:hov
 .orderRow:target{border-color:var(--accent)}
 .orderMeta{margin-bottom:18px}
 .orderMeta strong[data-status=pending]{color:var(--k-on-accent);background:var(--accent)}
-.orderMeta time{font-size:.88rem}
+.orderRef{font-size:.86rem;letter-spacing:.05em;color:var(--muted-ink)}
+.orderTime{display:block;margin-top:12px;font-size:.82rem;color:var(--muted-ink)}
 .orderInfo{align-items:flex-start}
 .orderInfo>div{min-width:0;max-width:100%}
 .orderInfo a,.orderSheet a{color:inherit;text-underline-offset:4px}
@@ -84,4 +85,153 @@ main[data-page] .orderTitle h2{margin:0;font:400 clamp(1.75rem,6vw,2.5rem)/1 var
   .orderDesk .orderActions>button{flex:1 1 110px;padding:8px}
   .orderSheet .orderActions>*{flex:1 1 auto}
   .orderTitle h2{min-width:0}
+}
+
+/* Seller and buyer orders */
+.orderDesk .orderTrail,.orderDesk .orderBanner,.orderScope,.quantityRow,.quantityControl{
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.orderDesk .orderTrail{margin-bottom:12px}
+.orderDesk .orderTrail button{font-size:.92rem;padding:7px 14px;background:var(--k-surface);color:var(--ink)}
+.orderDesk .orderTrail button:hover{background:var(--ink);color:var(--paper)}
+.orderTrail .clipIcon,.orderActions .clipIcon{flex:none}
+.orderDesk .orderBanner{padding:16px clamp(22px,4vw,48px);min-height:130px}
+main[data-page] .orderDesk .orderBanner h1{
+  color:inherit;font:400 clamp(42px,6.4vw,78px)/.97 var(--display);margin:0;letter-spacing:0;
+}
+.orderDesk .orderBanner p{font-size:1rem;margin:7px 0 0;color:inherit}
+.orderBanner .kReceipt{width:clamp(96px,12vw,138px);flex:none;filter:drop-shadow(0 5px 0 #153c6122)}
+.orderDesk .orderToolbar{margin:18px 0 14px;gap:10px}
+.orderDesk nav{background:var(--k-soft);min-width:min(340px,100%);flex-wrap:nowrap}
+.orderDesk nav a{flex:1;line-height:1.3}
+.orderDesk .orderToolbar select{max-width:48%;min-width:0;text-overflow:ellipsis}
+.orderFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(204px,.43fr);gap:10px}
+.orderFilters :is(input,select),.orderDesk .orderToolbar select{
+  width:100%;margin:0;min-height:46px;min-width:0;font:400 1rem/1.4 var(--ui);
+  padding:8px 14px;border-radius:24px;border:1px solid var(--line);color:var(--ink);background:var(--k-surface);
+}
+.orderFilters label input{padding-left:42px}
+.orderFilters input::placeholder{color:var(--muted-ink)}
+.orderScope{margin:4px 0 12px;padding:2px 14px;font-size:.95rem;background:var(--k-soft);border-radius:16px}
+.orderDesk .orderScope>span,.orderBuyer .studentPassLink span:last-child{color:var(--ink)}
+.orderDesk .orderScope button{min-height:44px;display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--accent-deep);border:none;padding-inline:5px;font-size:.91rem}
+.orderDesk .orderScope button:hover{background:var(--ink);color:var(--paper)}
+.orderDesk .orderHelp a{color:var(--accent-deep);text-decoration:underline;text-underline-offset:3px}
+.orderDesk .orderToolbar select,.orderDesk .orderFilters select{
+  appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis;
+  background:linear-gradient(45deg,transparent 48%,var(--accent) 50% 69%,transparent 71%) right 19px center/7px 7px no-repeat,
+    linear-gradient(-45deg,transparent 48%,var(--accent) 50% 69%,transparent 71%) right 14px center/7px 7px no-repeat,var(--k-surface);
+  padding-right:34px
+}
+.orderNotice:not(:empty){padding:10px 14px;margin:12px 0;border-radius:14px;background:var(--k-soft);font-size:.94rem}
+.orderDesk .orderRow{padding:clamp(16px,2.4vw,26px);margin-block:16px;box-shadow:0 3px 0 var(--k-shadow)}
+.orderRow .orderMeta{padding-bottom:13px;border-bottom:1px dashed var(--rule);margin-bottom:14px}
+.orderMeta strong{display:inline-flex;align-items:center;gap:7px;padding:6px 12px}
+.orderMeta strong:before{content:"";background:currentColor;width:7px;height:7px;border-radius:50%;flex:none}
+.orderMeta strong:is([data-status=declined],[data-status=cancelled],[data-status=completed]){
+  background:var(--k-soft);color:var(--muted-ink)
+}
+
+.orderRow .orderInfo{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:16px}
+.orderPicture{
+  display:grid;place-items:center;background:var(--k-soft);width:90px;aspect-ratio:1;align-self:start;
+  border-radius:16px;overflow:hidden;color:var(--accent)
+}
+.orderPicture img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
+.orderPicture svg{width:42%;height:42%}
+.orderRow .orderSummary>a{color:var(--accent-deep);font-size:.95rem;text-decoration:none}
+.orderRow .orderSummary>a:hover{text-decoration:underline}
+main .orderDesk .orderSummary h2{
+  font:400 clamp(1.25rem,2.8vw,1.55rem)/1.16 var(--ui);margin:5px 0;
+}
+.orderSummary>span,.orderTotal{font-size:.96rem;line-height:1.4}
+.orderTotal{display:block;color:var(--accent-deep)}
+.orderStock{display:block;color:var(--muted-ink)}
+.orderInfo .orderBuyer{max-width:210px;margin:0;gap:4px}
+.orderBuyer small{color:var(--muted-ink);line-height:1.35}
+.orderInfo .orderBuyer .studentPassLink{min-width:0;max-width:100%;padding:0;min-height:44px;align-items:center;gap:7px}
+.orderBuyer .studentPassLink .profileSeal{flex:none;background:var(--accent);color:var(--k-on-accent);font:400 1.4rem/1.22 var(--display)}
+.orderRow .orderNote,.orderSheet .orderNote{
+  color:var(--ink);background:var(--k-soft);padding:12px 15px;line-height:1.5;margin:14px 0 0;font-size:.96rem
+}
+.orderNote b{display:block;color:var(--accent-deep);font-size:.83rem;margin-bottom:4px;font-weight:400}
+.orderRow .orderHelp{font-size:.94rem;color:var(--muted-ink)}
+.orderRow .orderActions{margin:14px 0 0;padding-top:14px}
+.orderDesk .orderEmpty{padding:clamp(22px,4vw,48px);text-align:center}
+main .orderDesk .orderEmpty h2{font:400 clamp(27px,3vw,39px)/1.1 var(--display);color:var(--accent-deep);margin:0 auto 12px}
+.orderEmpty a{justify-content:center}
+.orderSheet .orderItem{
+  grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;
+  background:var(--k-soft);padding:13px;color:var(--ink)
+}
+.orderItem .orderPicture{grid-row:1/4;width:72px;background:var(--k-tint)}
+.orderItem>:not(.orderPicture){grid-column:2}
+.orderSheet .orderTitle h2{color:var(--accent-deep)}
+.orderSheet .orderTitle button{background:var(--k-soft)}
+.orderSheet .quantityRow{flex-wrap:wrap;gap:2px 8px;margin:12px 0 18px}
+.orderSheet .quantityControl{
+  gap:3px;border-radius:25px;background:var(--k-soft);padding:3px;
+}
+main .orderSheet .quantityControl button{
+  border-radius:50%;width:44px;height:44px;padding:0;border-color:transparent;background:var(--k-surface);color:var(--ink)
+}
+main .orderSheet .quantityControl button:enabled:hover{background:var(--accent);color:var(--k-on-accent)}
+main .orderSheet .quantityControl button:disabled{opacity:.55;cursor:default}
+.orderSheet .quantityControl input[type=number]{
+  appearance:textfield;width:55px;text-align:center;background:transparent;border:0;padding:6px 1px;
+  font-size:1.1rem
+}
+.quantityControl input::-webkit-inner-spin-button,.quantityControl input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.orderSheet .quantityTotal{font-size:.94rem;color:var(--accent-deep);margin:0 0 14px}
+.orderSheet .orderActions{gap:8px}
+.orderSheet .orderActions button{min-height:46px}
+.orderSheet .orderActions:has(>button:only-child) button{flex:1}
+.orderSheet .orderActions>button:only-child,.orderSheet [role=status] .orderPrimary{width:100%}
+.orderSheet :is(p,small){line-height:1.5}
+.orderSheet .orderItem .orderPicture svg{min-width:24px}
+@media(max-width:780px){
+  .orderDesk .orderToolbar select{max-width:none}
+  .orderDesk .orderToolbar{display:grid;grid-template-columns:minmax(0,1fr)}
+  .orderDesk nav{width:100%}
+  .orderRow .orderInfo{grid-template-columns:auto minmax(0,1fr);gap:12px}
+  .orderRow .orderBuyer{grid-column:1/-1;display:flex;align-items:center;max-width:100%;gap:2px 12px;justify-content:space-between}
+  .orderInfo .orderBuyer .studentPassLink{font-size:.94rem}
+}
+@media(max-width:550px){
+  .orderDesk .orderBanner{padding:17px 19px;min-height:110px;gap:6px;border-radius:21px}
+  main[data-page] .orderDesk .orderBanner h1{font-size:clamp(34px,9.3vw,48px)}
+  .orderDesk .orderBanner p{font-size:clamp(.78rem,3.6vw,.96rem);margin-top:5px}
+  .orderBanner .kReceipt{width:23%}
+  .orderDesk .orderToolbar{margin:13px 0 10px}
+  .orderFilters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+  .orderDesk .orderFilters select{padding-inline:12px 32px}
+  .orderFilters label input{padding-inline:34px 6px}
+  .orderDesk .orderFilters .clipIcon{width:16px;left:11px}
+  .orderDesk .orderFilters label input{padding-inline:34px 5px}
+  .orderDesk .orderRow{padding:15px;margin:14px 0}
+  .orderRow .orderMeta{gap:8px}
+  .orderRef,.orderMeta strong{font-size:.78rem}
+  .orderMeta strong{padding:5px 9px}
+  .orderPicture{width:clamp(64px,19vw,88px);border-radius:13px}
+  .orderSummary>span,.orderTotal,.orderRow .orderSummary>a{font-size:.87rem}
+  main .orderDesk .orderSummary h2{font-size:1.15rem}
+  .orderRow .orderActions{gap:7px}
+  .orderRow .orderActions>a{width:100%;justify-content:center}
+  .orderSheet .orderActions>button{font-size:.92rem}
+  .orderSheet .orderItem{gap:4px 10px}
+  .orderSheet .orderItem .orderPicture{width:58px}
+  .orderItem strong{font-size:1.03rem}
+}
+@media(max-width:379px){
+  .orderFilters{grid-template-columns:minmax(0,1fr)}
+  .orderDesk .orderBanner{padding:14px}
+  .orderDesk .orderRow{padding:13px}
+  .orderDesk .orderActions>button{font-size:.91rem}
+  .orderRow .orderMeta{gap:6px}
+  .orderTime{font-size:.75rem}
+  main .orderSheet .orderActions button{padding-inline:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-motion=off]) .orderBanner .kReceipt{animation:kReceiptIn .55s var(--ease-out) both}
+  @keyframes kReceiptIn{from{opacity:0;transform:translate(8px,8px) rotate(12deg)}to{opacity:1;transform:none}}
 }
