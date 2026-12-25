@@ -126,31 +126,42 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools
   </>;
 }
 
-export function LoadMore({shelf,pagination,onLoad}){
+export function LoadMore({shelf,label,pagination,onLoad}){
   return <button type="button" className="marketLoadMore" disabled={Boolean(pagination)} onClick={onLoad}>
-    {pagination===shelf?'Loading '+shelf+'…':'Load more '+shelf}
+    {pagination===shelf?'Loading '+label+'…':<>More {label} <Icon name="down"/></>}
   </button>;
 }
 
-export function Finds({page,failed,filters,href,shopLink,pagination,loadMore}){
-  const {available,budget}=filters;
+export function Finds({page,failed,filters,href,shopLink,pagination,loadMore,reset,hasSellers,spotlight}){
   const services=filters.section==='services';
-  return <section className="finds marketShelf" aria-labelledby="market-products">
-    <div className="marketShelfHeading" data-reveal="">
-      <h2 id="market-products">{services?'Services':'Products'}</h2>{page && <p role="status">{page.items.length}{page.next?'+':''}<span className="srOnly"> results</span></p>}
+  const label=services?'Services':'Products';
+  return <section className="directoryShelf" aria-labelledby="market-products">
+    <div className="directoryHeading">
+      <h2 id="market-products">{services?'Offers':label} {page && <span>{page.items.length}{page.next?'+':''}</span>}</h2>
+      <nav aria-label="Market sections">
+        {hasSellers && <a href="#market-shops">{services?'Providers':'Shops'} <Icon name="down"/></a>}
+        {spotlight && <a href="#maker-spotlight">Spotlight <Icon name="down"/></a>}
+      </nav>
     </div>
-    {page ? page.items.length ? <div className="findGrid" data-layout={page.items.length===1?'single':page.items.length>3 && filters.sort==='Newest'?'masonry':'grid'}>{page.items.map(product=><article className="findCard" key={product._id} data-reveal="">
-      <div className="findPhoto">{product.hasPhoto?<img src={'/api/products/'+product._id+'/image'} alt={product.alt} loading="lazy"/>:<MissingPhoto name={product.name}/>}
-      {product.availability!=='Available' && <span className="marketStock">{product.availability}</span>}</div>
-      <div className="findLabel">
+    <div role="status" className="srOnly">{page?label+' shown: '+page.items.length:!failed?'Searching…':''}</div>
+    {page ? page.items.length ? <div className="directoryGrid">{page.items.map((product,i)=>
+      <article className="findCard" key={product._id} data-reveal="">
+        <div className="findPhoto">{product.hasPhoto
+          ?<img src={'/api/products/'+product._id+'/image'} alt={product.alt || ''} loading={i<2?'eager':'lazy'}/>
+          :<span className="directoryInitial" aria-hidden="true">{Array.from(displayText(product.name,'Item'))[0]}</span>}
+          {product.availability!=='Available' && <span className="marketStock">{product.availability}</span>}
+        </div>
         <a className="businessName" {...shopLink(product.shop,'maker-'+product._id)}>{displayText(product.sellerName)} <Icon/></a>
-        <a className="findProduct" href={href(product)}><strong>{displayText(product.name)}</strong><span>{displayText(product.price)}</span></a>
-      </div>
-      {page.items.length===1 && <span className="findLink" aria-hidden="true">{services?'View service':'View product'} <span aria-hidden="true"><Icon/></span></span>}
-    </article>)}</div>:
-      <div className="marketEmpty marketEmptyCompact">
-        <p>{services?'No services match this selection.':available || budget || filters.search.trim() ? 'No products match your search and filters.' : 'There are no products in this selection yet.'}</p>
-      </div> : !failed && <p role="status">Loading products…</p>}
-    {page?.next && <LoadMore shelf="products" pagination={pagination} onLoad={loadMore}/>}
+        <a className="findProduct" href={href(product)}>
+          <strong>{displayText(product.name)}</strong><span>{displayText(product.price)} <Icon name="right"/></span>
+        </a>
+      </article>)}</div>:
+      <div className="directoryEmpty">
+        <Icon name="search"/>
+        <h3>{reset?'No '+label.toLowerCase()+' match your search.':'No '+label.toLowerCase()+' listed yet.'}</h3>
+        {hasSellers && <p>{services?'Browse the providers below.':'Browse the shops below.'}</p>}
+        {reset && <button type="button" onClick={reset}>Show all {label.toLowerCase()}</button>}
+      </div> : !failed && <div className="directoryGrid" aria-hidden="true">{[1,2,3,4].map(i=><div key={i} className="directoryLoading"/>)}</div>}
+    {page?.next && <LoadMore shelf="products" label={label.toLowerCase()} pagination={pagination} onLoad={loadMore}/>}
   </section>;
 }

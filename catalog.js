@@ -46,18 +46,21 @@ function decodeCursor(value, shelf, key) {
 }
 
 function normalize(input) {
-  const query = typeof input.q === 'string' ? input.q.trim().slice(0, 100) : '';
+  const query = typeof input.q === 'string' ? input.q.slice(0, 100).replace(/[\s\0]+/g, ' ').trim() : '';
+  const terms = query ? [...new Set(query.split(' '))] : [];
   const section = ['shopping','services'].includes(input.section) ? input.section : '';
   const requested = categories.includes(input.category) ? input.category : '';
   const category = section === 'services' ? 'Services' : section === 'shopping' && requested === 'Services' ? '' : requested;
   const available = input.stock === 'available';
-  const budget = input.price === 'under-50';
-  const byPrice = input.sort === 'price';
-  const productKey = JSON.stringify([section, query, category, available, budget, byPrice]);
-  const sellerKey = JSON.stringify([section, query, category]);
+  const budget = input.price === 'free' ? 0 : input.price === 'under-50' ? 50 : input.price === 'under-100' ? 100 : null;
+  const byPrice = input.sort === 'price' ? 1 : input.sort === 'price-desc' ? -1 : 0;
+  const featured = input.featured === '1' && !category && !byPrice;
+  const filters = [section, query, category, available, budget];
+  const productKey = JSON.stringify([...filters, byPrice, featured]);
+  const sellerKey = JSON.stringify(filters);
   return {
-    featured:input.featured==='1' && !category && !byPrice,
-    section, query, category, available, budget, byPrice, productKey, sellerKey,
+    section, terms, category, available, budget, byPrice, featured, productKey, sellerKey,
+    needsItem: available || budget !== null,
     products: input.shelf !== 'sellers',
     sellers: input.shelf !== 'products',
     highlights: input.shelf !== 'products' && input.shelf !== 'sellers',
@@ -90,21 +93,19 @@ function afterRecent(cursor) {
   ] };
 }
 
-function afterPrice(cursor) {
+function afterPrice(cursor, direction) {
   return cursor ? { $or: [
-    { amount: { $gt: cursor.amount } },
+    { amount: { [direction === 1 ? '$gt' : '$lt']: cursor.amount } },
     { amount: cursor.amount, ...afterRecent(cursor) },
   ] } : {};
 }
 
-function textMatch(query, prefix = '') {
-  return { $expr: { $regexMatch: {
-    input: { $concat: [
-      { $ifNull: ['$' + prefix + 'name', ''] },
-      ' ',
-      { $ifNull: ['$' + prefix + 'description', ''] },
-    ] },
-    regex: query,
+function textMatch(terms, ...fields) {
+  if (!terms.length) return {};
+  const text = { $concat: fields.flatMap(field => [{ $ifNull: [field, ''] }, ' ']) };
+  return { $expr: { $let: {
+    vars: { text },
+    in: { $and: terms.map(regex => ({ $regexMatch: { input: '$$text', regex } })) },
   } } };
 }
 
@@ -150,21 +151,24 @@ function daysForPickup() {
 async function mongoCatalog(db, options) {
   const sellers = db.collection('listings');
   const products = db.collection('products');
-  const keyword = options.query ? new RegExp(options.query.replace(/[.*+?${}()|[\]\\]/g, '\\$&'), 'i') : null;
+  const terms = options.terms.map(term => new RegExp(term.replace(/[.*+?${}()|[\]\\]/g, '\\$&'), 'i'));
   const category = options.category || (options.section === 'shopping' ? { $ne: 'Services' } : null);
   const categoryMatch = category ? { category } : {};
   const sectionMatch = options.section === 'shopping' ? { category: { $ne:'Services' } } :
     options.section === 'services' ? { category:'Services' } : {};
   const stockMatch = options.available ? { availability: { $nin: ['Sold out', 'Archived'] } } : published;
+  const priceMatch = options.budget === null ? {} : {
+    currency: 'AED', amount: options.budget === 0 ? 0 : { $lt: options.budget },
+  };
   const execute = (collection, pipeline) => collection.aggregate(pipeline).toArray();
 
   async function productRows(criteria, sort, cursor, count) {
     const shopMatch = {
       ...(category ? { 'seller.category': category } : {}),
-      ...(keyword ? { $or: [textMatch(keyword), textMatch(keyword, 'seller.')] } : {}),
+      ...textMatch(terms, '$name', '$description', '$seller.name', '$seller.description'),
     };
     return execute(products, [
-      { $match: { $and: [stockMatch, criteria, cursor] } },
+      { $match: { $and: [stockMatch, priceMatch, criteria, cursor] } },
       { $sort: sort },
       { $unset: 'photo' },
       ...productShop,
@@ -181,26 +185,29 @@ async function mongoCatalog(db, options) {
   async function readProducts() {
     const cursor = options.productCursor;
     const count = pageSize + 1;
-    const underBudget = { currency: 'AED', amount: { $lt: 50 } };
-    if (!options.byPrice) return productRows(options.budget ? underBudget : {}, recent, afterRecent(cursor), count);
+    if (!options.byPrice) return productRows({}, recent, afterRecent(cursor), count);
     const numeric = cursor && cursor.amount === null ? [] : await productRows(
-      options.budget ? underBudget : priced, cheapest, afterPrice(cursor), count);
-    if (options.budget || numeric.length >= count) return numeric;
+      priced, { amount: options.byPrice, ...recent }, afterPrice(cursor, options.byPrice), count);
+    if (options.budget !== null || numeric.length >= count) return numeric;
     const legacy = await productRows({ $nor: [priced] }, recent,
       cursor?.amount === null ? afterRecent(cursor) : {}, count - numeric.length);
     return [...numeric, ...legacy];
   }
 
-  const sellerSearch = keyword ? [
+  // Only a single eligible item may supply the missing terms for a shop.
+  const matchingItem = { 'matchingProducts.0': { $exists: true } };
+  const sellerSearch = terms.length || options.needsItem ? [
     { $lookup: {
       from: 'products', localField: '_id', foreignField: 'shop', as: 'matchingProducts',
+      let: { shopName: '$name', shopDescription: '$description' },
       pipeline: [
-        { $match: { ...published, ...textMatch(keyword) } },
+        { $match: { ...stockMatch, ...priceMatch,
+          ...textMatch(terms, '$name', '$description', '$$shopName', '$$shopDescription') } },
         { $limit: 1 },
         { $project: { _id: 1 } },
       ],
     } },
-    { $match: { $or: [textMatch(keyword), { 'matchingProducts.0': { $exists: true } }] } },
+    { $match: options.needsItem ? matchingItem : { $or: [textMatch(terms, '$name', '$description'), matchingItem] } },
     { $unset: 'matchingProducts' },
   ] : [];
 
@@ -247,9 +254,9 @@ function compareRecent(a, b) {
   return compareDescending(a.created ?? '', b.created ?? '') || compareDescending(a._id, b._id);
 }
 
-function comparePrice(a, b) {
-  const left = isPriced(a) ? a.amount : Infinity;
-  const right = isPriced(b) ? b.amount : Infinity;
+function comparePrice(a, b, direction) {
+  const left = isPriced(a) ? a.amount * direction : Infinity;
+  const right = isPriced(b) ? b.amount * direction : Infinity;
   return (left === right ? 0 : left - right) || compareRecent(a, b);
 }
 
@@ -259,8 +266,15 @@ function demoCatalog(tables, options) {
   const sellers = new Map(shops.map(row => [row._id, row]));
   const products = [...tables('products').values()].filter(row => availability(row) !== 'Archived' && sellers.has(row.shop)).sort(compareRecent);
   const byShop = Map.groupBy(products, row => row.shop);
-  const query = options.query.toLowerCase();
-  const matches = row => [row.name, row.description].join(' ').toLowerCase().includes(query);
+  const terms = options.terms.map(term => term.toLowerCase());
+  const matches = (shop, item) => {
+    const text = [shop.name, shop.description, item?.name, item?.description].join(' ').toLowerCase();
+    return terms.every(term => text.includes(term));
+  };
+  const matchesItem = item =>
+    (!options.available || availability(item) === 'Available') &&
+    (options.budget === null || (isPriced(item) && (options.budget === 0 ? item.amount === 0 : item.amount < options.budget))) &&
+    matches(sellers.get(item.shop), item);
   const inCategory = row => !options.category || row.category === options.category;
   const withCover = shop => {
     const photos = (byShop.get(shop._id) || []).filter(product => product.hasPhoto);
@@ -275,17 +289,16 @@ function demoCatalog(tables, options) {
     _id: cursor.id, created: cursor.created,
     ...(cursor.amount !== null ? { currency: 'AED', amount: cursor.amount } : {}),
   }) > 0 : () => true;
-  const productSort = options.byPrice ? comparePrice : compareRecent;
+  const productSort = options.byPrice ? (a,b) => comparePrice(a,b,options.byPrice) : compareRecent;
+  const featured = new Set();
   const productResults = options.products ? products
-    .filter(row=>!options.featured || byShop.get(row.shop)[0]===row)
     .filter(after(options.productCursor, productSort))
-    .filter(row => (!options.available || availability(row) === 'Available') &&
-      (!options.budget || (isPriced(row) && row.amount < 50)) &&
-      inCategory(sellers.get(row.shop)) && (matches(row) || matches(sellers.get(row.shop))))
+    .filter(row => inCategory(sellers.get(row.shop)) && matchesItem(row))
+    .filter(row => !options.featured || (!featured.has(row.shop) && featured.add(row.shop)))
     .sort(productSort).slice(0, pageSize + 1).map(withSeller) : [];
   const sellerResults = options.sellers ? shops
     .filter(after(options.sellerCursor, compareRecent))
-    .filter(shop => inCategory(shop) && (matches(shop) || byShop.get(shop._id)?.some(matches)))
+    .filter(shop => inCategory(shop) && ((!options.needsItem && matches(shop)) || byShop.get(shop._id)?.some(matchesItem)))
     .slice(0, pageSize + 1).map(withCover) : [];
   if (!options.highlights) return { productResults, sellerResults, highlights: {} };
   const [from, through] = daysForPickup();

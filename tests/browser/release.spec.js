@@ -61,15 +61,15 @@ test('filters persist on reload and archived photos leave the public catalogue',
   const poster=page.getByRole('link',{name:new RegExp(`${search} poster`,'i')});
   await expect(printLink).toBeVisible();
   await expect(poster).toBeVisible();
-  await page.locator('.quadFacets summary').click();
-  const budget=page.getByRole('checkbox',{name:'Under AED 50'});
+  await page.getByRole('button',{name:/^Filters/}).click();
+  const budget=page.getByRole('radio',{name:'Under AED 50'});
   await budget.check();
   await expect(printLink).toBeVisible();
   await expect(poster).toHaveCount(0);
   await page.reload();
   await expect(query).toHaveValue(search);
   await expect(page.getByRole('group',{name:'Active filters'}).getByText('Under AED 50')).toBeVisible();
-  await page.locator('.quadFacets summary').click();
+  await page.getByRole('button',{name:/^Filters/}).click();
   await expect(budget).toBeChecked();
   await expect(printLink).toBeVisible();
   const asset=`/api/products/${product._id}/image`;
@@ -167,4 +167,42 @@ test('phone sign-in, campus pass and outings controls fit and stay usable',async
   await ticket.click();
   await expect(page).toHaveURL(/#outing-calendar$/);
   await expect(page.locator('#outing-calendar')).toBeInViewport();
+});
+
+test('service search combines provider and offer, then narrows and resets on a phone',async ({page,baseURL,browserName})=>{
+  expect(new URL(baseURL).hostname).toBe('127.0.0.1');
+  expect((await (await page.request.get('/api/me')).json()).demo).toBe(true);
+  await page.setViewportSize({width:320,height:660});
+  const tag=await register(page.request,'lens');
+  await post(page.request,'profile',{display:'Taylor',sharePass:true});
+  const {id}=await post(page.request,'listings',{name:tag,category:'Services',description:'Portrait studio'},201);
+  for(const [name,amount] of [['Mini session',25],['Group session',80],['Trial session',0]]){
+    await post(page.request,'listings/'+id+'/products',{name,kind:amount?'Fixed':'Free',amount,description:'Outdoor photos'},201);
+  }
+  await post(page.request,'auth/logout',{});
+  await page.goto('/?section=services');
+  const search=page.getByRole('searchbox');
+  await search.fill('session   '+tag);
+  await page.getByLabel('Sort by').selectOption('price-desc');
+  const titles=page.locator('.findProduct strong');
+  await expect(titles).toHaveText(['Group session','Mini session','Trial session']);
+  await page.getByRole('button',{name:'Filters'}).click();
+  const sheet=page.getByRole('dialog');
+  await expect(sheet.getByText('Category')).toHaveCount(0);
+  await sheet.getByLabel('Free',{exact:true}).check();
+  await expect(sheet.getByRole('status')).toHaveText('1 service · 1 provider');
+  await checkAccessibility(page,browserName);
+  await sheet.getByRole('button',{name:'Show results'}).click();
+  await expect(titles).toHaveText(['Trial session']);
+  await page.reload();
+  await expect(titles).toHaveText(['Trial session']);
+  await page.getByRole('button',{name:'Remove Free filter'}).click();
+  await expect(titles).toHaveCount(3);
+  await search.fill(tag+' nonexistent');
+  await page.getByRole('button',{name:'Show all services'}).click();
+  await expect(search).toHaveValue('');
+  await expect(page.getByLabel('Sort by')).toHaveValue('');
+  await expect(page.locator('.findCard').filter({hasText:tag}).getByRole('link',{name:/Mini session/})).toBeVisible();
+  await expect(page).toHaveURL(/\?section=services$/);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

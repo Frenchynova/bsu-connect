@@ -3,6 +3,33 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import sharp from 'sharp';
+import { browseCatalog } from '../catalog.js';
+
+test('service prices sort across ties and keep unpriced offers last', async () => {
+  const listings = [{_id:'a', name:'Studio', category:'Services'}, {_id:'b', name:'Other', category:'Services'}];
+  const products = Array.from({length:28}, (_,i) => ({
+    _id:String(i).padStart(2,'0'), shop:'a', name:'Portrait',
+    ...(i < 14 ? {currency:'AED', amount:i < 12 ? 60 : 100} : {}),
+  }));
+  products.push({_id:'free', name:'Portrait', shop:'b', currency:'AED', amount:0});
+  const tables = key => key === 'products' ? products : listings;
+  const find = filters => browseCatalog(null,tables,{section:'services',...filters});
+  const filters = {sort:'price-desc'};
+  const first = await find(filters);
+  const second = await find({...filters, productsAfter:first.products.next});
+  const last = await find({...filters, productsAfter:second.products.next});
+  assert.deepEqual([...first.products.items, ...second.products.items, ...last.products.items].map(row=>row._id),
+    [...products.slice(0,14).reverse(), products.at(-1), ...products.slice(14,28).reverse()].map(row=>row._id));
+  assert.equal(last.products.next, null);
+  await assert.rejects(find({sort:'price', productsAfter:first.products.next}), {status:400});
+  const budget = await find({...filters,price:'under-100'});
+  assert.equal(budget.products.items.length,12);
+  assert.ok(budget.products.items.every(item=>item.amount===60));
+  const free = await find({price:'free'});
+  assert.deepEqual(free.products.items.map(item=>item._id),['free']);
+  assert.deepEqual(free.sellers.items.map(shop=>shop._id),['b']);
+  assert.deepEqual((await find({section:'shopping'})).products.items,[]);
+});
 
 test('market catalog pages both shelves and keeps archived photos off public covers', async t => {
   const server = spawn(process.execPath, ['server.js', '--demo'], {
@@ -101,6 +128,16 @@ test('market catalog pages both shelves and keeps archived photos off public cov
   const byPhrase = (await catalog({ q: 'Needle* print Handmade' })).body;
   assert.deepEqual(byPhrase.products.items.map(row => row._id), [newestPhoto._id]);
   assert.deepEqual(byPhrase.sellers.items.map(row => row.id), [shop.id]);
+  const mixed = (await catalog({ q: 'PRINT   [a+b]   needle*', stock: 'available', price: 'under-50' })).body;
+  assert.deepEqual(mixed.products.items.map(row => row._id), [newestPhoto._id]);
+  assert.deepEqual(mixed.sellers.items.map(row => row.id), [shop.id]);
+  // The matching text, price and availability must all apply to the same published product.
+  for (const filters of [{q:'Paper Sold',stock:'available'}, {q:'Paper boundary',price:'under-50'},
+    {q:'Paper',price:'free'}, {q:'Needle* boundary'}]) {
+    const result = (await catalog(filters)).body;
+    assert.deepEqual(result.products.items, []);
+    assert.deepEqual(result.sellers.items, []);
+  }
   const noMatches = (await catalog({ q: 'Cover' })).body;
   assert.deepEqual(noMatches.products.items, []);
   assert.deepEqual(noMatches.sellers.items, []);
@@ -108,6 +145,7 @@ test('market catalog pages both shelves and keeps archived photos off public cov
   const sellerPage = (await catalog()).body.sellers;
   const moreSellers = (await catalog({ shelf: 'sellers', sellersAfter: sellerPage.next })).body.sellers;
   assert.equal(sellerPage.items.length, 12);
+  assert.equal((await catalog({stock:'available',sellersAfter:sellerPage.next})).status,400);
   assert.equal(moreSellers.next, null);
   assert.equal(new Set([...sellerPage.items, ...moreSellers.items].map(row => row.id)).size, 14);
   const detail = (await request('listings/detail?product=' + newestPhoto._id)).body;

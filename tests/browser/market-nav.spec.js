@@ -40,23 +40,25 @@ test('product and shop are separate tap targets and only shared stories rotate',
   await page.getByRole('link',{name:'Spotlight',exact:true}).click();
   const current=page.locator('.storyWords h3 a');
   await expect(current).toBeInViewport();
-  const first=await current.textContent();
+  // Shops in different browser runs can have the same name. Track their distinct links.
+  const storyLink=()=>current.getAttribute('href');
+  const first=await storyLink();
   const cycle=new Set();
   for(const shop of stories){
-    cycle.add(await current.textContent());
+    cycle.add(await storyLink());
     await page.getByRole('button',{name:'Next story'}).click();
   }
   expect(cycle.size).toBe(stories.length);
-  await expect(current).toHaveText(first);
+  await expect(current).toHaveAttribute('href',first);
   await expect(page.getByRole('button',{name:'Pause stories'})).toHaveCount(0);
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.clock.install();
   await page.getByRole('button',{name:'Pause stories'}).click();
   await page.clock.fastForward(13000);
-  await expect(current).toHaveText(first);
+  await expect(current).toHaveAttribute('href',first);
   await page.getByRole('button',{name:'Resume stories'}).click();
   await page.clock.fastForward(13000);
-  await expect(current).not.toHaveText(first);
+  await expect(current).not.toHaveAttribute('href',first);
   await page.setViewportSize({width:320,height:700});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await expect(page.locator('body')).not.toContainText(/[↗→←↓\uFE0F\u{1F353}]/u);

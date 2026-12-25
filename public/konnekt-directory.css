@@ -1,0 +1,272 @@
+/* Shopping and Services share the homepage's ink, paper and dotted sky. */
+.directory{--gap:clamp(12px,1.8vw,26px);min-width:0}
+.directoryBanner,.refineTitle,.directoryEmpty,.firstListing{
+  background:var(--k-hero) radial-gradient(#fff5 1px,transparent 1.2px) center/10px 10px;
+  color:var(--k-hero-ink);border-radius:26px
+}
+[data-theme=dark] .directory :is(.directoryBanner,.refineTitle,.directoryEmpty,.firstListing){
+  background-image:radial-gradient(#fff1 1px,transparent 1.2px)
+}
+.directoryBanner{padding:clamp(15px,2.4vw,34px)}
+.directoryMast,.directoryHeading,.refineTitle,.findProduct>span{
+  display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.directoryMast #seller-index{
+  display:flex;align-items:center;gap:.32em;color:inherit;
+  font:400 clamp(36px,5.6vw,78px)/1 var(--display);letter-spacing:0;margin:0;scroll-margin-top:55px
+}
+.directoryArt{width:1.35em;position:relative;filter:drop-shadow(0 3px 0 #16496a20)}
+.directoryArt>svg:first-child{width:100%;display:block;transform:rotate(-10deg)}
+.directoryArt .clipIcon{position:absolute;top:0;right:-6%;font-size:.28em}
+.directoryArt .clipIcon:last-child{top:auto;bottom:2%;left:-4%;font-size:.18em}
+.directory :is(button,.directorySort,.directorySearch,.directoryHeading a){
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;border-radius:50px;font-weight:400;letter-spacing:0;line-height:1.25
+}
+.directoryMast button{
+  white-space:nowrap;flex:none;color:var(--paper);background:var(--ink);border:0;padding:10px 19px;font-size:clamp(14px,1.26vw,18px)
+}
+.directoryTools{
+  display:grid;grid-template-columns:minmax(0,1fr) auto 208px;gap:12px;margin-top:clamp(12px,1.5vw,22px)
+}
+.directoryTools :is(.directorySearch,.refineButton,.directorySort){
+  color:var(--ink);background:var(--k-surface);min-width:0;min-height:52px;
+  border:1px solid var(--rule);margin:0;box-shadow:0 2px 0 var(--k-shadow)
+}
+.directory .directorySearch{padding:0 5px 0 17px;gap:10px}
+.directorySearch>svg{width:21px;height:21px;color:var(--accent)}
+.directorySearch input{
+  flex:1;min-width:0;width:0;background:none;padding:0;margin:0;height:44px;
+  border:0;outline:0;box-shadow:none;color:var(--ink);font-size:16px;appearance:none
+}
+main[data-page] .directory :is(.directorySearch input,.directorySort select):focus-visible{outline:0}
+.directorySearch input::-webkit-search-cancel-button{display:none}
+.directorySearch input::placeholder{color:var(--muted-ink);opacity:1}
+.directorySearch:focus-within,.directorySort:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.directorySearch button,.refineTitle button{width:44px;background:transparent;color:var(--ink);padding:0;border:0}
+.directorySearch button:hover,.refineTitle button:hover{background:var(--k-soft)}
+.directorySearch kbd{margin-right:10px;padding:3px 9px;color:var(--accent-deep);border:1px solid var(--rule);border-radius:8px;font:15px var(--ui)}
+.directory button.refineButton{padding:0 21px}
+.refineButton .clipIcon{font-size:19px}
+.refineButton span{background:var(--ink);color:var(--paper);min-width:22px;padding:3px;border-radius:20px;font-size:13px}
+.directorySort{position:relative}
+.directorySort select{
+  appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;
+  padding:0 36px 0 46px;background:none;border:0;border-radius:inherit;
+  font:400 16px/1.2 var(--ui);color:inherit;cursor:pointer;outline:0
+}
+.directorySort option{color:var(--ink);background:var(--k-surface)}
+.directorySort svg{position:absolute;pointer-events:none;left:18px;font-size:18px}
+.directorySort svg:last-child{left:auto;right:16px;font-size:15px}
+.chosenFacets{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chosenFacets button,.refineFooter button:first-of-type{
+  background:var(--k-soft);color:var(--ink);border:1px solid var(--rule);font-size:14px;padding:8px 13px
+}
+.chosenFacets button:last-child:not(:has(svg)){background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+
+/* Live filters stay open while the results update. Only the options scroll. */
+html:has(.directoryDialog[open]){overflow:hidden}
+.directoryDialog{
+  border:none;background:var(--paper);color:var(--ink);border-radius:26px;padding:0;
+  width:min(calc(100% - 32px),480px);max-width:none;max-height:none;box-shadow:0 16px 80px #09274340
+}
+.directoryDialog::backdrop{background:rgb(6 34 53/.52)}
+.refineSheet{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+.refineTitle{border-radius:0;padding:13px 18px 13px 23px}
+.refineTitle h2,.directoryHeading h2,.firstListing h2{
+  margin:0;letter-spacing:0;font:400 clamp(30px,3.2vw,46px)/1.06 var(--display);color:var(--accent-deep)
+}
+.refineTitle h2{font-size:33px}
+.refineTitle button{background:var(--k-surface);border:1px solid var(--rule)}
+.refineOptions{overflow-y:auto;overscroll-behavior:contain;padding:22px}
+.refineOptions fieldset{margin-bottom:20px}
+.refineOptions legend{padding:0;margin:0 0 10px;letter-spacing:0;font:18px/1.3 var(--ui);color:var(--ink)}
+.facetChoices{display:flex;gap:7px;flex-wrap:wrap}
+.facetChoices[data-filter=price]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.facetChoices[data-filter=price] span{width:100%;padding-inline:3px}
+.facetChoices label,.refineOptions .stockOnly{
+  position:relative;display:inline-flex;align-items:center;margin:0;min-height:44px;
+  font-size:15px;font-weight:400;gap:10px;cursor:pointer
+}
+.facetChoices input,.stockOnly input{
+  position:absolute;inset:0;opacity:0;cursor:pointer;display:block;width:100%;height:100%;margin:0
+}
+.facetChoices span,.stockOnly span{
+  border:1px solid var(--rule);border-radius:32px;padding:10px 15px;min-height:44px;
+  display:grid;place-items:center;background:var(--k-surface);color:var(--ink)
+}
+.stockOnly span{width:25px;height:25px;min-height:0;border-radius:8px;padding:0}
+.stockOnly input:not(:checked)+span svg{visibility:hidden}
+.refineOptions input:focus-visible+span{outline:2px solid var(--accent-deep);outline-offset:2px}
+.refineOptions input:checked+span,.ideaCard button[aria-pressed=true]{background:var(--accent);color:var(--k-on-accent);border-color:var(--accent)}
+.refineFooter{padding:13px 22px 20px;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 2fr;gap:10px;background:var(--k-surface)}
+.refineFooter small{grid-column:1/-1;text-align:center;color:var(--muted-ink);font-size:14px}
+.refineFooter button:disabled{cursor:default}
+.directory .seeResults,.directoryEmpty button{background:var(--ink);color:var(--paper);border:0}
+
+/* Keep the visual order identical to the search and price ranking. */
+.directoryShelf,.providerList{margin-top:clamp(18px,2.7vw,38px)}
+.directoryHeading{flex-wrap:wrap;gap:4px 10px;margin-bottom:13px}
+.directoryHeading h2{display:flex;align-items:center;gap:9px}
+.directoryHeading h2 span{
+  padding:4px 8px;background:var(--k-soft);color:var(--ink);border-radius:18px;
+  border:1px solid var(--rule);font:14px/1.2 var(--ui)
+}
+.directoryHeading nav{gap:clamp(14px,2vw,30px)}
+.directory .directoryHeading a{font-size:clamp(14px,1.3vw,17px);text-decoration:none;color:var(--accent-deep);gap:5px}
+.directoryHeading a:hover,.directory .businessName:hover,.providerRow:hover strong{text-decoration:underline;text-underline-offset:4px}
+.directoryGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,3vw,40px) var(--gap)}
+.directoryGrid .findCard{display:flex;flex-direction:column;min-width:0}
+.directoryGrid .findPhoto,.directoryLoading{
+  width:100%;aspect-ratio:1;border-radius:clamp(17px,2vw,28px);background:var(--k-soft);isolation:isolate
+}
+.directoryGrid .findPhoto img{display:block;width:100%;height:100%;object-fit:cover;max-height:none}
+.directoryGrid .marketStock{border:0;border-radius:30px;padding:6px 11px;background:var(--k-surface);color:var(--ink);font:13px var(--ui)}
+.directoryInitial{display:grid;height:100%;place-items:center;background:var(--k-tint);color:var(--accent-deep);font:clamp(58px,9vw,122px)/1 var(--display)}
+.directoryGrid .findCard:only-child{
+  grid-column:1/-1;display:grid;align-items:center;grid-template-columns:38% minmax(0,1fr);
+  grid-template-rows:1fr auto auto 1fr;column-gap:clamp(14px,3vw,38px);background:var(--k-soft);
+  border-radius:23px;padding:clamp(11px,1.8vw,24px)
+}
+.findCard:only-child .findPhoto{grid-row:1/5;max-height:280px;background:var(--k-tint)}
+.findCard:only-child .findPhoto img{object-fit:contain}
+.findCard:only-child .businessName{grid-row:2;align-self:center}
+.findCard:only-child .findProduct{grid-row:3;font-size:clamp(17px,2.8vw,40px);gap:12px}
+.findCard:only-child .findProduct>span{justify-content:flex-start;gap:12px;flex-wrap:wrap}
+.directoryGrid .findCard:only-child .findProduct .clipIcon{background:var(--accent);color:var(--k-on-accent)}
+.directoryGrid .businessName{
+  position:relative;z-index:2;display:flex;align-items:center;gap:5px;align-self:flex-start;
+  min-height:42px;max-width:100%;color:var(--accent);font-size:clamp(14px,1.2vw,17px);line-height:1.32;
+  padding:7px 0;text-decoration:none
+}
+.directoryGrid .findProduct{
+  flex:1;display:flex;flex-direction:column;gap:10px;text-decoration:none;
+  font-size:clamp(18px,1.65vw,23px);line-height:1.22;color:var(--ink)
+}
+.directoryGrid .findProduct strong{font-weight:400;letter-spacing:-.02em}
+.directoryGrid .findCard:not(:only-child) strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.directoryGrid .findProduct>span{margin-top:auto;font-size:clamp(15px,1.3vw,18px);color:var(--accent-deep);gap:3px}
+.directoryGrid .findProduct .clipIcon{
+  flex:none;background:var(--k-soft);color:var(--accent-deep);border-radius:50%;height:32px;width:32px;padding:8px
+}
+.directory .marketLoadMore{display:flex;margin:26px auto 0;background:var(--accent);color:var(--k-on-accent);border:0;padding:13px 23px}
+.providerGrid{display:grid;gap:13px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.providerRow:only-child{grid-column:1/-1}
+.providerRow{
+  display:grid;align-items:center;grid-template-columns:clamp(70px,7.2vw,104px) minmax(0,1fr) 18px;
+  gap:14px;padding:14px;background:var(--k-surface);color:var(--ink);border:1px solid var(--rule);
+  text-decoration:none;border-radius:22px;overflow-wrap:anywhere
+}
+.providerRow strong{display:block;font:clamp(18px,1.45vw,22px)/1.24 var(--ui);margin:3px 0}
+.providerRow small,.providerRow>span>span{color:var(--muted-ink);font-size:13px;line-height:1.45}
+.providerRow>span:nth-child(2)>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.directory .providerPhoto{display:block;aspect-ratio:1;overflow:hidden;border-radius:15px;background:var(--k-soft)}
+.directory .providerPhoto :is(img,.monogram){width:100%;height:100%;object-fit:cover;display:grid;place-items:center;font:30px/1 var(--display);aspect-ratio:1}
+.directoryEmpty{text-align:center;padding:38px 16px}
+.directoryEmpty>svg{font-size:30px}
+.directoryEmpty h3{font:clamp(20px,2.1vw,30px)/1.25 var(--ui);margin:10px auto;letter-spacing:-.01em}
+.directoryEmpty button{margin-top:10px}
+.directory .storyShelf{margin-top:clamp(32px,5vw,74px)}
+.directory .storyControls button{min-height:40px;padding:0}
+
+.firstListing{
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  gap:clamp(22px,4vw,64px);padding:clamp(20px,5vw,72px);margin-top:20px;
+  background-color:var(--k-soft);border:1px solid var(--rule)
+}
+.firstListing h2{font-size:clamp(42px,5.4vw,80px);line-height:.98;margin:10px 0 25px}
+.firstListing small{color:var(--muted-ink);font-size:15px}
+.ideaCard{background:var(--k-surface);color:var(--ink);padding:clamp(15px,2.6vw,34px);border:1px solid var(--rule);border-radius:22px;box-shadow:0 5px 0 var(--k-shadow)}
+.ideaCard h3,.ideaCard h4{font:clamp(20px,2.2vw,28px)/1.21 var(--ui);letter-spacing:-.025em;margin:0}
+.ideaCard h3{font-size:18px;letter-spacing:0}
+.ideaCard [role=group]{display:flex;gap:6px;margin:13px 0 7px}
+.ideaCard button{background:var(--k-soft);color:var(--ink);border:none;font-size:15px;flex:1;padding:6px 4px}
+.ideaSketch{display:block;width:min(50%,170px);margin:0 auto 10px;filter:drop-shadow(0 4px 0 #10497022)}
+.ideaCard p{font-size:15px;color:var(--muted-ink);margin:8px 0 0}
+
+@media(min-width:1051px){
+  .directoryGrid:has(>.findCard:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:741px){
+  .directoryGrid:has(>.findCard:nth-child(2):last-child),.providerGrid:has(>.providerRow:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .directoryGrid:has(>.findCard:nth-child(2):last-child) .findPhoto{aspect-ratio:1.6}
+}
+@media(max-width:1050px){
+  .directoryGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .providerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:740px){
+  .directoryTools{grid-template-columns:minmax(0,1fr) minmax(176px,1.2fr);gap:9px}
+  .directory .directorySearch{grid-column:1/-1;padding-inline:12px 0;gap:8px}
+  .directoryTools :is(.refineButton,.directorySort){min-height:45px;padding-inline:5px}
+  .directoryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .providerGrid,.firstListing{grid-template-columns:1fr}
+  .directoryGrid .findProduct{font-size:clamp(16px,4.2vw,20px)}
+  .directoryGrid .findProduct>span,.directoryGrid .businessName{font-size:14px}
+  .directoryGrid .findProduct .clipIcon{width:27px;height:27px;padding:6px}
+  .directoryHeading{margin-bottom:10px}
+  .directory .directoryHeading a{gap:3px}
+  .directoryMast button{font-size:clamp(13px,3.4vw,15px);gap:4px;padding-inline:12px}
+  .directoryMast #seller-index{font-size:clamp(29px,8.1vw,48px);gap:.24em}
+  .directoryMast .directoryArt{width:1.45em}
+  .directorySort select{padding:0 25px 0 37px}
+  .directorySort svg{left:12px}.directorySort svg:last-child{right:10px}
+  .firstListing{margin-top:14px}
+  .firstListing h2{font-size:clamp(36px,9vw,54px);margin:9px 0 16px}
+  .ideaCard p{font-size:14px;min-height:4.6em}
+}
+@media(max-width:560px){
+  .directoryDialog{width:100%;margin:auto auto 0;border-radius:25px 25px 0 0}
+  .refineFooter{padding-bottom:calc(15px + env(safe-area-inset-bottom))}
+  .refineSheet{max-height:94vh;max-height:94dvh}
+  .refineOptions{padding:18px}
+  .facetChoices span{font-size:14px;padding:8px 13px}
+}
+@media(max-width:430px){
+  .directoryMast button .clipIcon{display:none}
+  .directoryMast button{padding-inline:11px}
+}
+@media(max-height:420px){
+  .refineTitle{padding:4px 16px}
+  .refineTitle h2{font-size:26px}
+  .refineFooter{padding:8px 14px;grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+  .refineFooter small{grid-column:auto;text-align:left}
+  .refineOptions{padding-block:10px}
+}
+@media(max-width:380px){
+  .directoryBanner{padding:12px}
+  .directoryMast button{font-size:12px;padding-inline:9px}
+  .directoryMast #seller-index{font-size:27px}
+  .directoryMast .directoryArt{width:1.25em}
+  .directory .directorySearch{gap:5px;padding-left:10px}
+  .directorySearch>svg{width:17px}
+  .directory .refineButton{gap:5px;font-size:14px}
+  .refineButton:has(span) svg,.directorySort svg:first-child{display:none}
+  .directory .directorySort select{padding-inline:16px 24px}
+  .findCard:only-child .findProduct>span{gap:5px}
+  .findCard:only-child .findProduct .clipIcon{display:none}
+  .directoryGrid .findCard:only-child{column-gap:11px}
+  .refineButton .clipIcon{font-size:15px}
+  .directoryTools{grid-template-columns:minmax(0,1fr) 162px;gap:7px}
+  .directorySort svg{left:9px;font-size:16px}
+  .directoryHeading h2{font-size:24px;gap:4px}
+  .directoryHeading h2 span{font-size:12px;padding:3px 6px}
+  .directoryHeading nav{gap:9px}
+  .directory .directoryHeading a{font-size:13px}
+  .directoryGrid .businessName,.directoryGrid .findProduct>span,.ideaCard button{font-size:13px}
+  .firstListing{padding:15px}
+  .refineFooter{padding-inline:14px}
+}
+@media(pointer:coarse),(max-width:740px){.directorySearch kbd{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-motion=off]) .directoryArt>svg:first-child{transition:transform .45s var(--ease-out)}
+  html:not([data-motion=off]) .directoryBanner:focus-within .directoryArt>svg:first-child{transform:rotate(5deg) translateY(-4px)}
+  html:not([data-motion=off]) :is(.directoryDialog[open],.ideaExample){animation:directoryIn .25s var(--ease-out)}
+  html:not([data-motion=off]) .directoryGrid .findProduct .clipIcon{transition:background .22s,color .22s}
+}
+@media(hover:hover){
+  .findCard .findProduct:is(:hover,:focus-visible) .clipIcon,
+  .directory .refineButton:hover{background:var(--accent);color:var(--k-on-accent)}
+  .providerRow:hover{border-color:var(--accent);box-shadow:0 3px 0 var(--k-shadow)}
+}
+@keyframes directoryIn{from{opacity:.4;transform:translateY(12px)}}

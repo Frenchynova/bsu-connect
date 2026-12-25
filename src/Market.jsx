@@ -1,5 +1,4 @@
-import {CampusCover,PassArt} from './CampusArt';
-import {Bag,Camera} from './KonnektArt';
+import {DirectoryHead,FirstListing,defaults,prices,sorts} from './Directory';
 import {displayText} from './displayText';
 import Icon from './Icon';
 import ShopTeam from './ShopTeam';
@@ -14,7 +13,6 @@ import MarketCover from './MarketCover';
 import Spotlight from './Spotlight';
 import PageCanvas from './PageCanvas';
 import ConfirmDelete from './ConfirmDelete';
-import { SearchBox } from './Interactions';
 import {ShopEditor,ShopLink,ShopShelf,StockTools} from './Shop';
 
 function Cover({ shop }) {
@@ -27,63 +25,37 @@ function Cover({ shop }) {
   const initials = displayText(shop.name,'Shop').trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('');
   return <span className={'monogram shopPrint swatch'+swatch} aria-hidden="true"><b>{initials}</b></span>;
 }
-const defaults={search:'',category:'All',available:false,budget:false,sort:'Newest'};
 function readMarketRoute(){
   const params=new URLSearchParams(location.search);
+  const section=['shopping','services'].includes(params.get('section'))?params.get('section'):'';
+  const category=params.get('category');
   return {
     home:!location.search && !['#seller-index','#market-products','#market-shops','#maker-spotlight'].includes(location.hash),
     shop:params.get('shop'), product:params.get('product'), addBusiness:params.has('new'),
     filters:{
-      section:['shopping','services'].includes(params.get('section'))?params.get('section'):'',
+      section,
       search:(params.get('q') || '').slice(0,100),
-      category:params.has('section') && params.get('category')==='Services'?'All':params.get('category') || defaults.category,
+      category:section==='services' || (section && category==='Services')?'All':category || defaults.category,
       available:params.get('stock')==='available',
-      budget:params.get('price')==='under-50',
-      sort:params.get('sort')==='price'?'Lowest AED price':defaults.sort,
+      price:Object.hasOwn(prices,params.get('price'))?params.get('price'):defaults.price,
+      sort:Object.hasOwn(sorts,params.get('sort'))?params.get('sort'):defaults.sort,
     }
   };
 }
 
-function filterParams({section,search,category,available,budget,sort}){
+function filterParams({section,search,category,available,price,sort}){
   const params=new URLSearchParams();
   if(section)params.set('section',section);
   if(search.trim())params.set('q',search.trim());
   if(category!==defaults.category)params.set('category',category);
   if(available)params.set('stock','available');
-  if(budget)params.set('price','under-50');
-  if(sort!==defaults.sort)params.set('sort','price');
+  if(price)params.set('price',price);
+  if(sort)params.set('sort',sort);
   return params;
 }
 
 function marketUrl(params){
   return params.size ? '/?'+params : '/';
-}
-
-function Filters({count,children}){
-  const ref=React.useRef(null);
-  useEffect(()=>{
-    const element=ref.current;
-    // WebKit can move focus to the main container while pressing a checkbox.
-    // Dismiss on outside presses or keyboard focus moving to another control.
-    const dismiss=event=>{
-      if(event.type==='focusin' && event.target.tabIndex<0)return;
-      if(!element.contains(event.target))element.open=false;
-    };
-    document.addEventListener('pointerdown',dismiss);
-    document.addEventListener('focusin',dismiss);
-    return ()=>{
-      document.removeEventListener('pointerdown',dismiss);
-      document.removeEventListener('focusin',dismiss);
-    };
-  },[]);
-  function close(){
-    ref.current.open=false;
-    ref.current.querySelector('summary').focus();
-  }
-  return <details ref={ref} className="quadFacets" onKeyDown={event=>{if(event.key==='Escape')close();}}>
-    <summary><svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m4 0h10M1 14h10m4 0h4"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Filters{count?' ('+count+')':''}</summary>
-    <div className="quadFacetPanel">{children}<button type="button" onClick={close}>Done</button></div>
-  </details>;
 }
 
 export default function Market({user,signIn,onSceneReady,soundCue}) {
@@ -146,19 +118,19 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
 
   useEffect(()=>{
     if(isBrowsing && catalog)return;
-    let active=true;
+    const controller=new AbortController();
     const path=isBrowsing ? 'listings/catalog?'+catalogQuery : detailPath;
     async function load(){
       try{
-        const data=await api(path);
-        if(active)(isBrowsing ? setCatalogState : setDetailState)({key:currentKey,data});
+        const data=await api(path,undefined,controller.signal);
+        if(!controller.signal.aborted)(isBrowsing ? setCatalogState : setDetailState)({key:currentKey,data});
       }catch(e){
-        if(active)setRequestError({key:currentKey,message:e.message});
+        if(!controller.signal.aborted)setRequestError({key:currentKey,message:e.message});
       }
     }
-    const delay=isBrowsing && search.trim() ? 180 : 0;
+    const delay=isBrowsing && search.trim() && editingSearch.current ? 180 : 0;
     const timer=setTimeout(load,delay);
-    return ()=>{active=false;clearTimeout(timer);};
+    return ()=>{clearTimeout(timer);controller.abort();};
   },[currentKey,reloadCount]);
 
   async function loadDetail(){
@@ -204,18 +176,21 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     const next={...filters,...changes};
     const params=filterParams(next);
     if(route.addBusiness && form==='business')params.set('new','1');
-    const url=params.size?marketUrl(params):'/?section=shopping';
+    if(!params.size){next.section='shopping';params.set('section',next.section);}
+    const url=marketUrl(params);
     if(url!==location.pathname+location.search){
       if(replace)history.replaceState(history.state,'',url);
       else history.pushState(history.state,'',url);
     }
+    initialSection.current='';
     setRequestError(null);
     setActionError('');
     setRoute(current=>({...current,home:false,filters:next}));
   }
   function changeSearch(value){
-    updateFilters({search:value.slice(0,100)},{replace:editingSearch.current});
+    const replace=editingSearch.current;
     editingSearch.current=true;
+    updateFilters({search:value.slice(0,100)},{replace});
   }
   function changeFilters(changes){
     editingSearch.current=false;
@@ -399,12 +374,10 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
       }}/>
     </ShopEditor>;
   }
-  const activeFilters=[
-    category!==defaults.category && ['Category',category,{category:defaults.category}],
-    filters.available && ['Stock','Available now',{available:false}],
-    filters.budget && ['Price','Under AED 50',{budget:false}],
-  ].filter(Boolean);
-  function resetFilters(){applyFiltersAndFocus({category:defaults.category,available:false,budget:false});}
+  const emptyDirectory=catalog?.hasShops===false;
+  const hasSellers=Boolean(catalog?.sellers.items.length);
+  const showStories=stories.length>0 && (hasSellers || Boolean(catalog.products.items.length));
+  const narrowing=Boolean(search.trim() || filters.price || filters.available || category!=='All');
   return <>
     {error && <p role="alert">{error} <button type="button" onClick={retry}>Retry</button></p>}
     {editor()}
@@ -449,66 +422,36 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
           </div>}
         </React.Fragment>
       </PageCanvas>
-    </> : !isBrowsing ? <section className="marketEmpty"><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : landing ? <MarketCover catalog={catalog} error={error} Cover={Cover} onSceneReady={onSceneReady} soundCue={soundCue}/> : <>
-      <div className="marketHeading" data-reveal="">
-        <h1 id="seller-index" tabIndex={-1}><span className="kSectionArt">{services?<Camera/>:<Bag/>}</span>{services?'Services':'Shopping'}</h1>
-        {catalog?.hasShops!==false && form!=='business' && <button className="marketPrimary" type="button" onClick={listBusiness}>{services?'Offer a service':'List a business'} <span aria-hidden="true"><Icon/></span></button>}
-      </div>
-      {catalog?.hasShops!==false && <div className="quadFilters" role="search">
-        <SearchBox services={services} value={search} onChange={changeSearch}/>
-        {categories && <>
-          <Filters count={activeFilters.length}>
-              {!services && <><label htmlFor="market-category">Category</label>
-              <select id="market-category" value={category} onChange={event=>changeFilters({category:event.target.value})}>{['All',...categories.filter(c=>filters.section!=='shopping' || c!=='Services')].map(value=><option key={value}>{value}</option>)}</select></>}
-              <fieldset>
-                <legend>{services?'Service':'Product'} filters</legend>
-                <label><input type="checkbox" checked={filters.available} onChange={event=>changeFilters({available:event.target.checked})}/> Available now</label>
-                <label><input type="checkbox" checked={filters.budget} onChange={event=>changeFilters({budget:event.target.checked})}/> Under AED 50</label>
-              </fieldset>
-          </Filters>
-          <div className="quadSort"><label htmlFor="market-sort">Sort</label><select id="market-sort" value={filters.sort} onChange={event=>changeFilters({sort:event.target.value})}><option>Newest</option><option>Lowest AED price</option></select></div>
-        </>}
-      </div>}
-      {activeFilters.length>0 && <div className="marketActiveFilters" role="group" aria-label="Active filters">
-        {activeFilters.map(([label,value,changes])=><button type="button" key={label} aria-label={'Remove '+label.toLowerCase()+' filter for '+value}
-          onClick={()=>applyFiltersAndFocus(changes)}>{value} <span aria-hidden="true">×</span></button>)}
-        {activeFilters.length>1 && <button className="plain" type="button" onClick={resetFilters}>Clear filters</button>}
-      </div>}
-      {categories && catalog?.hasShops!==false && <>
-          <nav className="marketJump" aria-label="Market sections">
-            <a href="#market-products">{services?'Services':'Products'} <Icon name="down"/></a>
-            <a href="#market-shops">{services?'Providers':'Shops'} <Icon name="down"/></a>
-            {stories.length>0 && <a href="#maker-spotlight">Spotlight <Icon name="down"/></a>}
-          </nav>
-          <Finds page={catalog?.products} failed={Boolean(error)} filters={filters} shopLink={shopLink}
-            href={product=>address(product.shop,product._id)} pagination={pagination} loadMore={()=>loadMore('products')}/>
-          <section className="marketSellers" aria-labelledby="market-shops">
-            <div className="marketShelfHeading" data-reveal="">
-              <h2 id="market-shops">{services?'Providers':'Shops'}</h2>{catalog && <p role="status">{catalog.sellers.items.length}{catalog.sellers.next?'+':''}<span className="srOnly"> shops</span></p>}
-            </div>
-            {catalog ? catalog.sellers.items.length ? <div className="index">{catalog.sellers.items.map(s=><button id={'seller-'+s.id} data-reveal="" className="sellerRow" key={s.id} onClick={()=>select(s.id,'seller-'+s.id)}>
-              <span className="thumb" style={{viewTransitionName:'shop-'+s.id}}><Cover shop={s}/></span>
-              <span><small>{s.category}</small><strong>{displayText(s.name)}</strong><span>{displayText(s.description)}</span></span><b aria-hidden="true"><Icon/></b>
-            </button>)}</div> : <div className="marketEmpty marketEmptyCompact">
-              <p>No sellers match this search and category.</p>
-            </div> : !error && <p role="status">Loading sellers…</p>}
-            {catalog?.sellers.next && <LoadMore shelf="sellers" pagination={pagination} onLoad={()=>loadMore('sellers')}/>}
-          </section>
-        </>}
-      {catalog?.hasShops===false && form!=='business' && <section className="marketEmpty marketFirstSeller" data-reveal="">
-          <div><h3>{services?'Share a skill on campus.':'Be the first to set up shop.'}</h3>
-          <p>{services?'Offer tutoring, photography or design. Your service will appear here.':'Share what you make with students on campus.'}</p>
-          <button type="button" className="marketPrimary" onClick={listBusiness}>{services?'Offer a service':'List a business'} <span aria-hidden="true"><Icon/></span></button></div>
-          <div className="kPrints" aria-hidden="true"><CampusCover/><PassArt/></div>
-      </section>}
-      {Boolean(catalog?.pickups.length) && <section className="weekStrip"><h2>This week on campus</h2>{catalog.pickups.map(p=>
+    </> : !isBrowsing ? <section className="marketEmpty"><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : landing ? <MarketCover catalog={catalog} error={error} Cover={Cover} onSceneReady={onSceneReady} soundCue={soundCue}/> :
+      <div className="directory">
+      {categories && <DirectoryHead services={services} filters={{...filters,category}} categories={categories}
+        change={changeFilters} changeSearch={changeSearch} catalog={catalog} error={error} empty={emptyDirectory} listBusiness={listBusiness}/>}
+      {emptyDirectory ? <FirstListing services={services} listBusiness={listBusiness}/> : categories && <>
+        <Finds page={catalog?.products} failed={Boolean(error)} filters={filters} shopLink={shopLink}
+          href={product=>address(product.shop,product._id)} pagination={pagination} loadMore={()=>loadMore('products')}
+          reset={narrowing?()=>applyFiltersAndFocus(defaults):null} hasSellers={hasSellers} spotlight={showStories}/>
+        {hasSellers && <section className="providerList" aria-labelledby="market-shops">
+          <div className="directoryHeading">
+            <h2 id="market-shops">{services?'Providers':'Shops'} <span>{catalog.sellers.items.length}{catalog.sellers.next?'+':''}</span></h2>
+            <a href="#seller-index">Back to search <Icon name="up"/></a>
+          </div>
+          <div className="providerGrid">{catalog.sellers.items.map(s=>
+            <a {...shopLink(s.id,'seller-'+s.id)} key={s.id} className="providerRow" data-reveal="">
+              <span className="providerPhoto" style={{viewTransitionName:'shop-'+s.id}}><Cover shop={s}/></span>
+              <span>{!services && <small>{s.category}</small>}<strong>{displayText(s.name)}</strong>
+                <span>{displayText(s.description)}</span></span><Icon/>
+            </a>)}</div>
+          {catalog.sellers.next && <LoadMore shelf="sellers" label={services?'providers':'shops'} pagination={pagination} onLoad={()=>loadMore('sellers')}/>}
+        </section>}
+      </>}
+      {!narrowing && Boolean(catalog?.pickups.length) && <section className="weekStrip"><h2>This week on campus</h2>{catalog.pickups.map(p=>
         <div className="pickupRow" key={p._id}>
           <a href={address(p.shop,p._id)}>{p.pickupDate} · {displayText(p.name)}</a>
           <a className="businessName" {...shopLink(p.shop,'pickup-'+p._id)}>{displayText(p.sellerName)} <Icon/></a>
         </div>)}</section>}
-      {stories.length>0 && <Spotlight key={stories.map(s=>s.id).join(',')} stories={stories} Cover={Cover} shopLink={shopLink}/>}
+      {showStories && <Spotlight key={stories.map(s=>s.id).join(',')} stories={stories} Cover={Cover} shopLink={shopLink}/>}
       {catalog?.demo && <p className="muted">Temporary demo · Entries reset when the server stops.</p>}
       {!categories && !error && <p role="status">Loading marketplace…</p>}
-    </>}
+    </div>}
   </>;
 }

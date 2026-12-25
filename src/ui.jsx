@@ -1,9 +1,9 @@
 import Icon from './Icon';
 import React, { useState } from 'react';
 
-export async function api(path, body) {
-  const response = await fetch('/api/' + path, body === undefined ? {} : {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+export async function api(path, body, signal) {
+  const response = await fetch('/api/' + path, body === undefined ? {signal} : {
+    signal, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   const result = await response.json().catch(()=>({}));
   if (response.status===401 && !path.startsWith('auth/')) {
