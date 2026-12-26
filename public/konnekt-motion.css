@@ -1,0 +1,62 @@
+/* Keep the full header one small upward swipe away on narrow screens. */
+@media(max-width:740px){
+  html{scroll-padding-top:calc(var(--nav-height,64px) + 6px)}
+  body #root .kHeader{position:sticky;top:0}
+  .kHeader[data-raised]{box-shadow:0 1px var(--rule),0 4px 14px var(--k-shadow)}
+  .kHeader[data-away]:not(:has(details[open],:focus-visible)){transform:translateY(calc(-100% - 14px))}
+  .kBar{min-height:64px}
+  .kMenu{max-height:calc(100dvh - 84px - env(safe-area-inset-bottom));overscroll-behavior:contain}
+  .directoryMast #seller-index{scroll-margin-top:12px}
+  @media(prefers-reduced-motion:no-preference){
+    html[data-motion=on] .kHeader{transition:transform .24s var(--ease-out),box-shadow .2s}
+  }
+}
+.phoneSky{display:none;pointer-events:none}
+@media(max-width:640px){
+  .phoneSky{display:block;position:absolute;width:100%;height:100%;inset:0}
+}
+main[data-page=outings] .inboxHeading{
+  display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,25px);
+  padding-block:clamp(13px,1.8vw,25px)
+}
+.inboxLetter{display:block;width:clamp(67px,10vw,124px);filter:drop-shadow(0 4px 0 #154f7626)}
+.kHeader .kMenu a svg{flex-shrink:0}
+
+/* Motion belongs to the illustrations. The text, photos and tap targets stay in place. */
+@media(prefers-reduced-motion:no-preference){
+  html[data-motion=on]:not([data-sleep]) [data-in-view]{--art-play:running}
+  html[data-motion=on] .inkBlink{animation:kBlink 6.7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  html[data-motion=on] .lensShine{animation:kShine 5.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  html[data-motion=on] .cloudDrift{animation:kBreeze 11s ease-in-out infinite alternate}
+  html[data-motion=on] g:nth-child(even)>.cloudDrift{animation-delay:-8s}
+  html[data-motion=on] .skyGlint{animation:kGlint 5s ease-in-out infinite}
+  html[data-motion=on] .skyGlint:nth-child(odd){animation-delay:-2.5s}
+  html[data-motion=on] .sunRays{animation:kSun 9s ease-in-out infinite alternate}
+  html[data-motion=on] .hubSpokes{animation:kSpin 3.5s linear infinite}
+  html[data-motion=on] .roadTrail{--stride:-60;animation:kTravel 7s linear infinite}
+  html[data-motion=on] .campusTrail{--stride:-51;animation:kTravel 10s linear infinite}
+  html[data-motion=on] .skyTrail{--stride:-54;animation:kTravel 9s linear infinite}
+  html[data-motion=on] .canopyEdge{animation:kAwning 7.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+  html[data-motion=on] .receiptTick{stroke-dasharray:1;animation:kTick 7s ease-in-out infinite}
+  html[data-motion=on] .messageSlip{animation:kPost 6s ease-in-out infinite}
+  html[data-motion=on] .ideaSketch{animation:kSketch 6s ease-in-out infinite}
+  html[data-motion=on] :is(.kCampus,.directoryArt,.productCategory) .clipIcon,
+  html[data-motion=on] #k-spotlight .clipIcon{animation:kShine 6s ease-in-out infinite}
+  html[data-motion=on] :is(.kCampus,.directoryArt,#k-spotlight) .clipIcon:last-child{animation-delay:-2.8s}
+  html[data-motion=on] :is(.inkBlink,.lensShine,.cloudDrift,.skyGlint,.sunRays,.hubSpokes,.roadTrail,
+    .campusTrail,.skyTrail,.canopyEdge,.receiptTick,.messageSlip,.ideaSketch,.kVan,.kSticker svg,
+    .kCampus .clipIcon,.directoryArt .clipIcon,.productCategory .clipIcon),
+  html[data-motion=on] #k-spotlight .clipIcon{animation-play-state:var(--art-play,paused)}
+
+  @keyframes kBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.09)}}
+  @keyframes kShine{0%,18%,45%,100%{transform:none}28%{transform:rotate(16deg) scale(.69)}36%{transform:rotate(-7deg) scale(1.14)}}
+  @keyframes kBreeze{from{transform:translateX(-7px)}to{transform:translateX(10px)}}
+  @keyframes kGlint{0%,55%,80%,100%{opacity:1}68%{opacity:.35}}
+  @keyframes kSun{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
+  @keyframes kSpin{to{transform:rotate(1turn)}}
+  @keyframes kTravel{to{stroke-dashoffset:var(--stride)}}
+  @keyframes kAwning{0%,50%,72%,100%{transform:none}60%{transform:scaleY(.84)}66%{transform:scaleY(1.03)}}
+  @keyframes kTick{0%,60%,100%{stroke-dashoffset:0}69%,73%{stroke-dashoffset:1}85%{stroke-dashoffset:0}}
+  @keyframes kPost{0%,14%,70%,100%{transform:translateY(4px)}35%,48%{transform:translateY(-9px)}}
+  @keyframes kSketch{0%,100%{transform:rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+}

@@ -23,6 +23,13 @@ function Welcome({ready,play}){
   return <section className="kHero" ref={hero} onPointerMove={aim} onPointerLeave={release} aria-labelledby="campus-title">
     <div className="kScene">
       <Sky/>
+      <svg className="phoneSky" viewBox="0 0 400 310" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="white">
+          <path className="lensShine" d="M37 28Q38 40 48 42Q38 43 37 56Q35 43 25 42Q35 40 37 28Z"/>
+          <path className="lensShine" d="M361 139Q362 151 373 154Q362 155 361 167Q359 155 349 154Q359 151 361 139Z"/>
+        </g>
+        <path d="M342 56l7-16m6 24 14-9M31 148l-13 4m19 8-9 10" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round"/>
+      </svg>
       <a className="kSticker kBag" href="/?section=shopping" aria-label="Browse shopping" onClick={()=>play('page')}><Bag/></a>
       <div className="kIntro">
         <div className="kCampus"><Icon name="spark"/>Bath Spa University · RAK<Icon name="spark"/></div>

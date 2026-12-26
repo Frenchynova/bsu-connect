@@ -94,10 +94,19 @@ function PlanUpdates({user, signIn}) {
   const hasUnread = page?.events.some(event => !event.read);
   useEffect(() => {
     if (!user) return;
-    let active = true;
-    api('activity').then(data => { if (active) setPage(data); })
-      .catch(error => { if (active) setError(error.message); });
-    return () => { active = false; };
+    let controller;
+    function load(){
+      controller?.abort();
+      controller=new AbortController();
+      const {signal}=controller;
+      api('activity',undefined,signal).then(data=>{
+        if(!signal.aborted){setPage(data);setError('');setNotice('');}
+      }).catch(e=>{if(!signal.aborted)setError(e.message);});
+    }
+    load();
+    function restore(event){if(event.persisted)load();}
+    window.addEventListener('pageshow',restore);
+    return ()=>{controller.abort();window.removeEventListener('pageshow',restore);};
   }, [user]);
 
   async function refresh(append = false) {
@@ -171,6 +180,25 @@ function groupsHref(){
   return '/groups'+(visit?'?visit='+encodeURIComponent(visit):'')+'#my-groups';
 }
 
+function InboxLetter(){
+  return <svg className="inboxLetter" viewBox="0 0 132 112" aria-hidden="true" fill="none"
+    stroke="#14486e" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+    <g transform="rotate(8 64 55)">
+      <path d="M20 48 64 15 109 48V95H20Z" fill="#fff" stroke="#fff" strokeWidth="15"/>
+      <path d="M20 48 64 15 109 48V95H20Z" fill="#3782b0"/>
+      <g className="messageSlip">
+        <rect x="32" y="20" width="65" height="64" rx="7" fill="#fff"/>
+        <path d="M44 33H72M44 42H84" stroke="#74bce9" strokeWidth="5"/>
+        <path d="M44 53H66" stroke="#74bce9" strokeWidth="4"/>
+      </g>
+      <path d="M20 48 65 74 109 48V95H20Z" fill="#91ceed"/>
+      <path d="m20 95 45-29 44 29Z" fill="#bfe6fb"/>
+      <path d="M65 81c-24-13-5-25 0-14 6-11 23 1 0 14Z" fill="white" strokeWidth="3"/>
+    </g>
+    <path className="lensShine" d="M113 10Q114 22 125 23Q114 24 113 36Q112 24 101 23Q112 22 113 10Z" fill="#fff" strokeWidth="2"/>
+  </svg>;
+}
+
 export default function Inbox({user, signIn}) {
   const params = new URLSearchParams(location.search);
   const code = params.get('invite');
@@ -181,7 +209,7 @@ export default function Inbox({user, signIn}) {
   return <section className="outingsInbox" aria-labelledby="inbox-title">
     <a className="back inboxBack" href={visitId?groupsHref():'/groups'}><Icon name="left"/> Outings</a>
     <div className="inboxHeading">
-      <h1 id="inbox-title">Inbox<span aria-hidden="true">.</span></h1>
+      <InboxLetter/><h1 id="inbox-title">Inbox<span aria-hidden="true">.</span></h1>
     </div>
     <nav className="inboxTabs" aria-label="Outings inbox">
       <a href={inboxUrl+visit} aria-current={!invites?'page':undefined} onClick={e=>{if(!invites)e.preventDefault();}}>Updates</a>

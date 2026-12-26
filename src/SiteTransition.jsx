@@ -24,24 +24,49 @@ export function RouteLoading({label='Opening this page…'}){
   return <div className="routeLoading" role="status"><span className="kWord" aria-hidden="true"/>{label}</div>;
 }
 
+const entrance='[data-reveal],.profileCover,.profilePreview,.productSpread,.canvasStage,.inboxEvents>li';
+const artwork='.kHero,#k-spotlight,.tripIntro,.accessStudio,.campusScene,.directoryArt,.ideaSketch,.kRoad,.kReceipt,.kAwning,.inboxLetter,.productCategory';
+
 export function useReveals(enabled){
   useEffect(()=>{
     if(!enabled || !('IntersectionObserver' in window))return;
-    const once=new WeakSet();
-    const reveal=new IntersectionObserver(entries=>{
-      for(const {target,isIntersecting} of entries)if(isIntersecting){
-        target.classList.add('clipAppears');
-        reveal.unobserve(target);
+    const main=document.querySelector('main');
+    const root=document.documentElement;
+    const visibility=()=>root.toggleAttribute('data-sleep',document.hidden);
+    visibility();
+    document.addEventListener('visibilitychange',visibility);
+    const view=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        const loop=target.matches(artwork);
+        if(loop)target.toggleAttribute('data-in-view',isIntersecting);
+        if(isIntersecting && target.matches(entrance)){
+          target.classList.add('clipAppears');
+          if(!loop)view.unobserve(target);
+        }
       }
-    },{rootMargin:'0px 0px -3% 0px'});
-    function watch(){
-      document.querySelectorAll('main [data-reveal],.profileCover,.profilePreview,.productSpread,.canvasStage,.inboxEvents>li').forEach(el=>{
-        if(!once.has(el)){once.add(el);reveal.observe(el);}
-      });
+    });
+    // Scan just the nodes that change as results, dialogs and profile canvases mount.
+    const selector=entrance+','+artwork;
+    function watch(node,observe){
+      if(node.nodeType!==1)return;
+      if(node.matches(selector))observe(node);
+      node.querySelectorAll(selector).forEach(observe);
     }
-    watch();
-    const changes=new MutationObserver(watch);
-    changes.observe(document.querySelector('main'),{childList:true,subtree:true});
-    return ()=>{changes.disconnect(); reveal.disconnect();};
+    function add(node){view.observe(node);}
+    function remove(node){view.unobserve(node);node.removeAttribute('data-in-view');}
+    watch(main,add);
+    const changes=new MutationObserver(records=>{
+      for(const record of records){
+        record.removedNodes.forEach(n=>watch(n,remove));
+        record.addedNodes.forEach(n=>watch(n,add));
+      }
+    });
+    changes.observe(main,{childList:true,subtree:true});
+    return ()=>{
+      changes.disconnect();view.disconnect();
+      document.removeEventListener('visibilitychange',visibility);
+      root.removeAttribute('data-sleep');
+      main.querySelectorAll('[data-in-view]').forEach(remove);
+    };
   },[enabled]);
 }

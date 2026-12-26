@@ -2,19 +2,19 @@ import React from 'react';
 
 // Small paper-cut illustrations share the home stickers' outlines and two blues.
 function Glint({x,y,size=1}){
-  return <path transform={`translate(${x} ${y}) scale(${size})`} d="M0-17Q2-2 14 0Q2 2 0 17Q-2 2-14 0Q-2-2 0-17" fill="currentColor" stroke="none"/>;
+  return <path className="skyGlint" transform={`translate(${x} ${y}) scale(${size})`} d="M0-17Q2-2 14 0Q2 2 0 17Q-2 2-14 0Q-2-2 0-17" fill="currentColor" stroke="none"/>;
 }
 
 function Cloud({x,y,size=1}){
   return <g transform={`translate(${x} ${y}) scale(${size})`} fill="white" strokeLinejoin="round">
-    <path d="M0 28Q-3 12 13 13C14-5 35-11 46 5Q63-4 70 14Q85 12 86 28Z"/>
-    <path d="M12 22H65M70 22H75" stroke="#bfe5fb" strokeWidth="4" strokeLinecap="round"/>
+    <g className="cloudDrift"><path d="M0 28Q-3 12 13 13C14-5 35-11 46 5Q63-4 70 14Q85 12 86 28Z"/>
+    <path d="M12 22H65M70 22H75" stroke="#bfe5fb" strokeWidth="4" strokeLinecap="round"/></g>
   </g>;
 }
 
 function Smile({x,y,size=1}){
   return <g transform={`translate(${x} ${y}) scale(${size})`} stroke="#123f62" strokeLinecap="round" fill="none">
-    <path d="M-13-6v6M13-6v6" strokeWidth="6.5"/>
+    <path className="inkBlink" d="M-13-6v6M13-6v6" strokeWidth="6.5"/>
     <path d="M-11 7Q0 20 11 7" strokeWidth="3.5"/>
     <path d="M-24 2l-3 4m9-3-2 3M21 2l-3 4m10-4-3 4" stroke="#53abe2" strokeWidth="2.6"/>
   </g>;
@@ -52,9 +52,9 @@ export function CampusCover(){
     <g color="var(--k-hero-ink)">
       <Cloud x={112} y={67} size={1.3}/><Cloud x={404} y={83} size={.92}/><Cloud x={886} y={60}/><Cloud x={1120} y={106} size={1.4}/>
       <Glint x={331} y={47}/><Glint x={549} y={86} size={.69}/><Glint x={839} y={41} size={.6}/><Glint x={1048} y={87}/>
-      <path d="M128 185C267-64 429 242 541 77S789 100 891 143Q1016 197 1067 48" stroke="currentColor" strokeWidth="2.4" strokeDasharray="8 9" opacity=".5"/>
+      <path className="campusTrail" d="M128 185C267-64 429 242 541 77S789 100 891 143Q1016 197 1067 48" stroke="currentColor" strokeWidth="2.4" strokeDasharray="8 9" opacity=".5"/>
       <g transform="translate(780 102) rotate(12)" stroke="#153f61" strokeWidth="4" strokeLinecap="round">
-        <path d="M0-56v-10M29-49l5-9M50-28l8-4M55 0h11M-55 0h-11M-50-28l-8-4M-30-48l-5-9" />
+        <path className="sunRays" d="M0-56v-10M29-49l5-9M50-28l8-4M55 0h11M-55 0h-11M-50-28l-8-4M-30-48l-5-9" />
         <circle r="47" fill="white" stroke="white" strokeWidth="13"/>
         <circle r="46" fill="#81cdf9"/>
         <circle r="39" fill="#fafdff" stroke="none"/>
@@ -91,6 +91,9 @@ function Wheel({x}){
     <circle r="29" fill="#123f62"/>
     <circle r="19" fill="white" stroke="#76bfe8" strokeWidth="5"/>
     <circle r="7" fill="#529bcb" strokeWidth="3"/>
+    <g className="hubSpokes" stroke="#529bcb" strokeWidth="3">
+      <path d="M0-10v-3M0 10v3M-10 0h-3M10 0h3"/>
+    </g>
   </g>;
 }
 
@@ -120,7 +123,7 @@ export function RoadTrip({stop}){
   const [x,y]=positions[stop%positions.length];
   return <svg className="kRoad" viewBox="0 0 640 380" aria-hidden="true" fill="none">
     <g color="var(--k-hero-ink)">
-      <path d="M18 244C30 146 132 133 206 79S376 113 456 111S600 105 614 238" stroke="currentColor" strokeWidth="3" strokeDasharray="9 11" strokeLinecap="round"/>
+      <path className="roadTrail" d="M18 244C30 146 132 133 206 79S376 113 456 111S600 105 614 238" stroke="currentColor" strokeWidth="3" strokeDasharray="9 11" strokeLinecap="round"/>
       <Cloud x={35} y={174} size={1.25}/><Cloud x={454} y={180} size={1.6}/>
       <Glint x={144} y={38}/><Glint x={415} y={55} size={.72}/><Glint x={494} y={221}/><Glint x={87} y={308} size={.81}/>
       {positions.map(([cx,cy])=><circle key={cx} cx={cx} cy={cy} r="8" fill="white" stroke="currentColor" strokeWidth="4"/>)}

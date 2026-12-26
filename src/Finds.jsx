@@ -10,7 +10,7 @@ export const productUrl=p=>'/?shop='+encodeURIComponent(p.shop)+'&product='+enco
 function MissingPhoto({name}) {
   return <div className="missingPhoto"><span aria-hidden="true">{Array.from(displayText(name,'Item').trim())[0]}</span><small>No photo provided</small></div>;
 }
-export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools}){
+export function ProductPage({p,shop,user,signIn,reload,onReturn,marketHref,shopHref,tools}){
   const [mode,setMode]=useState(''),[groups,setGroups]=useState([]),[message,setMessage]=useState('');
   const [pending,setPending]=useState('');
   const groupPicker=React.useRef(null);
@@ -77,7 +77,7 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools
   const shareUrl=new URL(productUrl(p),location.origin).href;
   return <>
     <nav className="marketPath" aria-label="Product location">
-      <a href={marketHref}><Icon name="left"/> Marketplace</a><span aria-hidden="true">/</span><a href={shopHref}>{displayText(shop.name)}</a>
+      <a id="product-return" href={marketHref} onClick={onReturn}><Icon name="left"/> Marketplace</a><span aria-hidden="true">/</span><a href={shopHref}>{displayText(shop.name)}</a>
     </nav>
     <section className="productSpread" data-owner={owner}>
       <div ref={visual} className="productVisual">{p.hasPhoto?<ProductPhoto product={p}/>:<MissingPhoto name={p.name}/>}</div>
@@ -133,7 +133,7 @@ export function LoadMore({shelf,label,pagination,onLoad}){
   </button>;
 }
 
-export function Finds({bookmarks,page,failed,filters,href,shopLink,pagination,loadMore,reset,hasSellers,spotlight}){
+export function Finds({bookmarks,openItem,page,failed,filters,href,shopLink,pagination,loadMore,reset,hasSellers,spotlight}){
   const services=filters.section==='services';
   const label=services?'Services':'Products';
   return <section className="directoryShelf" aria-labelledby="market-products">
@@ -145,7 +145,7 @@ export function Finds({bookmarks,page,failed,filters,href,shopLink,pagination,lo
       </nav>
     </div>
     <div role="status" className="srOnly">{page?label+' shown: '+page.items.length:!failed?'Searching…':''}</div>
-    {page ? page.items.length ? <ListingGrid items={page.items} href={href} bookmarks={bookmarks}
+    {page ? page.items.length ? <ListingGrid openItem={openItem} items={page.items} href={href} bookmarks={bookmarks}
       shopLink={product=>shopLink(product.shop,'maker-'+product._id)}/>:
       <div className="directoryEmpty">
         <Icon name="search"/>

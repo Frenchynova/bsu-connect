@@ -4,7 +4,6 @@ import Icon from './Icon';
 import ShopTeam from './ShopTeam';
 import React, { useEffect, useState } from 'react';
 import {Finds,LoadMore,ProductPage} from './Finds';
-import { flushSync } from 'react-dom';
 import {api} from './ui';
 import {BusinessForm,ProductForm} from './SellerFields';
 import {Awning} from './ShopArt';
@@ -206,28 +205,32 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     return marketUrl(params);
   }
   function shopLink(id,origin='story-link'){
-    return {id:origin,href:address(id),onClick:event=>{
-      if(event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
-      event.preventDefault();
-      select(id,origin);
-    }};
+    return {id:origin,href:address(id),onClick:event=>selectLink(event,id,origin)};
   }
-  function select(id,origin){
+  function selectLink(event,id,origin,product){
+    if(event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
+    select(id,origin,product);
+  }
+  // Keep the loaded shelves and scroll position while visiting a listing.
+  function returnToGrid(event){
+    if(!previousLink.current || event.defaultPrevented || event.button!==0 ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
+    history.back();
+  }
+  function select(id,origin,product){
     if(id)previousLink.current=origin ? {origin,top:window.scrollY} : null;
-    focusTarget.current=id ? 'shop-back' : previousLink.current?.origin || 'seller-index';
+    focusTarget.current=id ? (product?'product-return':'shop-back') : previousLink.current?.origin || 'seller-index';
     editingSearch.current=false;
-    history.pushState(history.state,'',address(id));
-    const change=()=>{
-      flushSync(()=>{
-        setRoute(readMarketRoute());
-        setForm('');
-        setRequestError(null);
-        setActionError('');
-      });
-      if(id)window.scrollTo({top:0,behavior:'instant'});
-    };
-    if(document.startViewTransition && document.documentElement.dataset.motion!=='off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(change);
-    else change();
+    history.pushState(history.state,'',address(id,product));
+    // Reveal the new content when its data arrives without capturing the entire grid.
+    if(id)setDetailState(null);
+    setRoute(readMarketRoute());
+    setForm('');
+    setRequestError(null);
+    setActionError('');
+    if(id)window.scrollTo({top:0,behavior:'instant'});
   }
   useEffect(()=>{
     const back=()=>{
@@ -246,13 +249,15 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   useEffect(()=>{
     if(!focusTarget.current || (isBrowsing ? !catalog : !detailData))return;
     const target=document.getElementById(focusTarget.current);
-    if(target && !isBrowsing && target.id!=='shop-back')target.scrollIntoView({block:'nearest'});
+    if(target && !isBrowsing && !['shop-back','product-return'].includes(target.id))target.scrollIntoView({block:'nearest'});
     (target || (isBrowsing && document.getElementById('seller-index')))?.focus({preventScroll:true});
     if(isBrowsing){
       if(target && previousLink.current?.origin===target.id){
         window.scrollTo({top:previousLink.current.top,behavior:'instant'});
-        const bounds=target.getBoundingClientRect();
-        if(bounds.top<0 || bounds.bottom>innerHeight)target.scrollIntoView({block:'center',behavior:'instant'});
+        const card=target.closest('.findCard') || target;
+        const bounds=card.getBoundingClientRect();
+        const minTop=matchMedia('(max-width: 740px)').matches ? document.querySelector('.kHeader')?.offsetHeight || 0 : 0;
+        if(bounds.top<minTop || bounds.bottom>innerHeight)card.scrollIntoView({block:'center',behavior:'instant'});
       }else document.getElementById('seller-index')?.scrollIntoView({block:'start'});
       previousLink.current=null;
     }
@@ -387,7 +392,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     {!actionError && notice && <div className="saveNotice" role="status">{notice}<button aria-label="Dismiss confirmation" onClick={()=>setNotice('')}>×</button></div>}
     {!isBrowsing && !detailData ? !error && <p role="status">Loading {requested?'product':'shop'}…</p>
     : requested ? detail
-      ? <ProductPage p={detail} shop={shop} user={user} signIn={signIn} reload={loadDetail} marketHref={address()+'#seller-index'} shopHref={address(shop.id)}
+      ? <ProductPage p={detail} shop={shop} user={user} signIn={signIn} reload={loadDetail} onReturn={returnToGrid} marketHref={address()+'#seller-index'} shopHref={address(shop.id)}
           tools={productTools(detail,true)}/>
       : <section className="marketEmpty"><h1>Product unavailable</h1><p>This product may have been archived by the seller.</p><a className="marketPrimary" href={shop?address(shop.id):address()+'#seller-index'}>{shop?'Return to shop':'Browse marketplace'} <Icon/></a></section>
     : shop ? <>
@@ -430,6 +435,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
         change={changeFilters} changeSearch={changeSearch} catalog={catalog} error={error} empty={emptyDirectory} listBusiness={listBusiness}/>}
       {emptyDirectory ? <FirstListing services={services} listBusiness={listBusiness}/> : categories && <>
         <Finds bookmarks={bookmarks} page={catalog?.products} failed={Boolean(error)} filters={filters} shopLink={shopLink}
+          openItem={(e,p)=>selectLink(e,p.shop,'listing-'+p._id,p._id)}
           href={product=>address(product.shop,product._id)} pagination={pagination} loadMore={()=>loadMore('products')}
           reset={narrowing?()=>applyFiltersAndFocus(defaults):null} hasSellers={hasSellers} spotlight={showStories}/>
         {hasSellers && <section className="providerList" aria-labelledby="market-shops">

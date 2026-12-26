@@ -154,12 +154,20 @@ export default function Account({user,logout}){
   const link=location.origin+passAddress(user);
 
   useEffect(()=>{
-    let active=true;
-    Promise.all([api('profile'),api('desk')]).then(([profile,desk])=>{
-      if(!active)return;
-      setIdentity(profile);setData(desk);
-    }).catch(e=>{if(active)setError(e.message);});
-    return ()=>{active=false;};
+    let controller;
+    async function load(){
+      controller?.abort();
+      controller=new AbortController();
+      const {signal}=controller;
+      try{
+        const [profile,desk]=await Promise.all([api('profile',undefined,signal),api('desk',undefined,signal)]);
+        if(!signal.aborted){setIdentity(profile);setData(desk);setError('');}
+      }catch(e){if(!signal.aborted)setError(e.message);}
+    }
+    load();
+    function restore(event){if(event.persisted)load();}
+    window.addEventListener('pageshow',restore);
+    return ()=>{controller.abort();window.removeEventListener('pageshow',restore);};
   },[user]);
   function closeEditor(){
     if(new URLSearchParams(location.search).get('edit')==='pass')history.replaceState(history.state,'','/account');

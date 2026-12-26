@@ -28,7 +28,7 @@ export function Bag(){
       <path d="M80 100C78 -8 174 5 161 107" stroke="#8bd0fa" strokeWidth="8"/>
       <path d="M83 68Q91 30 118 29" stroke="#fff" strokeWidth="3.5"/>
       <g transform="rotate(7 115 160)" fill="#12466e">
-        <ellipse cx="99" cy="149" rx="6.5" ry="14"/><ellipse cx="138" cy="149" rx="6.5" ry="14"/>
+        <g className="inkBlink"><ellipse cx="99" cy="149" rx="6.5" ry="14"/><ellipse cx="138" cy="149" rx="6.5" ry="14"/></g>
         <path d="M79 166C88 197 142 200 155 165M72 169l12-7M149 162l12 6" fill="none" stroke="#12466e" strokeWidth="6"/>
         <path d="M67 150l-4 8m12-9-4 7m90-5-4 6m12-6-4 7" stroke="#68b2de" strokeWidth="4"/>
       </g>
@@ -64,7 +64,7 @@ export function Camera(){
         <circle cx="146" cy="146" r="32" fill="#0d3456" stroke="#74bde5" strokeWidth="3"/>
       </g>
       <path d="M105 142q4-28 31-36M173 177l5-5" stroke="white" strokeWidth="6"/>
-      <path d="M153 120Q156 142 177 145Q157 148 153 170Q150 147 129 145Q150 142 153 120" fill="white"/>
+      <path className="lensShine" d="M153 120Q156 142 177 145Q157 148 153 170Q150 147 129 145Q150 142 153 120" fill="white"/>
       <circle cx="121" cy="166" r="5" fill="white"/>
     </g>
   </svg>;
@@ -79,7 +79,7 @@ export function Sky(){
     </g>
     <g stroke="currentColor" strokeWidth="5.5" strokeLinecap="round">
       <path d="m105 113-21-18m55 3-7-33m-54 72-26-7M1313 138l27-17m-52-8 11-28m35 86 30-3"/>
-      <path d="M-14 372Q82 440 189 386T340 399C376 446 289 438 319 386Q337 354 382 355M1016 110C1026 65 1095 46 1093 87C1091 123 1019 79 1118 45" strokeWidth="3.4" strokeDasharray="8 10"/>
+      <path className="skyTrail" d="M-14 372Q82 440 189 386T340 399C376 446 289 438 319 386Q337 354 382 355M1016 110C1026 65 1095 46 1093 87C1091 123 1019 79 1118 45" strokeWidth="3.4" strokeDasharray="8 10"/>
     </g>
     <g fill="currentColor"><use href="#glint" transform="translate(1068 321) scale(.67)"/><use href="#glint" transform="translate(298 64) scale(.42)"/></g>
   </svg>;

@@ -67,7 +67,7 @@ export function useQuickSave(user,notice,report){
   return user && ids?{ids,pending,toggle}:null;
 }
 
-export default function ListingGrid({items,href,shopLink,bookmarks,featured=false}){
+export default function ListingGrid({items,href,shopLink,openItem,bookmarks,featured=false}){
   return <div className={featured?'listingGrid kGrid':'listingGrid directoryGrid'}>
     {items.map((item,i)=>{
       const { _id:id }=item;
@@ -87,7 +87,7 @@ export default function ListingGrid({items,href,shopLink,bookmarks,featured=fals
           </button>}
         </div>
         <a className="businessName" {...shopLink(item)}>{displayText(item.sellerName)}</a>
-        <a className="findProduct" href={href(item)}>
+        <a className="findProduct" id={'listing-'+id} href={href(item)} onClick={openItem?e=>openItem(e,item):undefined}>
           {featured?<h3>{name}</h3>:<strong>{name}</strong>}
           <span className="listingPrice">{displayText(item.price)}</span>
         </a>

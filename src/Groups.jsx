@@ -109,6 +109,7 @@ export default function Groups({ user, signIn }) {
   // Closing the visit form cleans up its URL without reopening the group.
   const initialVisit=useRef(visitId).current;
   const visitParam=visitId?'&visit='+encodeURIComponent(visitId):'';
+  const groupsHref='/groups'+(visitId?'?visit='+encodeURIComponent(visitId):'')+'#my-groups';
   const inboxHref='/groups?view=inbox'+visitParam;
   const invitesHref=inboxHref+'&tab=invites';
   const [day,setDay]=useState(()=>{
@@ -211,6 +212,12 @@ export default function Groups({ user, signIn }) {
     setForm('create');
     document.querySelector('#new-group input')?.focus();
   }
+  function continuePlan(){
+    if(user)return startGroup();
+    const query=planQuery();
+    if(visitId)query.set('visit',visitId);
+    signIn('/groups?'+query+(day?'#outing-calendar':'#trip-ideas'));
+  }
   useEffect(()=>{
     if(form==='create')document.querySelector('#new-group input')?.focus();
   },[form,opening]);
@@ -300,10 +307,10 @@ export default function Groups({ user, signIn }) {
     {error && <p role="alert">{error}</p>}
     {feedback && <div className="saveNotice" role="status">{feedback}<button aria-label="Dismiss confirmation" onClick={()=>setFeedback('')}>×</button></div>}
     {user && opening ? <p role="status">{groupId?'Opening group…':'Finding the linked product…'}</p>
-    : user && groupId && !group ? <div className="tripLinks"><a href="/groups#my-groups"><Icon name="left"/> My groups</a>
+    : user && groupId && !group ? <div className="tripLinks"><a href={groupsHref}><Icon name="left"/> My groups</a>
       <button type="button" className="plain" onClick={()=>location.reload()}>Retry</button></div>
     : group ? <>
-      <nav className="tripLinks groupPath" aria-label="Group navigation"><a href="/groups#my-groups"><Icon name="left"/> My groups</a><a href={inboxHref}>Inbox <Icon/></a></nav>
+      <nav className="tripLinks groupPath" aria-label="Group navigation"><a href={groupsHref}><Icon name="left"/> My groups</a><a href={inboxHref}>Inbox <Icon/></a></nav>
       <section className="detail tripGroup"><small>Private group</small><h1>{displayText(group.name)}</h1>
       <details><summary>Members ({group.members.length})</summary>
       <ul className="studentRoster" aria-label="Group members">{group.members.map(handle=><li key={handle}>
@@ -436,15 +443,21 @@ export default function Groups({ user, signIn }) {
       </section>
       {(picked || day) && form!=='create' && <section className="planPicker" aria-label="Start an outing">
         <strong>{picked?.name || 'Plan an outing'}{day && ' · '+dubaiDate.format(new Date(day))}</strong>
-        {groups.length?<form onSubmit={e=>{
+        {user && !directoryReady?<span role="status">Loading groups…</span>:groups.length?<form onSubmit={e=>{
           e.preventDefault();
           const query=planQuery();
           query.set('id',new FormData(e.currentTarget).get('group'));
           location.assign('/groups?'+query);
         }}><select name="group" aria-label="Plan with group" required>
           {groups.map(g=><option key={g.id} value={g.id}>{displayText(g.name)}</option>)}
-        </select><button>Plan outing</button></form>:<button type="button" onClick={startGroup}>{user?'Create group':'Sign in to plan'}</button>}
-        <button type="button" aria-label="Clear plan selection" onClick={()=>{setDay('');setPicked(null);}}>×</button>
+        </select><button>Plan outing</button></form>:<button type="button" onClick={continuePlan}>{user?'Create group':'Sign in to plan'}</button>}
+        <button type="button" aria-label="Clear plan selection" onClick={()=>{
+          setDay('');setPicked(null);
+          if(params.get('action')==='plan'){
+            for(const key of ['action','spot','day'])params.delete(key);
+            history.replaceState(history.state,'','/groups'+(params.size?'?'+params:'')+location.hash);
+          }
+        }}>×</button>
       </section>}
     </>}
   </>;
