@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import Icon from './Icon';
+import Notifications from './Notifications';
 import {displayText} from './displayText';
 
 const links=[
@@ -68,6 +69,8 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
     <a className="kHome" href="/" aria-label="Konnekt home"><img src={'/images/konnekt-'+(dark?'light':'dark')+'.png'} alt="Konnekt" fetchPriority="high"/></a>
     {!setup && <nav aria-label="Main navigation">{links.map(([name,icon,href])=>
       <a key={name} href={href} aria-current={active===name?'page':undefined} onClick={()=>soundCue('page')}><Icon name={icon}/>{name}</a>)}</nav>}
+    <div className="kTools">
+    {session?.user && !setup && <Notifications key={session.user} user={session.user} soundCue={soundCue}/>}
     <details ref={menu} className="kAccount">
       <summary aria-label="Profile and settings" title="Profile and settings">
         <span>{photo?<img src={photo} alt="" onError={()=>setPhoto(null)}/>:account?Array.from(displayText(label))[0]?.toUpperCase():<Icon name="user"/>}</span>
@@ -89,5 +92,6 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
         {session?.user && <button type="button" onClick={logout}><Icon name="logout"/>Log out</button>}
       </div>
     </details>
+    </div>
   </div></header>;
 }

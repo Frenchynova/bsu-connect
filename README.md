@@ -90,6 +90,10 @@ Open /register for account creation or /account for links to your shops and priv
 
 Shop owners can edit a business and add or edit its products. Choose a JPEG, PNG or WebP up to 3 MB and add an image description. The server validates the actual format, limits decoded pixels, strips metadata and creates a compressed WebP with sharp. The product and its image are written together in MongoDB. The directory loads image URLs separately from its text.
 
+**Notifications** are available to signed-in students through the bell. The app checks while open about every 35 seconds and on return to the tab. Opening a notification marks it read. The checkmark does the same without opening it. **Mark all read** covers every category up to the displayed snapshot. Order alerts show each request’s latest relevant status. Outing alerts share their read state with the Outings Inbox. Use **Profile and settings → Sound** for interaction sounds, notification chimes and music.
+
+**Direct invitations** are under **Outings → Inbox → Invites**. Students can copy their username there. Group owners can open **Invite friends** in their group and send to that username. Recipients can accept or decline. An invitation follows the shared link’s expiry. Replacing or revoking the link also cancels outstanding invitations.
+
 Group creators can replace their invite code in Invite friends. Organisers can correct outing details. Each member can update one RSVP. The ink stamp appears after a confirmed Going response. The tally counts distinct members who selected Going.
 
 Pass.jsx renders the static sleeve, clip and print insert. A small separately loaded script simulates a weighted chain and drives the canvas strap and CSS 3D pass. Reduced-motion mode shows the static pass. Rendering works without WebGL.

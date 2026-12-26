@@ -11,8 +11,27 @@ export async function api(path, body, signal) {
     throw new Error('Session expired. Sign in again, then retry.');
   }
   if (!response.ok) throw new Error(result.error || 'Request failed. Try again.');
+  if(body!==undefined && /^(orders|groups|invitations|activity)\//.test(path)){
+    window.dispatchEvent(new Event('konnekt-notifications-change'));
+  }
   return result;
 }
+export function CopyUsername({user,group=false}){
+  const [result,setResult]=useState('');
+  async function copy(){
+    try{await navigator.clipboard.writeText('@'+user);setResult('copied');}
+    catch{setResult('manual');}
+  }
+  return <div className="businessHandle">
+    <button type="button" className="back" onClick={copy}>
+      <Icon name={result==='copied'?'check':'copy'}/> Copy my username
+    </button>
+    {result==='manual' && <input aria-label="Your username" value={'@'+user} readOnly onFocus={e=>e.target.select()}/>}
+    <small role="status">{result==='copied'?'Username copied.':
+      result==='manual'?'Select and copy your username above.':group?'Share this with a group owner to receive an invite.':'Share it privately to join a shop as a co-owner.'}</small>
+  </div>;
+}
+
 export function Form({ title, submit, onSave, children, cancel, draftKey, secondaryAction, disabled = false, pending = 'Saving…' }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);

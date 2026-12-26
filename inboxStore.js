@@ -74,6 +74,7 @@ export function inboxStore(db, table) {
   }
 
   return {
+    countUnread,
     async memberGroups(user) {
       const membership = db
         ? await db.collection('members').find({ user }, { projection: { group: 1 } }).toArray()
@@ -88,8 +89,8 @@ export function inboxStore(db, table) {
       ] }).toArray();
     },
 
-    async activityPage(groupIds, { user, seen, before, limit }) {
-      const [cursor] = before === undefined ? [] : await selectedEvents(groupIds, [before]);
+    async activityPage(groupIds, { user, seen, before, boundary, limit }) {
+      const [cursor] = before === undefined ? [boundary] : await selectedEvents(groupIds, [before]);
       if (before !== undefined && !cursor) return null;
       if (!groupIds.length) return { events: [], unreadCount: 0 };
 

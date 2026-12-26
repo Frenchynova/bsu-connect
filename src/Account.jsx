@@ -3,26 +3,10 @@ import Icon from './Icon';
 import React,{useEffect,useRef,useState} from 'react';
 import {CampusDesk} from './Campus';
 import {productUrl} from './Finds';
-import {api,Field,Form} from './ui';
+import {api,CopyUsername,Field,Form} from './ui';
 import {displayName,ProfileAvatar,ProfileCoverImage,ProfileEditor} from './ProfileSetup';
 import {passAddress} from './SharedPass';
 import PageCanvas from './PageCanvas';
-
-function BusinessHandle({user}){
-  const [result,setResult]=useState('');
-  async function copy(){
-    try{await navigator.clipboard.writeText('@'+user);setResult('copied');}
-    catch{setResult('manual');}
-  }
-  return <div className="businessHandle">
-    <button type="button" className="back" onClick={copy}>
-      <Icon name={result==='copied'?'check':'copy'}/> Copy my username
-    </button>
-    {result==='manual' && <input aria-label="Your username" value={'@'+user} readOnly onFocus={e=>e.target.select()}/>}
-    <small role="status">{result==='copied'?'Copied. Send it privately to the shop owner.':
-      result==='manual'?'Select and copy your username above.':'Share it privately to join a shop as a co-owner.'}</small>
-  </div>;
-}
 
 function Security({hasCode,logout,google}){
   const [code,setCode]=useState('');
@@ -230,7 +214,7 @@ export default function Account({user,logout}){
           <span>{displayText(s.name)}</span><small>{s.isCoOwner?'Co-owner':'Owner'}</small><Icon/>
         </a>)}
         <a className="back" href="/?new=1"><Icon name="plus"/> List a business</a>
-        <BusinessHandle user={user}/>
+        <CopyUsername user={user}/>
       </section>
       <SavedListings items={data.saved} onRemove={id=>setData(d=>({...d,saved:d.saved.filter(p=>p._id!==id)}))}/>
       <section id="profile-groups" tabIndex={-1}><h2>My groups</h2>{data.groups.map(g=><a className="deskRow" key={g.id} href={'/groups?id='+g.id}>{displayText(g.name)} <Icon/></a>)}

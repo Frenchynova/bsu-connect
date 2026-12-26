@@ -8,6 +8,7 @@ const campusDate=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'
 export function GroupInvite({group,refresh}){
  const [qr,setQR]=useState(''),[message,setMessage]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [lifetime,setLifetime]=useState('168');
+ const [sending,setSending]=useState(false),[sent,setSent]=useState(''),[sendError,setSendError]=useState('');
  const url=group.code?location.origin+'/groups?invite='+encodeURIComponent(group.code):'';
  const expiry=group.invite?.expiresAt;
  const active=Boolean(url && (group.invite?.active ?? true));
@@ -21,9 +22,22 @@ export function GroupInvite({group,refresh}){
   try{await navigator.clipboard.writeText(value);setMessage(label+' copied.');}
   catch{setMessage('Select the '+label.toLowerCase()+' field to copy it.');}
  }
+ async function send(event){
+  event.preventDefault();
+  const form=event.currentTarget;
+  const handle=new FormData(form).get('handle').trim().replace(/^@/,'').toLowerCase();
+  setSent('');setSendError('');setSending(true);
+  try{
+   await api('groups/'+group.id+'/invitations',{handle});
+   setSent('Invitation sent to @'+handle+'.');
+   form.reset();
+  }catch(e){setSendError(e.message);}
+  finally{setSending(false);}
+ }
  async function change(revoke){
-  if(active && !confirm(revoke?'Revoke this invitation for everyone?':'Replace this invitation? The existing link will stop working.'))return;
+  if(active && !confirm(revoke?'Revoke the link and all pending invitations?':'Replace this link and cancel all pending invitations?'))return;
   setBusy(true);
+  setSent('');setSendError('');
   setError('');
   setMessage('');
   try{
@@ -36,6 +50,16 @@ export function GroupInvite({group,refresh}){
  return <details id="group-invite" className="groupInvite" tabIndex={-1}>
   <summary>Invite friends</summary>
   <p>{active?(expiry?'Active until '+campusDate.format(new Date(expiry))+' GST.':'This invitation is active.'):expiry && Date.parse(expiry)<=Date.now()?'This invitation has expired.':'There is no active invitation.'}</p>
+  {active && <form className="sendInvite" onSubmit={send}>
+   <label>Invite by username
+    <input name="handle" required placeholder="@username" autoCapitalize="none" spellCheck={false}
+     autoComplete="off" maxLength={27} disabled={sending || busy}
+     onChange={()=>{setSent('');setSendError('');}}/>
+   </label>
+   <button type="submit" disabled={sending || busy}>{sending?'Sending…':'Send invite'}</button>
+   {sent && <p role="status"><Icon name="check"/> {sent}</p>}
+   {sendError && <p role="alert">{sendError}</p>}
+  </form>}
   {active && <div className="inviteSheet">
    {qr && <img src={qr} alt="Group invitation QR code" width="100" height="100"/>}
    <div>
@@ -49,8 +73,8 @@ export function GroupInvite({group,refresh}){
    <label>Link expires after<select value={lifetime} onChange={event=>setLifetime(event.target.value)}>
     <option value="24">1 day</option><option value="168">7 days</option><option value="720">30 days</option>
    </select></label>
-   <button disabled={busy} onClick={()=>change(false)}>{active?'Replace invitation':'Create invitation'}</button>
-   {active && <button className="dangerAction" disabled={busy} onClick={()=>change(true)}>Revoke invitation</button>}
+   <button disabled={busy || sending} onClick={()=>change(false)}>{active?'Replace invitation':'Create invitation'}</button>
+   {active && <button className="dangerAction" disabled={busy || sending} onClick={()=>change(true)}>Revoke invitation</button>}
   </div>
   {message && <p role="status">{message}</p>}
   {error && <p role="alert">{error}</p>}
@@ -157,8 +181,10 @@ export function CampusDesk({data,profile}){
  const [unread,setUnread]=useState(0);
  useEffect(()=>{
    let active=true;
+   const sync=event=>{active=false;setUnread(event.detail.outings);};
+   window.addEventListener('konnekt-unread',sync);
    api('activity?limit=1').then(result=>{if(active)setUnread(result.unreadCount);}).catch(()=>{});
-   return ()=>{active=false;};
+   return ()=>{active=false;window.removeEventListener('konnekt-unread',sync);};
  },[]);
  return <>
   <section className="deskAgenda">

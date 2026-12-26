@@ -19,6 +19,8 @@ export async function openStore(demo) {
     await db.collection('groups').createIndex({ roster: 1 });
     await db.collection('groups').createIndex({ owner: 1, roster: 1 });
     await db.collection('members').createIndex({ user: 1 });
+    await db.collection('invitations').createIndex({ user: 1, status: 1 });
+    await db.collection('invitations').createIndex({ group: 1 });
     await db.collection('listings').createIndex({ owner: 1 });
     await db.collection('listings').createIndex({ coOwners: 1 });
     await db.collection('orders').createIndexes([
@@ -78,6 +80,12 @@ export async function openStore(demo) {
   }
   return {
     ...inboxStore(db, table),
+    async readThrough(user,at) {
+      // Do not overwrite a newer read position set on another device.
+      if(db)return db.collection('users').updateOne({_id:user},{$max:{seen:at,notificationsSeen:at}});
+      const account=table('users').get(user);
+      for(const key of ['seen','notificationsSeen'])if(!account[key] || at>account[key])account[key]=at;
+    },
     clearCover,
     deleteProduct(shop, product) {
       return cascade(async options => {
@@ -107,7 +115,7 @@ export async function openStore(demo) {
         const outings = await rows('outings',{group},{'activity.id':1},options);
         const events = outings.flatMap(row=>(row.activity || []).map((event,i)=>event.id || row._id+':'+i));
         if (events.length) await removeWhere('activityReads',{event:{$in:events}},options);
-        for (const name of ['members','rsvps','outings']) await removeWhere(name,{group},options);
+        for (const name of ['members','rsvps','outings','invitations']) await removeWhere(name,{group},options);
         return true;
       });
     },

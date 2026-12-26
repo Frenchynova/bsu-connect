@@ -1,7 +1,8 @@
 import {displayText} from './displayText';
 import Icon from './Icon';
+import DirectInvites from './DirectInvites';
 import React, {useEffect, useState} from 'react';
-import {api, Field, Form} from './ui';
+import {api, CopyUsername, Field, Form} from './ui';
 
 const inboxUrl = '/groups?view=inbox';
 const updateDate = new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dubai'});
@@ -41,14 +42,17 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
     setError('');
   }
 
+  function openGroup(group) {
+    const destination = new URLSearchParams({id:group.id});
+    if (visitId) destination.set('visit', visitId);
+    location.replace('/groups?'+destination);
+  }
+
   async function join() {
     setJoining(true);
     setError('');
     try {
-      const group = await api('groups/join', {code:preview.code});
-      const destination = new URLSearchParams({id:group.id});
-      if (visitId) destination.set('visit', visitId);
-      location.replace('/groups?'+destination);
+      openGroup(await api('groups/join', {code:preview.code}));
     } catch (error) {
       setError(error.message);
       setJoining(false);
@@ -57,12 +61,13 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
 
   if (!user) {
     return <div className="inboxEmpty"><h2>Sign in for invites</h2>
-      <button onClick={() => signIn(location.pathname+location.search)}>Sign in</button>
+      <button onClick={() => signIn(location.pathname+location.search+location.hash)}>Sign in</button>
     </div>;
   }
 
   return <div className="inboxInviteGrid">
     <section aria-label="Incoming invitation">
+      {!loading && !preview && <DirectInvites key={user} openGroup={openGroup}/>}
       {loading && <p role="status">Looking up your invitation…</p>}
       {error && <p role="alert">{error}</p>}
       {preview ? <article className="inviteTicket">
@@ -76,6 +81,7 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
       </article> : !loading && <Form title="Join a group" submit="Preview invite" pending="Checking invite…" onSave={inspect}>
         <Field label="Invite code or link" name="invitation" autoComplete="off" spellCheck={false} maxLength={2048}/>
       </Form>}
+      {!preview && !loading && <CopyUsername user={user} group/>}
     </section>
     <section className="ownerInviteRail" aria-labelledby="owner-invites">
       <h2 id="owner-invites">Invite friends</h2>
@@ -104,9 +110,19 @@ function PlanUpdates({user, signIn}) {
       }).catch(e=>{if(!signal.aborted)setError(e.message);});
     }
     load();
+    function synced({detail}){
+      setPage(current=>{
+        if(!current)return current;
+        const read=e=>e.read || (detail.through?e.at<=detail.through:detail.readIds.includes(e.id));
+        const changed=current.events.filter(e=>!e.read && read(e)).length;
+        return {...current,unreadCount:detail.through?current.events.filter(e=>!read(e)).length:Math.max(0,current.unreadCount-changed),
+          events:current.events.map(e=>read(e)?{...e,read:true}:e)};
+      });
+    }
+    window.addEventListener('konnekt-notifications-read',synced);
     function restore(event){if(event.persisted)load();}
     window.addEventListener('pageshow',restore);
-    return ()=>{controller.abort();window.removeEventListener('pageshow',restore);};
+    return ()=>{controller.abort();window.removeEventListener('pageshow',restore);window.removeEventListener('konnekt-notifications-read',synced);};
   }, [user]);
 
   async function refresh(append = false) {

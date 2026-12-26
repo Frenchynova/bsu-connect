@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { openStore } from './store.js';
+import { registerInvitations } from './invitations.js';
+import { registerNotifications } from './notifications.js';
 import { compareActivity } from './inboxStore.js';
 import {authSettings,authThrottle,campusMember,googleCampusMember} from './authSettings.js';
 import { availability, categories } from './catalog.js';
@@ -706,6 +708,12 @@ function eventSummary(group,row,event,id=event.id){
 function eventRows(group,row){
   return (row.activity || []).map((event,index)=>eventSummary(group,row,event,event.id || row._id+':'+index));
 }
+const pendingInvites=registerInvitations({
+  app,store,signed,field,fail,groupFor,roster,inviteStatus,groupInfo,now,privateResponse,
+  passAccounts,visiblePassSummary,canInvite:account=>campusMember(account,access.domain),
+});
+registerNotifications({app,store,signed,fail,privateResponse,now,pendingInvites,eventSummary});
+
 app.get('/api/activity',async(req,res)=>{
   const user=signed(req);
   const limit=req.query.limit===undefined?20:Number(req.query.limit);
