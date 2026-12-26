@@ -94,6 +94,9 @@ test('market catalog pages both shelves and keeps archived photos off public cov
     'listings', { name: 'Other shop ' + index, description: 'Campus food', category: 'Food' }, owner,
   )));
   assert.equal((await request('products/' + oldCover._id + '/bookmark', { saved: true }, visitor)).status, 200);
+  assert.deepEqual((await request('bookmarks',undefined,visitor)).body,[oldCover._id]);
+  assert.deepEqual((await request('bookmarks',undefined,owner)).body,[]);
+  assert.equal((await request('bookmarks')).status,401);
   assert.equal((await request('listings/' + shop.id + '/edit', { ...studio, cover: 'product:' + oldCover._id }, owner)).status, 200);
   assert.equal((await request(productPath + '/' + oldCover._id + '/edit', {
     name: 'Cover', description: 'Handmade fixture', kind: 'Free', alt: 'Cover', availability: 'Archived',

@@ -79,6 +79,68 @@ function Security({hasCode,logout,google}){
   </section>;
 }
 
+function SavedListings({items,onRemove}){
+  const [query,setQuery]=useState('');
+  const [pending,setPending]=useState(''),[error,setError]=useState('');
+  const search=useRef(null);
+  const terms=query.trim().toLowerCase().split(/\s+/);
+  const results=items.filter(item=>{
+    const text=(item.name+' '+item.shopName).toLowerCase();
+    return terms.every(term=>text.includes(term));
+  });
+  function clear(){
+    setQuery('');
+    search.current?.focus();
+  }
+  async function remove(id){
+    setPending(id);setError('');
+    try{
+      await api('products/'+id+'/bookmark',{saved:false});
+      if(items.length<=4)setQuery('');
+      onRemove(id);
+    }catch(e){setError(e.message);}
+    finally{setPending('');}
+  }
+  return <section id="saved-finds" tabIndex={-1} aria-labelledby="saved-heading">
+    <h2 id="saved-heading">Saved listings</h2>
+    {items.length>=4 && <div className="savedSearch">
+      <Icon name="search"/>
+      <input type="search" ref={search} aria-label="Search saved listings" placeholder="Listing or business"
+        value={query} maxLength={100} onChange={e=>setQuery(e.target.value)}/>
+      {query && <button type="button" aria-label="Clear saved search" onClick={clear}><Icon name="close"/></button>}
+    </div>}
+    <span role="status" className="srOnly">{results.length} saved {results.length===1?'listing':'listings'}</span>
+    {!items.length?<div className="savedEmpty">
+      <p>Save products and services to find them here.</p>
+      <a className="back" href="/?section=shopping">Shopping</a>
+      <a className="back" href="/?section=services">Services</a>
+    </div>:!results.length && <p>No matches. <button type="button" className="back" onClick={clear}>Show all saved listings</button></p>}
+    {error && <p role="alert">{error}</p>}
+    {results.map(p=>{
+      const shop='/?shop='+encodeURIComponent(p.shop);
+      const archived=p.availability==='Archived';
+      const name=displayText(p.name);
+      return <div className="savedRow" key={p._id}>
+        <div className="savedDetails">
+          <a className="savedName" href={archived?shop:productUrl(p)}>
+            <span className="savedArt" aria-hidden="true">
+              {p.hasPhoto && !archived?<img loading="lazy" src={'/api/products/'+p._id+'/image'} alt=""/>:Array.from(name)[0]}
+            </span>
+            {name}
+          </a>
+          <a className="businessName" href={shop}>{displayText(p.shopName)}</a>
+          <small>{p.availability || 'Available'}{p.stockChanged && ' · Updated '+new Date(p.stockChanged).toLocaleDateString()}</small>
+        </div>
+        <div className="savedActions">
+          <span>{displayText(p.price)}</span>
+          <button type="button" className="back" disabled={Boolean(pending)} aria-label={'Unsave '+name}
+            onClick={()=>remove(p._id)}>{pending===p._id?'Removing…':'Remove'}</button>
+        </div>
+      </div>;
+    })}
+  </section>;
+}
+
 export default function Account({user,logout}){
   const [identity,setIdentity]=useState(null);
   const [data,setData]=useState(null),[error,setError]=useState('');
@@ -162,19 +224,7 @@ export default function Account({user,logout}){
         <a className="back" href="/?new=1"><Icon name="plus"/> List a business</a>
         <BusinessHandle user={user}/>
       </section>
-      <section id="saved-finds" tabIndex={-1}><h2>Saved products</h2>{data.saved.length ? data.saved.map(p=><div className="savedRow" key={p._id}>
-        <div className="savedInfo">
-          {p.hasPhoto && <img src={'/api/products/'+p._id+'/image'} alt=""/>}
-          <div>
-            <a href={p.availability==='Archived'?'/?shop='+encodeURIComponent(p.shop):productUrl(p)}>{displayText(p.name)} · {displayText(p.price)}</a>
-            <a className="businessName" href={'/?shop='+encodeURIComponent(p.shop)}>{displayText(p.shopName)} <Icon/></a>
-            <small>{p.availability || 'Available'}{p.stockChanged && ' · Updated '+new Date(p.stockChanged).toLocaleDateString()}</small>
-          </div>
-        </div>
-        <button className="back" aria-label={'Unsave '+p.name} onClick={async()=>{
-          try{await api('products/'+p._id+'/bookmark',{saved:false});setData(d=>({...d,saved:d.saved.filter(x=>x._id!==p._id)}));}
-          catch(e){setError(e.message);}
-        }}>Remove</button></div>):<a className="back" href="/#seller-index">Browse the market <Icon/></a>}</section>
+      <SavedListings items={data.saved} onRemove={id=>setData(d=>({...d,saved:d.saved.filter(p=>p._id!==id)}))}/>
       <section id="profile-groups" tabIndex={-1}><h2>My groups</h2>{data.groups.map(g=><a className="deskRow" key={g.id} href={'/groups?id='+g.id}>{displayText(g.name)} <Icon/></a>)}
         <a className="back" href="/groups#my-groups">Manage groups <Icon/></a></section>
       <Security google={google} logout={logout} hasCode={identity.recovery}/>

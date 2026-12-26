@@ -1,0 +1,45 @@
+/* The saved shelf can occupy either half a desktop profile or the full phone width. */
+#saved-finds{container-type:inline-size}
+.savedSearch{
+  display:flex;align-items:center;gap:9px;min-height:46px;padding-left:14px;
+  background:var(--k-surface);color:var(--accent);border:1px solid var(--rule);border-radius:30px
+}
+.savedSearch:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+#saved-finds .savedSearch input{
+  width:0;flex:1;border:0;padding:0 12px 0 0;background:none;min-height:44px;
+  color:var(--ink);font:16px var(--ui);outline:none;appearance:none
+}
+.savedSearch input::placeholder{color:var(--muted-ink)}
+.savedSearch input::-webkit-search-cancel-button{display:none}
+.savedSearch button{
+  width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;
+  border-radius:50%;background:transparent;color:var(--ink)
+}
+.savedSearch button:hover{background:var(--k-soft)}
+.savedEmpty p{margin-bottom:4px;color:var(--muted-ink)}
+.savedEmpty a+a{margin-left:20px}
+#saved-finds .savedRow{
+  --photo:78px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);
+  gap:6px 14px;padding:14px 0 14px calc(var(--photo) + 14px)
+}
+.savedRow .savedArt{
+  position:absolute;top:16px;left:0;display:grid;place-items:center;width:var(--photo);aspect-ratio:1;
+  overflow:hidden;border-radius:15px;background:var(--k-soft);color:var(--accent-deep);font:36px/1 var(--display)
+}
+.savedRow .savedArt img{width:100%;height:100%;object-fit:cover}
+.savedRow .savedName{font:17px/1.3 var(--ui);color:var(--ink);min-height:38px}
+.savedRow .savedName:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
+.savedRow .savedName:focus-visible .savedArt{outline:2px solid var(--accent);outline-offset:3px}
+.savedRow .businessName{color:var(--accent);font-weight:400;min-height:40px}
+.savedRow .savedActions{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:140px}
+.savedActions span{
+  background:var(--k-soft);color:var(--accent-deep);font-size:14px;line-height:1.3;
+  padding:5px 10px;border-radius:14px;max-width:100%
+}
+#saved-finds .savedActions button{min-height:44px;font-size:14px;font-weight:400}
+@container (max-width:440px){
+  #saved-finds .savedRow{--photo:clamp(57px,20cqi,74px);grid-template-columns:minmax(0,1fr);padding-left:calc(var(--photo) + 11px);padding-bottom:7px}
+  .savedRow .savedName{font-size:16px}
+  .savedRow .savedActions{flex-direction:row;align-items:center;justify-content:space-between;max-width:none;gap:6px;flex-wrap:wrap}
+  .savedActions span{font-size:13px}
+}

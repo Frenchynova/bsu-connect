@@ -10,6 +10,7 @@ import {BusinessForm,ProductForm} from './SellerFields';
 import {Awning} from './ShopArt';
 import {SellerOrdersLink} from './Orders';
 import MarketCover from './MarketCover';
+import {useQuickSave} from './ListingGrid';
 import Spotlight from './Spotlight';
 import PageCanvas from './PageCanvas';
 import ConfirmDelete from './ConfirmDelete';
@@ -79,6 +80,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   const services=filters.section==='services';
   const landing=route.home;
   const isBrowsing=!selected && !requested;
+  const bookmarks=useQuickSave(isBrowsing && user,setNotice,setActionError);
   useEffect(()=>{
     if(route.addBusiness && !user)signIn(location.pathname+location.search);
   },[route.addBusiness,user]);
@@ -311,7 +313,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     setBusy(true);setActionError('');
     try{
       await api('products/'+p._id+'/bookmark',{saved:!p.saved});
-      setNotice(p.saved?'Removed from saved products.':'Saved to your profile.');
+      setNotice(p.saved?'Removed from saved listings.':'Saved to your profile.');
       await loadDetail();
     }catch(e){setActionError(e.message);}
     finally{setBusy(false);}
@@ -422,12 +424,12 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
           </div>}
         </React.Fragment>
       </PageCanvas>
-    </> : !isBrowsing ? <section className="marketEmpty"><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : landing ? <MarketCover catalog={catalog} error={error} Cover={Cover} onSceneReady={onSceneReady} soundCue={soundCue}/> :
+    </> : !isBrowsing ? <section className="marketEmpty"><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : landing ? <MarketCover bookmarks={bookmarks} catalog={catalog} error={error} Cover={Cover} onSceneReady={onSceneReady} soundCue={soundCue}/> :
       <div className="directory">
       {categories && <DirectoryHead services={services} filters={{...filters,category}} categories={categories}
         change={changeFilters} changeSearch={changeSearch} catalog={catalog} error={error} empty={emptyDirectory} listBusiness={listBusiness}/>}
       {emptyDirectory ? <FirstListing services={services} listBusiness={listBusiness}/> : categories && <>
-        <Finds page={catalog?.products} failed={Boolean(error)} filters={filters} shopLink={shopLink}
+        <Finds bookmarks={bookmarks} page={catalog?.products} failed={Boolean(error)} filters={filters} shopLink={shopLink}
           href={product=>address(product.shop,product._id)} pagination={pagination} loadMore={()=>loadMore('products')}
           reset={narrowing?()=>applyFiltersAndFocus(defaults):null} hasSellers={hasSellers} spotlight={showStories}/>
         {hasSellers && <section className="providerList" aria-labelledby="market-shops">

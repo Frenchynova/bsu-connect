@@ -59,6 +59,7 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
       <div className="kMenu" onClick={e=>{if(e.target.closest('a'))menu.current.open=false;}}>
         {session?.user && !setup?<><small>{displayText(label)}</small>
           <a href="/account"><Icon name="user"/>Profile</a>
+          <a href="/account#saved-finds"><Icon name="bookmark"/>Saved listings</a>
           <a href="/account#profile-shops"><Icon name="bag"/>My business</a>
           <a href="/account?view=orders"><Icon name="orders"/>My orders</a>
           <a href="/groups"><Icon name="compass"/>My outings</a>

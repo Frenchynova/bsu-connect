@@ -74,6 +74,13 @@ main .shopFooter :is(a,button){min-height:44px;font-size:.94rem}
 .shopShelf .itemInfo h3{font-weight:400;letter-spacing:0;color:var(--ink)}
 .shopShelf .itemInfo small{font-size:.79rem;gap:5px}
 .shopShelf .itemInfo strong{color:var(--accent-deep);font-weight:400}
+.shopShelf .shopGrid[data-owner=false] .itemInfo strong{
+  display:inline-block;max-width:100%;padding:4px 9px;border-radius:12px;
+  background:var(--k-soft);font-size:clamp(13px,1.25vw,17px)
+}
+.shopShelf .shopGrid[data-owner=false] article:is(:focus-within,:active) .itemPhoto{
+  box-shadow:0 0 0 3px var(--k-tint)
+}
 .shopShelf .saveItem{background:var(--k-surface);color:var(--ink)}
 .shopShelf .saveItem[aria-pressed=true]{background:var(--accent-deep);color:var(--k-on-accent)}
 main .stockTools{gap:8px}

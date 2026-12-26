@@ -2,6 +2,7 @@ import React from 'react';
 
 // Inline shapes keep navigation consistent across mobile emoji fonts.
 const paths = {
+  bookmark:'M5 4q0-2 2-2h10q2 0 2 2v18l-7-5-7 5Z',
   sort:'M7 4v16l-4-4m4 4 4-4m6 4V4l4 4m-4-4-4 4',
   refresh:'M21 4v6h-6M3 20v-6h6M5 8A8 8 0 0 1 19 7l2 3M3 14l2 3a8 8 0 0 0 14-1',
   search:'M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z',

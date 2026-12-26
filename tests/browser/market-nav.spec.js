@@ -26,7 +26,8 @@ test('product and shop are separate tap targets and only shared stories rotate',
   const business=card.getByRole('link',{name:'The Sweets Spot Co',exact:true});
   await expect(business).toBeVisible();
   await expect.poll(()=>page.locator('#seller-index').evaluate(node=>node.getBoundingClientRect().top)).toBeLessThan(100);
-  await expect(business.locator('svg')).toBeVisible();
+  await expect(card.locator('a svg')).toHaveCount(0);
+  await expect(card.locator('.listingPrice')).toHaveText('AED 10.00');
   await business.click();
   await expect(page.locator('.detail.seller h1')).toHaveText('The Sweets Spot Co');
   await page.locator('#shop-back').click();
@@ -62,4 +63,44 @@ test('product and shop are separate tap targets and only shared stories rotate',
   await page.setViewportSize({width:320,height:700});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await expect(page.locator('body')).not.toContainText(/[↗→←↓\uFE0F\u{1F353}]/u);
+});
+
+test('save a listing without leaving the grid, find it in the profile and remove it',async ({page,request,baseURL})=>{
+  expect(new URL(baseURL).hostname).toBe('127.0.0.1');
+  expect((await (await request.get('/api/me')).json()).demo).toBe(true);
+  await page.setViewportSize({width:320,height:720});
+  const post=async(client,path,data)=>{
+    const result=await client.post('/api/'+path,{data});
+    expect(result.ok(),path).toBeTruthy();
+    return result.json();
+  };
+  const tag=Date.now().toString(36);
+  await post(request,'auth/login',{handle:'maker',password:'CampusDemo24!'});
+  const shop=await post(request,'listings',{name:'Prints '+tag,category:'Art & design',description:'Cards'});
+  for(const name of ['Sun','Moon','Earth','Stars']){
+    await post(request,'listings/'+shop.id+'/products',{name,kind:'Fixed',amount:10,description:'Print'});
+  }
+  await post(page.request,'auth/register',{handle:'buyer_'+tag,password:'CampusDemo24!'});
+  await post(page.request,'profile',{display:'Ari'});
+  const url='/?section=shopping&q='+tag;
+  await page.goto(url);
+  const save=page.locator('.quickSave');
+  await expect(save).toHaveCount(4);
+  for(const button of await save.all()){
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed','true');
+  }
+  await page.reload();
+  await expect(page.locator('.quickSave[aria-pressed=true]')).toHaveCount(4);
+  await page.getByLabel('Profile and settings').click();
+  await page.getByRole('link',{name:'Saved listings'}).click();
+  const search=page.getByRole('searchbox',{name:'Search saved listings'});
+  await expect(search).toBeInViewport();
+  await search.fill('moon prints');
+  await expect(page.locator('.savedRow')).toHaveCount(1);
+  await page.getByRole('button',{name:'Unsave Moon'}).click();
+  await expect(page.locator('.savedRow')).toHaveCount(3);
+  await page.goto(url);
+  await expect(page.getByRole('button',{name:'Save Moon',exact:true})).toHaveAttribute('aria-pressed','false');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

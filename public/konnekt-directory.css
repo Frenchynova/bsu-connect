@@ -8,7 +8,7 @@
   background-image:radial-gradient(#fff1 1px,transparent 1.2px)
 }
 .directoryBanner{padding:clamp(15px,2.4vw,34px)}
-.directoryMast,.directoryHeading,.refineTitle,.findProduct>span{
+.directoryMast,.directoryHeading,.refineTitle{
   display:flex;align-items:center;justify-content:space-between;gap:8px
 }
 .directoryMast #seller-index{
@@ -116,39 +116,63 @@ html:has(.directoryDialog[open]){overflow:hidden}
 .directory .directoryHeading a{font-size:clamp(14px,1.3vw,17px);text-decoration:none;color:var(--accent-deep);gap:5px}
 .directoryHeading a:hover,.directory .businessName:hover,.providerRow:hover strong{text-decoration:underline;text-underline-offset:4px}
 .directoryGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,3vw,40px) var(--gap)}
-.directoryGrid .findCard{display:flex;flex-direction:column;min-width:0}
-.directoryGrid .findPhoto,.directoryLoading{
-  width:100%;aspect-ratio:1;border-radius:clamp(17px,2vw,28px);background:var(--k-soft);isolation:isolate
+/* Shared cards keep the shop, listing and bookmark as separate tap targets. */
+.listingGrid{--corner:clamp(17px,2vw,26px);--inset:clamp(6px,.7vw,11px)}
+.listingGrid .findCard{
+  display:flex;flex-direction:column;min-width:0;text-align:left;isolation:isolate;
+  padding:5px 5px calc(5px + var(--inset));border-radius:calc(var(--corner) + 5px);
+  background:var(--k-surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--rule) 48%,transparent)
 }
-.directoryGrid .findPhoto img{display:block;width:100%;height:100%;object-fit:cover;max-height:none}
-.directoryGrid .marketStock{border:0;border-radius:30px;padding:6px 11px;background:var(--k-surface);color:var(--ink);font:13px var(--ui)}
+.listingMedia{position:relative;width:100%;min-width:0}
+.listingGrid .findPhoto,.directoryLoading{
+  width:100%;aspect-ratio:1;border-radius:var(--corner,18px);background:var(--k-soft);isolation:isolate
+}
+.listingGrid .findPhoto img{display:block;width:100%;height:100%;object-fit:cover;max-height:none}
+.listingGrid .marketStock{
+  top:auto;bottom:7px;left:7px;border:0;border-radius:30px;padding:5px 10px;
+  background:var(--k-surface);color:var(--ink);font:13px var(--ui)
+}
 .directoryInitial{display:grid;height:100%;place-items:center;background:var(--k-tint);color:var(--accent-deep);font:clamp(58px,9vw,122px)/1 var(--display)}
-.directoryGrid .findCard:only-child{
+.listingGrid .businessName{
+  position:relative;z-index:2;display:flex;align-items:center;width:fit-content;
+  min-height:44px;margin:0 var(--inset);color:var(--accent);font-size:clamp(14px,1.2vw,17px);line-height:1.32;
+  padding:8px 0;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px
+}
+.listingGrid .businessName:is(:hover,:focus-visible){text-decoration-color:currentColor}
+.listingGrid .findProduct{
+  flex:1;display:flex;flex-direction:column;gap:11px;text-decoration:none;
+  margin:0 var(--inset);font-size:clamp(18px,1.65vw,23px);line-height:1.22;color:var(--ink)
+}
+.listingGrid .findProduct::after{border-radius:calc(var(--corner) + 5px)}
+.listingGrid .findProduct strong{font-weight:400;letter-spacing:-.02em}
+.listingGrid .findCard:not(:only-child) :is(strong,h3){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.listingPrice{
+  margin-top:auto;align-self:flex-start;padding:5px 10px;border-radius:12px;max-width:100%;
+  color:var(--accent-deep);background:var(--k-soft);font-size:clamp(15px,1.3vw,18px);line-height:1.3
+}
+.listingGrid .findCard:only-child{
   grid-column:1/-1;display:grid;align-items:center;grid-template-columns:38% minmax(0,1fr);
-  grid-template-rows:1fr auto auto 1fr;column-gap:clamp(14px,3vw,38px);background:var(--k-soft);
-  border-radius:23px;padding:clamp(11px,1.8vw,24px)
+  grid-template-rows:1fr auto auto 1fr;column-gap:clamp(8px,2vw,28px);
+  padding:clamp(8px,1.8vw,24px)
 }
-.findCard:only-child .findPhoto{grid-row:1/5;max-height:280px;background:var(--k-tint)}
+.findCard:only-child .listingMedia{grid-row:1/5}
+.findCard:only-child .findPhoto{max-height:280px;background:var(--k-soft)}
 .findCard:only-child .findPhoto img{object-fit:contain}
-.findCard:only-child .businessName{grid-row:2;align-self:center}
-.findCard:only-child .findProduct{grid-row:3;font-size:clamp(17px,2.8vw,40px);gap:12px}
-.findCard:only-child .findProduct>span{justify-content:flex-start;gap:12px;flex-wrap:wrap}
-.directoryGrid .findCard:only-child .findProduct .clipIcon{background:var(--accent);color:var(--k-on-accent)}
-.directoryGrid .businessName{
-  position:relative;z-index:2;display:flex;align-items:center;gap:5px;align-self:flex-start;
-  min-height:42px;max-width:100%;color:var(--accent);font-size:clamp(14px,1.2vw,17px);line-height:1.32;
-  padding:7px 0;text-decoration:none
+.findCard:only-child .businessName{grid-row:2}
+.listingGrid .findCard:only-child .findProduct{grid-row:3;font-size:clamp(17px,2.8vw,40px)}
+.listingGrid .quickSave{
+  display:grid;place-items:center;border:0;position:absolute;top:1px;right:1px;z-index:2;
+  background:none;color:var(--ink);width:44px;height:44px;padding:0;border-radius:50%
 }
-.directoryGrid .findProduct{
-  flex:1;display:flex;flex-direction:column;gap:10px;text-decoration:none;
-  font-size:clamp(18px,1.65vw,23px);line-height:1.22;color:var(--ink)
+.quickSave svg.clipIcon{
+  display:block;width:33px;height:33px;padding:7px;border-radius:50%;
+  background:var(--k-surface);box-shadow:0 2px 7px #08294122
 }
-.directoryGrid .findProduct strong{font-weight:400;letter-spacing:-.02em}
-.directoryGrid .findCard:not(:only-child) strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.directoryGrid .findProduct>span{margin-top:auto;font-size:clamp(15px,1.3vw,18px);color:var(--accent-deep);gap:3px}
-.directoryGrid .findProduct .clipIcon{
-  flex:none;background:var(--k-soft);color:var(--accent-deep);border-radius:50%;height:32px;width:32px;padding:8px
+.quickSave[aria-pressed=true] svg.clipIcon{background:var(--accent-deep);color:var(--k-on-accent);fill:currentColor}
+.listingGrid .findCard:is(:focus-within,:active){
+  background:var(--k-soft);box-shadow:0 0 0 2px var(--rule),0 5px 16px var(--k-shadow)
 }
+.findCard:is(:focus-within,:active) .listingPrice{background:var(--k-tint)}
 .directory .marketLoadMore{display:flex;margin:26px auto 0;background:var(--accent);color:var(--k-on-accent);border:0;padding:13px 23px}
 .providerGrid{display:grid;gap:13px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .providerRow:only-child{grid-column:1/-1}
@@ -201,9 +225,9 @@ html:has(.directoryDialog[open]){overflow:hidden}
   .directoryTools :is(.refineButton,.directorySort){min-height:45px;padding-inline:5px}
   .directoryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .providerGrid,.firstListing{grid-template-columns:1fr}
-  .directoryGrid .findProduct{font-size:clamp(16px,4.2vw,20px)}
-  .directoryGrid .findProduct>span,.directoryGrid .businessName{font-size:14px}
-  .directoryGrid .findProduct .clipIcon{width:27px;height:27px;padding:6px}
+  .listingGrid .findProduct{font-size:clamp(16px,4.2vw,20px)}
+  .listingGrid .listingPrice,.listingGrid .businessName{font-size:14px}
+  .listingPrice{padding:5px 8px}
   .directoryHeading{margin-bottom:10px}
   .directory .directoryHeading a{gap:3px}
   .directoryMast button{font-size:clamp(13px,3.4vw,15px);gap:4px;padding-inline:12px}
@@ -243,9 +267,6 @@ html:has(.directoryDialog[open]){overflow:hidden}
   .directory .refineButton{gap:5px;font-size:14px}
   .refineButton:has(span) svg,.directorySort svg:first-child{display:none}
   .directory .directorySort select{padding-inline:16px 24px}
-  .findCard:only-child .findProduct>span{gap:5px}
-  .findCard:only-child .findProduct .clipIcon{display:none}
-  .directoryGrid .findCard:only-child{column-gap:11px}
   .refineButton .clipIcon{font-size:15px}
   .directoryTools{grid-template-columns:minmax(0,1fr) 162px;gap:7px}
   .directorySort svg{left:9px;font-size:16px}
@@ -253,7 +274,7 @@ html:has(.directoryDialog[open]){overflow:hidden}
   .directoryHeading h2 span{font-size:12px;padding:3px 6px}
   .directoryHeading nav{gap:9px}
   .directory .directoryHeading a{font-size:13px}
-  .directoryGrid .businessName,.directoryGrid .findProduct>span,.ideaCard button{font-size:13px}
+  .listingGrid .businessName,.listingGrid .listingPrice,.ideaCard button{font-size:13px}
   .firstListing{padding:15px}
   .refineFooter{padding-inline:14px}
 }
@@ -262,10 +283,12 @@ html:has(.directoryDialog[open]){overflow:hidden}
   html:not([data-motion=off]) .directoryArt>svg:first-child{transition:transform .45s var(--ease-out)}
   html:not([data-motion=off]) .directoryBanner:focus-within .directoryArt>svg:first-child{transform:rotate(5deg) translateY(-4px)}
   html:not([data-motion=off]) :is(.directoryDialog[open],.ideaExample){animation:directoryIn .25s var(--ease-out)}
-  html:not([data-motion=off]) .directoryGrid .findProduct .clipIcon{transition:background .22s,color .22s}
+  html:not([data-motion=off]) .listingGrid :is(.findCard,.listingPrice,.quickSave svg){transition:background .2s,box-shadow .2s,transform .2s}
+  html:not([data-motion=off]) .quickSave:active svg{transform:scale(.88)}
 }
 @media(hover:hover){
-  .findCard .findProduct:is(:hover,:focus-visible) .clipIcon,
+  .listingGrid .findCard:hover{background:var(--k-soft);box-shadow:0 0 0 1px var(--rule),0 5px 16px var(--k-shadow)}
+  .findCard:hover .listingPrice{background:var(--k-tint)}
   .directory .refineButton:hover{background:var(--accent);color:var(--k-on-accent)}
   .providerRow:hover{border-color:var(--accent);box-shadow:0 3px 0 var(--k-shadow)}
 }

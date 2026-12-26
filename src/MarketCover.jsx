@@ -4,6 +4,7 @@ import {displayText} from './displayText';
 import {api} from './ui';
 import Spotlight from './Spotlight';
 import Icon from './Icon';
+import ListingGrid from './ListingGrid';
 
 const topics=[['Newly added',''],['Artists','Art & design'],['Services','Services']];
 const allLink=category=>category==='Services'?'/?section=services':'/?section=shopping'+(category?'&category='+encodeURIComponent(category):'');
@@ -34,22 +35,12 @@ function Welcome({ready,play}){
   </section>;
 }
 
-function Listing({item}){
+function featuredShop(item){
   const section=item.category==='Services'?'services':'shopping';
-  const url='/?section='+section+'&shop='+item.shop+'&product='+item._id;
-  const name=displayText(item.name);
-  return <article className="kListing" data-reveal="">
-    <a className="kPhoto" href={url} tabIndex={-1} aria-label={'Open '+name}>
-      {item.hasPhoto?<img src={'/api/products/'+item._id+'/image'} alt={item.alt || name} loading="lazy"/>:<span>{name.slice(0,1)}</span>}
-      {item.availability==='Sold out' && <small>Sold out</small>}
-    </a>
-    <a className="kMaker" href={'/?section='+section+'&shop='+item.shop}>{displayText(item.sellerName)} <Icon/></a>
-    <h3><a href={url}>{name}</a></h3>
-    <div className="kPrice"><span>{displayText(item.price)}</span><a href={url} aria-label={'View listing for '+name}>View listing <Icon name="right"/></a></div>
-  </article>;
+  return '/?section='+section+'&shop='+encodeURIComponent(item.shop);
 }
 
-export default function MarketCover({catalog,error,Cover,onSceneReady,soundCue}){
+export default function MarketCover({bookmarks,catalog,error,Cover,onSceneReady,soundCue}){
   const [topic,setTopic]=useState(''),[result,setResult]=useState(null);
   const [attempt,retry]=useState(0);
   useEffect(()=>{
@@ -80,7 +71,9 @@ export default function MarketCover({catalog,error,Cover,onSceneReady,soundCue})
       </div>
       {issue?topic && <p role="alert">{issue} <button onClick={()=>{setResult(null);retry(n=>n+1);}}>Retry</button></p>:
         !items?<p className="kWait" role="status">Loading listings…</p>:
-        items.length?<div className="kGrid" key={topic}>{items.map(item=><Listing item={item} key={item._id}/>)}</div>:
+        items.length?<ListingGrid key={topic} featured items={items} bookmarks={bookmarks}
+          href={item=>featuredShop(item)+'&product='+encodeURIComponent(item._id)}
+          shopLink={item=>({href:featuredShop(item)})}/>:
         <div className="kEmpty" role="status">
           {data.sellers.items.length?<><h3>Explore the shops</h3>{data.sellers.items.slice(0,6).map(s=><a key={s.id} {...shopLink(s.id)}>{displayText(s.name)} <Icon/></a>)}</>:
           <><h3>{topic==='Services'?'Be the first to offer a service.':'Be the first to set up shop.'}</h3>

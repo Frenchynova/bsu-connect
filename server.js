@@ -454,6 +454,12 @@ app.post(['/api/listings/:id/products','/api/listings/:id/products/:product/edit
   res.status(201).json(summary);
 });
 
+app.get('/api/bookmarks', async (req,res) => {
+  const user = signed(req);
+  const marks = await store.find('bookmarks',{user},{product:1});
+  privateResponse(res).json(marks.map(mark=>mark.product));
+});
+
 app.post('/api/products/:id/bookmark', async (req,res) => {
   const user = signed(req), product = req.params.id;
   const key = user + ':' + product;

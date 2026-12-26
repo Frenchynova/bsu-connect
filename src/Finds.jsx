@@ -1,5 +1,6 @@
 import {displayText} from './displayText';
 import Icon from './Icon';
+import ListingGrid from './ListingGrid';
 import {OrderButton,SellerOrdersLink} from './Orders';
 import React,{useState} from 'react';
 import {api,Form,Field} from './ui';
@@ -62,7 +63,7 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools
         signIn(url.pathname+url.search);
         return;
       }
-      if(action==='save'){await api('products/'+p._id+'/bookmark',{saved:!p.saved});if(!p.saved)animateSave();await reload();setMessage(p.saved?'Removed from saved products.':'Saved to your profile.');}
+      if(action==='save'){await api('products/'+p._id+'/bookmark',{saved:!p.saved});if(!p.saved)animateSave();await reload();setMessage(p.saved?'Removed from saved listings.':'Saved to your profile.');}
       if(action==='visit'){setGroups(await api('groups'));setMode('visit');}
       if(action==='report')setMode('report');
     }catch(e){setMessage(e.message);}
@@ -102,7 +103,7 @@ export function ProductPage({p,shop,user,signIn,reload,marketHref,shopHref,tools
           {!owner && p.availability==='Available' && <OrderButton product={p} shop={shop} user={user} signIn={signIn}/>}
           {!archived && !owner && shop.contact && <a className="plain contactShop" href={shop.contact} target="_blank" rel="noreferrer">Contact seller <Icon/></a>}
           {!archived && <button className="plain visitFriends" ref={visitButton} disabled={Boolean(pending)} aria-expanded={mode==='visit'} onClick={()=>act('visit')}>{pending==='visit'?'Opening groups…':'Plan a visit with friends'}</button>}
-          {(!archived || p.saved) && <button className="saveListing" ref={bookmark} disabled={Boolean(pending)} aria-pressed={p.saved} onClick={()=>act('save')}>{pending==='save'?'Saving…':p.saved?'Unsave product':'Save product'}</button>}
+          {(!archived || p.saved) && <button className="saveListing" ref={bookmark} disabled={Boolean(pending)} aria-pressed={p.saved} onClick={()=>act('save')}>{pending==='save'?'Saving…':(p.saved?'Unsave ':'Save ')+(service?'service':'product')}</button>}
         </div>}
         <div className="marketUtility">
           {!archived && <button type="button" className="back" disabled={Boolean(pending)} aria-expanded={mode==='share'} onClick={()=>act('share')}><Icon name="copy"/> Copy link</button>}
@@ -132,7 +133,7 @@ export function LoadMore({shelf,label,pagination,onLoad}){
   </button>;
 }
 
-export function Finds({page,failed,filters,href,shopLink,pagination,loadMore,reset,hasSellers,spotlight}){
+export function Finds({bookmarks,page,failed,filters,href,shopLink,pagination,loadMore,reset,hasSellers,spotlight}){
   const services=filters.section==='services';
   const label=services?'Services':'Products';
   return <section className="directoryShelf" aria-labelledby="market-products">
@@ -144,18 +145,8 @@ export function Finds({page,failed,filters,href,shopLink,pagination,loadMore,res
       </nav>
     </div>
     <div role="status" className="srOnly">{page?label+' shown: '+page.items.length:!failed?'Searching…':''}</div>
-    {page ? page.items.length ? <div className="directoryGrid">{page.items.map((product,i)=>
-      <article className="findCard" key={product._id} data-reveal="">
-        <div className="findPhoto">{product.hasPhoto
-          ?<img src={'/api/products/'+product._id+'/image'} alt={product.alt || ''} loading={i<2?'eager':'lazy'}/>
-          :<span className="directoryInitial" aria-hidden="true">{Array.from(displayText(product.name,'Item'))[0]}</span>}
-          {product.availability!=='Available' && <span className="marketStock">{product.availability}</span>}
-        </div>
-        <a className="businessName" {...shopLink(product.shop,'maker-'+product._id)}>{displayText(product.sellerName)} <Icon/></a>
-        <a className="findProduct" href={href(product)}>
-          <strong>{displayText(product.name)}</strong><span>{displayText(product.price)} <Icon name="right"/></span>
-        </a>
-      </article>)}</div>:
+    {page ? page.items.length ? <ListingGrid items={page.items} href={href} bookmarks={bookmarks}
+      shopLink={product=>shopLink(product.shop,'maker-'+product._id)}/>:
       <div className="directoryEmpty">
         <Icon name="search"/>
         <h3>{reset?'No '+label.toLowerCase()+' match your search.':'No '+label.toLowerCase()+' listed yet.'}</h3>
