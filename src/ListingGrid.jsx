@@ -91,6 +91,7 @@ export default function ListingGrid({items,href,shopLink,openItem,bookmarks,feat
         <a className="findProduct" id={'listing-'+id} href={href(item)} onClick={openItem?e=>openItem(e,item):undefined}>
           {featured?<h3>{name}</h3>:<strong>{name}</strong>}
           <span className="listingPrice">{displayText(item.price)}</span>
+          {featured && <span className="viewListing" aria-hidden="true">View listing</span>}
         </a>
       </article>;
     })}

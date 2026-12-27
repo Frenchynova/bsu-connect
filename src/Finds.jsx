@@ -1,3 +1,4 @@
+import {interestUrl,tagName} from './Interests';
 import {InstantPrint,Loupe,Tag,Sketchbook} from './MarketStickers';
 import {displayText} from './displayText';
 import Icon from './Icon';
@@ -12,16 +13,8 @@ function MissingPhoto({name}) {
   return <div className="missingPhoto"><InstantPrint name={displayText(name,'Item')}/><small>No photo provided</small></div>;
 }
 export function ProductPage({p,shop,user,signIn,reload,onReturn,marketHref,shopHref,tools}){
-  const [mode,setMode]=useState(''),[groups,setGroups]=useState([]),[message,setMessage]=useState('');
+  const [mode,setMode]=useState(''),[message,setMessage]=useState('');
   const [pending,setPending]=useState('');
-  const groupPicker=React.useRef(null);
-  React.useEffect(()=>{
-    if(mode==='visit'){
-      groupPicker.current?.scrollIntoView({block:'nearest'});
-      groupPicker.current?.focus({preventScroll:true});
-    }
-  },[mode]);
-  const visitButton=React.useRef(null);
   const visual=React.useRef(null), bookmark=React.useRef(null);
   function animateSave(){
     if(document.documentElement.dataset.motion==='off' || matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -34,14 +27,6 @@ export function ProductPage({p,shop,user,signIn,reload,onReturn,marketHref,shopH
     const motion=copy.animate([{opacity:.8,transform:'none'},{opacity:0,transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) scale(.07)'}],{duration:390,easing:'cubic-bezier(.3,.65,.2,1)'});
     motion.onfinish=motion.oncancel=()=>copy.remove();
   }
-  React.useEffect(()=>{
-    const url=new URL(location.href);
-    if(user && p.availability!=='Archived' && url.searchParams.get('action')==='visit'){
-      url.searchParams.delete('action');
-      history.replaceState(history.state,'',url);
-      act('visit');
-    }
-  },[user]);
   async function act(action){
     if(pending)return;
     if(action===mode){setMode('');setMessage('');return;}
@@ -60,12 +45,10 @@ export function ProductPage({p,shop,user,signIn,reload,onReturn,marketHref,shopH
       }
       if(!user){
         const url=new URL(location.href);
-        if(action==='visit') url.searchParams.set('action','visit');
         signIn(url.pathname+url.search);
         return;
       }
       if(action==='save'){await api('products/'+p._id+'/bookmark',{saved:!p.saved});if(!p.saved)animateSave();await reload();setMessage(p.saved?'Removed from saved listings.':'Saved to your profile.');}
-      if(action==='visit'){setGroups(await api('groups'));setMode('visit');}
       if(action==='report')setMode('report');
     }catch(e){setMessage(e.message);}
     finally{setPending('');}
@@ -83,16 +66,21 @@ export function ProductPage({p,shop,user,signIn,reload,onReturn,marketHref,shopH
     <section className="productSpread" data-owner={owner}>
       <div ref={visual} className="productVisual">{p.hasPhoto?<ProductPhoto product={p}/>:<MissingPhoto name={p.name}/>}</div>
       <div className="productDetails">
-        <small className="productCategory"><Icon name="spark"/>{shop.category}{shop.coverProduct===p._id?' · Featured':''}{service?<Sketchbook/>:<Tag/>}</small>
+        <div className="listingTopic">
+          <small className="productCategory"><a href={interestUrl(shop.category)}>{tagName(shop.category)}</a>
+            {shop.coverProduct===p._id?' · Featured':''}{service?<Sketchbook/>:<Tag/>}
+          </small>
+          {(!archived || p.saved) && (!owner || p.saved) && <button className="listingBookmark" aria-label={(p.saved?"Unsave ":"Save ")+(service?"service":"product")} ref={bookmark} disabled={Boolean(pending)} aria-pressed={p.saved} onClick={()=>act('save')}><Icon name="bookmark"/></button>}
+        </div>
         <h1>{displayText(p.name)}</h1>
         <p className="productFacts"><strong>{displayText(p.price)}</strong><span className="marketStock" data-stock={p.availability || 'Available'}>{p.availability || 'Available'}</span></p>
         <p>{displayText(p.description)}</p>
-        {(p.pickup || upcoming || (owner && p.pickupDate)) && <div className="pickupInfo">
-          <strong><Icon name="calendar"/>{service?'Availability':'Pickup'}</strong>
+        {(p.pickup || upcoming || (owner && p.pickupDate)) && <details className="pickupInfo" open={owner || undefined}>
+          <summary><Icon name="calendar"/>{service?'Availability':'Pickup'}<Icon name="plus"/></summary>
           {upcoming?<time dateTime={p.pickupDate}>{new Date(p.pickupDate+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}</time>
             :owner && p.pickupDate && <span>Date passed. Edit to update it.</span>}
           {p.pickup && <p>{displayText(p.pickup)}</p>}
-        </div>}
+        </details>}
         {owner && <section className="manageProduct">
           <div className="manageProductTop">
             <h2>Manage {service?'service':'product'}</h2>
@@ -103,23 +91,15 @@ export function ProductPage({p,shop,user,signIn,reload,onReturn,marketHref,shopH
         {(!owner || p.saved) && <div className="buttonRail marketProductActions">
           {!owner && p.availability==='Available' && <OrderButton product={p} shop={shop} user={user} signIn={signIn}/>}
           {!archived && !owner && shop.contact && <a className="plain contactShop" href={shop.contact} target="_blank" rel="noreferrer">Contact seller <Icon/></a>}
-          {!archived && <button className="plain visitFriends" ref={visitButton} disabled={Boolean(pending)} aria-expanded={mode==='visit'} onClick={()=>act('visit')}>{pending==='visit'?'Opening groups…':'Plan a visit with friends'}</button>}
-          {(!archived || p.saved) && <button className="saveListing" ref={bookmark} disabled={Boolean(pending)} aria-pressed={p.saved} onClick={()=>act('save')}>{pending==='save'?'Saving…':(p.saved?'Unsave ':'Save ')+(service?'service':'product')}</button>}
+
         </div>}
         <div className="marketUtility">
           {!archived && <button type="button" className="back" disabled={Boolean(pending)} aria-expanded={mode==='share'} onClick={()=>act('share')}><Icon name="copy"/> Copy link</button>}
-          {owner && !archived && !p.saved && <button type="button" className="back" ref={visitButton} disabled={Boolean(pending)} aria-expanded={mode==='visit'} onClick={()=>act('visit')}>Plan a visit</button>}
           {!archived && !owner && <button type="button" className="back" aria-expanded={mode==='report'} onClick={()=>act('report')}>Report listing</button>}
         </div>
         {mode==='share' && <label className="marketShare">Product link
           <input readOnly value={shareUrl} onFocus={event=>event.currentTarget.select()}/>
         </label>}
-        {mode==='visit' && !archived && <section className="visitPicker" ref={groupPicker} tabIndex={-1}>
-          <div><h2>Choose your group</h2><button type="button" className="plain" onClick={()=>{setMode('');visitButton.current?.focus();}}>Close</button></div>
-          {groups.map(g=><a key={g.id} className="accountLink" href={'/groups?id='+g.id+'&visit='+p._id}>{displayText(g.name)} <Icon name="right"/></a>)}
-          <a href={'/groups?action=create&visit='+p._id}>{groups.length?'Create a group':'Create your first group'} <Icon name="right"/></a>
-          <a href={'/groups?view=inbox&tab=invites&visit='+p._id}>Join with a code <Icon name="right"/></a>
-        </section>}
         {mode==='report' && <Form title="Report this listing" submit="Send report" cancel={()=>setMode('')} onSave={async f=>{await api('reports',{...f,product:p._id});setMode('');setMessage('Report submitted for review.');}}><Field label="Reason" name="reason" maxLength={200}/></Form>}
         {message && <p role="status">{message}</p>}
         <a className="allShopItems" href={shopHref+'#shop-products'}>{owner?(service?'All my services':'All my products'):'More from '+displayText(shop.name)} <Icon name="right"/></a>
@@ -134,14 +114,14 @@ export function LoadMore({shelf,label,pagination,onLoad}){
   </button>;
 }
 
-export function Finds({bookmarks,openItem,page,failed,filters,href,shopLink,pagination,loadMore,reset,hasSellers,spotlight}){
+export function Finds({bookmarks,openItem,page,failed,filters,href,shopLink,pagination,loadMore,reset,hasSellers,spotlight,shopsFirst}){
   const services=filters.section==='services';
   const label=services?'Services':'Products';
   return <section className="directoryShelf" aria-labelledby="market-products">
     <div className="directoryHeading">
-      <h2 id="market-products">{services?'Offers':label} {page && <span>{page.items.length}{page.next?'+':''}</span>}</h2>
+      <h2 id="market-products">{services?'Offers':label}</h2>
       <nav aria-label="Market sections">
-        {hasSellers && <a href="#market-shops">{services?'Providers':'Shops'} <Icon name="down"/></a>}
+        {hasSellers && <a href="#market-shops">{services?'Providers':'Shops'} <Icon name={shopsFirst?'up':'down'}/></a>}
         {spotlight && <a href="#maker-spotlight">Spotlight <Icon name="down"/></a>}
       </nav>
     </div>
@@ -151,7 +131,7 @@ export function Finds({bookmarks,openItem,page,failed,filters,href,shopLink,pagi
       <div className="directoryEmpty">
         <Loupe/>
         <h3>{reset?'No '+label.toLowerCase()+' match your search.':'No '+label.toLowerCase()+' listed yet.'}</h3>
-        {hasSellers && <p>{services?'Browse the providers below.':'Browse the shops below.'}</p>}
+        {hasSellers && <p>{services?'Browse the providers below.':shopsFirst?'Browse the shops above.':'Browse the shops below.'}</p>}
         {reset && <button type="button" onClick={reset}>Show all {label.toLowerCase()}</button>}
       </div> : !failed && <div className="directoryGrid" aria-hidden="true">{[1,2,3,4].map(i=><div key={i} className="directoryLoading"/>)}</div>}
     {page?.next && <LoadMore shelf="products" label={label.toLowerCase()} pagination={pagination} onLoad={loadMore}/>}

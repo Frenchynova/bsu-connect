@@ -8,8 +8,6 @@ import {Arrival,RouteLoading,useReveals} from './SiteTransition';
 import {useSiteSound} from './SiteSound';
 
 const Market=lazy(()=>import('./Market'));
-const Groups=lazy(()=>import('./Groups'));
-const Inbox=lazy(()=>import('./Inbox'));
 const Orders=lazy(()=>import('./Orders'));
 const Account=lazy(()=>import('./Account'));
 const Pass=lazy(()=>import('./Pass'));
@@ -37,7 +35,7 @@ function App(){
   },[motion]);
   useEffect(()=>{
     const header=document.querySelector('header');
-    const measure=()=>document.documentElement.style.setProperty('--nav-height',header.offsetHeight+'px');
+    const measure=()=>document.documentElement.style.setProperty('--nav-height',(getComputedStyle(header).position==='fixed'?0:header.offsetHeight)+'px');
     measure();
     const observer=new ResizeObserver(measure);observer.observe(header);
     return ()=>observer.disconnect();
@@ -51,13 +49,12 @@ function App(){
   const pass=path==='/pass' || path.startsWith('/pass/');
   const query=new URLSearchParams(location.search);
   const showArrival=path==='/' && !location.search && !location.hash && motion && !reduced && !error;
-  const inbox=query.get('view')==='inbox' || query.has('invite') || query.get('action')==='join';
   const next=new URLSearchParams(location.search).get('next') || sessionStorage.getItem('bsu-next') || '/account';
   function signIn(target='/'){sessionStorage.setItem('bsu-next',target);location.assign('/login?next='+encodeURIComponent(target));}
   function returnAddress(value){
     try{
       const url=new URL(value,location.origin);
-      if(url.origin===location.origin && (['/','/groups','/account'].includes(url.pathname) || /^\/pass(?:\/[a-z0-9_.-]+)?$/i.test(url.pathname))){
+      if(url.origin===location.origin && (['/','/account'].includes(url.pathname) || /^\/pass(?:\/[a-z0-9_.-]+)?$/i.test(url.pathname))){
         return url.pathname+url.search+url.hash;
       }
     }catch{/* Invalid addresses use the account page. */}
@@ -95,7 +92,7 @@ function App(){
   },[]);
   async function logout(){try{await api('auth/logout',{});sessionStorage.removeItem('bsu-next');sessionStorage.removeItem('recovery-prompt');location.replace('/login');}catch(e){setError(e.message);}}
   return <><a className="skipLink" href="#content">Skip to content</a><Header {...{session,setup,login,logout,path,soundCue,soundOn,setSound,reduced,motion,setMotion}}/>
-    <main data-page={setup?"setup":login?"access":pass?"pass":path==="/account"?"account":path==="/groups"?"outings":"market"} id="content" tabIndex={-1}>{!setup && session?.user && recoveryPrompt && <aside className="setupPrompt"><a href="/account#recover">Save a recovery code <Icon name="right"/></a><button aria-label="Dismiss setup reminder" onClick={()=>{sessionStorage.removeItem('recovery-prompt');setPrompt(false);}}>×</button></aside>}{error && <p role="alert">{error}</p>}<Suspense fallback={<RouteLoading/>}>{!session ? error ? <button type="button" onClick={()=>location.reload()}>Retry connection</button> : <RouteLoading label="Loading Konnekt…"/> : setup ?
+    <main data-page={setup?"setup":login?"access":pass?"pass":path==="/account"?"account":"market"} id="content" tabIndex={-1}>{!setup && session?.user && recoveryPrompt && <aside className="setupPrompt"><a href="/account#recover">Save a recovery code <Icon name="right"/></a><button aria-label="Dismiss setup reminder" onClick={()=>{sessionStorage.removeItem('recovery-prompt');setPrompt(false);}}>×</button></aside>}{error && <p role="alert">{error}</p>}<Suspense fallback={<RouteLoading/>}>{!session ? error ? <button type="button" onClick={()=>location.reload()}>Retry connection</button> : <RouteLoading label="Loading Konnekt…"/> : setup ?
     session.user?<ProfileSetup user={session.user} finish={finishLogin}/>:<button type="button" onClick={()=>signIn(returnAddress(next))}>Sign in again</button>
     : session.expired ? <button type="button" onClick={()=>signIn(location.pathname+location.search+location.hash)}>Sign in again</button>
     : login ?
@@ -108,7 +105,7 @@ function App(){
       {session.demo && <p className="muted">Practice accounts reset when the demo stops.</p>}</div></section>
     :pass ? (session.user?<SharedPass viewer={session.user} handle={path.slice('/pass/'.length) || session.user}/>:<button type="button" onClick={()=>signIn(path)}>Sign in again</button>)
     :path==='/account' && session.user ? query.get('view')==='orders'?<Orders/>:<Account user={session.user} logout={logout}/>
-    :path==='/groups'?(inbox?<Inbox user={session.user} signIn={signIn}/>:<Groups user={session.user} signIn={signIn}/>):<Market user={session.user} signIn={signIn} onSceneReady={setSceneReady} soundCue={soundCue}/>}</Suspense></main>
+    :<Market user={session.user} signIn={signIn} onSceneReady={setSceneReady} soundCue={soundCue}/>}</Suspense></main>
     {showArrival && <Arrival ready={sceneReady}/>}</>;
 }
 document.documentElement.dataset.theme=localStorage.getItem('konnekt-theme')==='dark'?'dark':'light';

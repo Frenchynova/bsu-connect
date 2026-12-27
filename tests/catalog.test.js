@@ -69,6 +69,13 @@ test('market catalog pages both shelves and keeps archived photos off public cov
 
   assert.equal((await catalog()).body.hasShops, false);
   const [owner, visitor] = await Promise.all([login('maker'), login('friend')]);
+  const follow = { category: 'Food', follow: true };
+  assert.equal((await request('interests', follow)).status, 401);
+  assert.equal((await request('interests', { ...follow, category:'invalid' }, owner)).status, 400);
+  await request('interests', follow, owner);
+  assert.deepEqual((await request('interests', follow, owner)).body.following, ['Food']);
+  assert.deepEqual((await request('interests', undefined, visitor)).body.following, []);
+  assert.deepEqual((await request('interests', { ...follow, follow:false }, owner)).body.following, []);
   const studio = { name: 'Paper [a+b] studio', description: 'Campus workshop', category: 'Art & design' };
   const created = await request('listings', studio, owner);
   assert.equal(created.status, 201);
@@ -179,4 +186,29 @@ test('market catalog pages both shelves and keeps archived photos off public cov
   assert.equal(restored.product.price,newestPhoto.price);
   assert.equal(restored.product.hasPhoto,true);
   assert.equal(restored.product.alt,'Print');
+});
+
+test('interest highlights rank available listings by completed orders, with a labelled fallback', async () => {
+  const tables = {
+    listings: [{_id:'a',category:'Food'}, {_id:'b',category:'Art & design'}],
+    products: [
+      {_id:'d',shop:'a',availability:'Sold out'},
+      {_id:'c',shop:'a',availability:'Archived'},
+      {_id:'b',shop:'b'},
+      {_id:'a',shop:'a'},
+      {_id:'e',shop:'a'},
+    ],
+    orders: [
+      {product:'a',status:'completed',quantity:3},
+      {product:'a',status:'completed',quantity:2},
+      {product:'e',status:'completed',quantity:4},
+      {product:'e',status:'approved',quantity:12},
+      {product:'d',status:'completed',quantity:60},
+      {product:'c',status:'completed',quantity:80},
+    ],
+  };
+  const browse = filters => browseCatalog(null, name => tables[name], {section:'shopping',...filters});
+  const page = await browse({});
+  assert.deepEqual(page.picks.map(p => [p._id,p.units]), [['b',0],['a',5]]);
+  assert.equal((await browse({q:'Art'})).picks, undefined);
 });

@@ -3,7 +3,6 @@ import Icon from './Icon';
 import React,{useEffect,useRef,useState} from 'react';
 import {api,Form} from './ui';
 import {ProfileAvatar,ProfileCoverImage} from './ProfileSetup';
-import PageCanvas from './PageCanvas';
 
 export function passAddress(handle){
   return '/pass/'+encodeURIComponent(handle);
@@ -49,10 +48,7 @@ function passReturn(){
   if(document.referrer){
     const from=new URL(document.referrer);
     if(from.origin===location.origin){
-      const group=from.searchParams.get('id'),shop=from.searchParams.get('shop');
-      if(from.pathname==='/groups')return group
-        ? {href:'/groups?id='+encodeURIComponent(group),label:'Group'}
-        : {href:'/groups#my-groups',label:'My groups'};
+      const shop=from.searchParams.get('shop');
       if(from.pathname==='/' && shop)return {href:'/?shop='+encodeURIComponent(shop),label:'Shop'};
     }
   }
@@ -82,7 +78,6 @@ export default function SharedPass({handle,viewer}){
     <nav className="sharedPassPath" aria-label="Campus pass navigation">
       <a href={back.href}><Icon name="left"/> {back.label}</a><span aria-hidden="true">/</span><span>Campus pass</span>
     </nav>
-    <PageCanvas key={handle} kind="profile" id={handle} title={profile.display} editable={viewer===profile.handle}>
     <section id="campus-pass" className="profileCover sharedPassCard memberCard" aria-labelledby="shared-pass-name">
       <ProfileCoverImage src={profile.coverUrl}/>
       <div className="profileIdentity">
@@ -97,6 +92,5 @@ export default function SharedPass({handle,viewer}){
       </> : <PassReport handle={profile.handle}/>}
     </section>
       {profile.bio && <section className="sharedPassBio" aria-label="Bio"><h2>About</h2><p>{displayText(profile.bio)}</p></section>}
-    </PageCanvas>
   </div>;
 }

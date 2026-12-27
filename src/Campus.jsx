@@ -1,5 +1,3 @@
-import {CoffeeBreak} from './DeskArt';
-import {displayText} from './displayText';
 import Icon from './Icon';
 import React,{useState,useEffect,useRef} from 'react';
 import QRCode from 'qrcode';
@@ -143,7 +141,7 @@ function ProductReportDecision({report,resolve}){
  </article>;
 }
 
-function ModerationQueue(){
+export function ModerationQueue(){
  const [reports,setReports]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const heading=useRef(null);
  useEffect(()=>{
@@ -175,31 +173,4 @@ function ModerationQueue(){
    {reviewed.map(report=><PassReportDecision key={report._id} report={report}/>)}
   </details>}
  </section>;
-}
-
-export function CampusDesk({data,profile}){
- const {next,polls}=data;
- const [unread,setUnread]=useState(0);
- useEffect(()=>{
-   let active=true;
-   const sync=event=>{active=false;setUnread(event.detail.outings);};
-   window.addEventListener('konnekt-unread',sync);
-   api('activity?limit=1').then(result=>{if(active)setUnread(result.unreadCount);}).catch(()=>{});
-   return ()=>{active=false;window.removeEventListener('konnekt-unread',sync);};
- },[]);
- return <>
-  <section className="deskAgenda">
-   <h2>Next up<CoffeeBreak/></h2>
-   {next?<a className="deskRow nextPlan" href={'/groups?id='+next.group+'&outing='+next.id}>
-     <strong>{displayText(next.title)}</strong><Icon/>
-     <span>{displayText(next.place)} · <time dateTime={next.time}>{campusDate.format(new Date(next.time))} GST</time></span>
-   </a>:<a className="back" href="/groups">Plan an outing <Icon/></a>}
-   {polls.map(p=><a className="deskRow" key={p.id} href={'/groups?id='+p.group+'#poll-'+p.id}>Vote on {displayText(p.title)} <Icon name="right"/></a>)}
-   <div className="agendaLinks">
-    <a className="plain" href="/groups?view=inbox">Plan updates{unread?' ('+unread+' unread)':''} <Icon/></a>
-    <a className="plain" href="/groups?view=inbox&tab=invites">Invites <Icon/></a>
-   </div>
-  </section>
-  {profile?.moderator && <ModerationQueue/>}
- </>;
 }

@@ -6,8 +6,15 @@ const rotationKey='clip-story-order';
 const interval=12000;
 
 // Pick a random order once, then continue through unseen shops across visits in this tab.
-function storyOrder(stories){
+function storyOrder(stories,weekly){
   const ids=stories.map(shop=>shop.id);
+  if(weekly){
+    // Monday in RAK starts a new week. The lead changes while all stories remain browsable.
+    const week=Math.floor((Date.now()+4*3600000-4*86400000)/604800000);
+    ids.sort();
+    const lead=week%ids.length;
+    return [...ids.slice(lead),...ids.slice(0,lead)];
+  }
   try{
     const saved=JSON.parse(sessionStorage.getItem(rotationKey));
     if(Array.isArray(saved) && saved.length===ids.length && new Set(saved).size===ids.length &&
@@ -20,9 +27,9 @@ function storyOrder(stories){
   return ids;
 }
 
-export default function Spotlight({stories,shopLink,Cover}){
+export default function Spotlight({stories,shopLink,Cover,weekly=false}){
   const section=useRef(null);
-  const [order]=useState(()=>storyOrder(stories));
+  const [order]=useState(()=>storyOrder(stories,weekly));
   const [index,setIndex]=useState(0);
   const [visible,setVisible]=useState(false);
   const [paused,setPaused]=useState(false);
@@ -72,7 +79,7 @@ export default function Spotlight({stories,shopLink,Cover}){
     };
   },[count]);
   useEffect(()=>{
-    if(!visible)return;
+    if(!visible || weekly)return;
     const next=[...order.slice(index+1),...order.slice(0,index+1)];
     try{sessionStorage.setItem(rotationKey,JSON.stringify(next));}catch{/* Storage is optional. */}
   },[index,visible,order]);
@@ -82,9 +89,9 @@ export default function Spotlight({stories,shopLink,Cover}){
     return ()=>clearTimeout(timer);
   },[rotating,index]);
 
-  return <section ref={section} id="maker-spotlight" className="storyShelf" aria-label="Maker spotlight">
+  return <section ref={section} id="maker-spotlight" className="storyShelf" data-weekly={weekly} aria-label={weekly?"Featured shop of the week":"Maker spotlight"}>
     <div className="storyBar">
-      <h2>Maker spotlight</h2>
+      <h2>{weekly?"Featured shop of the week":"Maker spotlight"}</h2>
       {count>1 && <div className="storyControls">
         <span>{index+1} / {count}</span>
         <button type="button" aria-label="Previous story" onClick={()=>move(-1)}><Icon name="left"/></button>
@@ -102,6 +109,7 @@ export default function Spotlight({stories,shopLink,Cover}){
         <small>{shop.category}</small>
         <h3><a {...shopLink(shop.id)}>{displayText(shop.name)} <Icon/></a></h3>
         <blockquote>{displayText(shop.story)}</blockquote>
+        {weekly && <a className="storyVisit" {...shopLink(shop.id,'visit-shop')}>Visit shop <Icon name="right"/></a>}
       </div>
     </div>
   </section>;

@@ -1,160 +1,99 @@
 # Konnekt
 
-Konnekt is a MERN student project for Bath Spa RAK businesses and private group outings. Students can design a Canvas for their campus pass or shop with a background and movable stickers.
+Konnekt connects Bath Spa RAK students with student-run shops and services. A student can find a product, request it from the seller and track the response. The buyer and seller arrange payment and pickup themselves.
 
-## Browsing and orders
+[Live site](https://bsu-connect.onrender.com/) · [Team repository](https://github.com/Frenchynova/bsu-connect) · [References, asset credits and AI use](REFERENCES.md)
 
-Anyone can open Shopping, Services or a listing. The homepage shows the newest listing from each of up to six shops. The Artists tab uses the Art & design category. Select the avatar in the top right to switch theme or sign in.
+[Testing record](TESTING.md) · [Design decisions](DESIGN.md)
 
-On an available listing, select **Request order** or **Request service**. Sign in, enter the quantity and an optional note, review, then send. There is no online payment. Buyers can cancel pending requests from **My orders → Sent**. The shop team uses **My orders → Received** to approve, decline, complete or cancel an order. A request does not reserve stock. The seller controls availability. Only one open request per buyer and listing is allowed.
+## Quick start for markers
 
-Use **Manage team** on a shop to grant access by username. The owner can add up to five co-owners. Access starts as soon as the owner confirms. Co-owners can manage listings, orders and the shop canvas. Only the original owner can change team membership or delete the shop. A co-owner can leave.
+Use **Node.js 24** with npm. Extract the ZIP first and open a terminal in the folder containing `package.json`. In Windows PowerShell run the following.
 
-## Managing your pages
+```powershell
+npm.cmd ci
+npm.cmd run demo
+```
 
-Open **Profile → My businesses** and select your shop. You can edit or delete products, remove a photo, or delete the entire business. To take a product off sale temporarily, choose **Archived** in the product’s stock menu. Choose **Available** to bring it back. Moderator-archived products cannot be republished by their seller.
+On macOS or Linux use `npm ci` and `npm run demo`. The installation needs an internet connection. Keep the terminal open, follow the **Open** address it prints and use the profile icon to sign in. The port can change each time. Opening `index.html` directly skips the API server.
 
-Open **Outings → My groups** and select a group. The owner can rename it or delete it in **Group settings**. Members can leave through **Members → Manage membership**. Deletion is permanent. Removing a group clears its plans, polls, memberships, invitations and responses. Removing a business clears its products, photos, saved copies and shop canvas. Plans linked to a deleted product stay in the group without the product link.
+Demo mode runs the React interface and Express API against temporary data in memory. It starts with an empty marketplace and two fictional accounts. It needs no database credentials. Google sign-in is disabled. Stop the server with **Ctrl+C** to discard the demo data.
 
-**Profile → Settings** includes password changes and recovery codes for local accounts. Google accounts use Google's account settings. The pass link is available to copy when sharing is on and the pass is visible. The default cover is an original coastal illustration inspired by Ras Al Khaimah.
+| Demo username | Password | What to try |
+| --- | --- | --- |
+| `maker` | `CampusDemo24!` | Create a business, respond to an order and customise a shop |
+| `friend` | `CampusDemo24!` | Save a listing, request an order and follow an interest |
 
-## Run it
+### Try both sides of a transaction
 
-1. Install Node.js 24. Open the folder containing package.json in VS Code.
-2. In the terminal run `npm.cmd ci`. On macOS or Linux use `npm` in place of `npm.cmd`.
-3. For persistent accounts, start MongoDB and run `npm.cmd start`. The default connection is mongodb://127.0.0.1:27017/bsu_connect. To use another database, copy .env.example to .env, set MONGODB_URI and include a database name. Keep .env private.
-4. Open the printed address. Select **Sign in → Create account**. The login page also has its own path, /login.
-5. For a temporary classroom demo, `npm.cmd run demo` uses an empty marketplace and temporary accounts. Restarting the demo clears its data.
+Use one ordinary window and one private window at the same printed address. Ordinary tabs in the same browser share a sign-in.
 
-## Demonstrate the connected journey
+1. As **maker**, open Profile → My businesses → Add shop. Choose Art & design, publish the business and add an available product named *Pocket print* for AED 15. If you include a photo, add a description.
+2. As **friend**, search Market for *Pocket print*. Open the listing, bookmark it, then choose **Request order → Review request → Send request**.
+3. As **maker**, open **My orders → Received** and approve the request. As **friend**, check **My orders → Sent** or open the notification bell. Refresh if the status has yet to appear. A second active request for the same item is blocked.
+4. Open **Interests → #art** and choose **Add interest**. Check that the tag appears on the same student’s profile after signing in again.
+5. As **maker**, open your shop and select **Customise shop**. Preview a typeface and save it. Verify it from the other window.
 
-Run `npm run demo`. Open the printed URL in two separate browser profiles. The fictional accounts **maker** and **friend** both use **CampusDemo24!**. They exist only in temporary demo mode. MongoDB mode starts with your actual database and never seeds these accounts.
+## Run the full MERN stack
 
-1. As maker, publish a shop and add an available product called Pocket print priced below AED 50. As friend, search for Pocket print. Filter to available items under AED 50. Open the product, save it and choose Plan a visit with friends.
-2. Choose Weekend studio club, suggest two future meeting times and open the poll. As maker, mark the options that work. Friend can confirm a leading option and both students can RSVP separately.
-3. Change the confirmed meeting point. Open My campus as maker to see the update, the next plan and saved finds. Open the outing to export a calendar event.
-4. As maker, open a shop to edit its stock, pickup date, cover or maker story. The spotlight is opt-in. In database mode a shop owner can choose one of their uploaded product photographs.
-5. As friend, report a product. Maker can dismiss the report or archive the listing in My campus in demo mode. For persistent accounts, assign the exact handles of reviewers in MODERATOR_HANDLES on the server.
+1. Start a local MongoDB server. The default database is `mongodb://127.0.0.1:27017/bsu_connect`. For a different database, copy `.env.example` to `.env` and set `MONGODB_URI` with the database name included. Use a separate database for assessment.
+2. After `npm ci`, run `npm start` (Windows PowerShell `npm.cmd start`). Both modes run [build.mjs](build.mjs), which uses esbuild to bundle and minify the frontend (esbuild, n.d.). Follow the printed URL. Visiting `/api/me` on that origin should return `"demo":false`.
+3. Create an account at `/register`, complete the campus pass and save a change. Restart the server, follow the new printed address and sign back in to check persistence. The demo accounts are never seeded in MongoDB mode.
 
-Open **Profile → Design canvas** or choose **Simple** or **Advanced** in the shop’s Canvas section. Advanced adds sticker and layout controls. Choose Newsprint, Postcard, Midnight or a blank design. Choose a heading font and page order. You can put the canvas above, between or below your other sections and move products or details before the intro. Upload a background (up to 2 MB) and up to six stickers (up to 1 MB each) as JPG, PNG or WebP. Drag a sticker, tap a location or use the arrow keys. You can rotate, resize and layer pieces. Preview is local. **Save canvas** publishes the design. Profile artwork follows campus pass sharing permissions. On the shop page, use **Edit business → Shop cover** to feature a product.
+If startup reports a database problem, check the MongoDB service, URI and database permissions. For Atlas, also check the network access list. If a fixed port is occupied, stop the earlier server or change `PORT`. Keep the Google callback in sync if you change ports.
 
-Run `npm test` for repeatable API checks for catalogue search, group membership, archived photos, campus pass moderation and Canvas permissions. Run `npx playwright install chromium firefox webkit` once, then `npm run test:browser` for the browser checks. On a fresh Linux machine install the browser dependencies with `npx playwright install --with-deps chromium firefox webkit`. The checks use a disposable demo server. They exercise narrow layouts and keyboard controls in all three engines, and run automated accessibility scans in Chromium. The release-check workflow template is in `tests/release-checks.workflow.yml`.
+### Optional authentication and hosting
 
-The market toolbar draws on mobile research about visible applied filters. Canvas editing takes inspiration from collage tools and supports keyboard and tap alternatives for dragging. [Baymard Institute](https://baymard.com/research-articles/mobile-ux-ecommerce#9-display-applied-filters-in-an-overview-66-dont) · [Pinterest Shuffles](https://help.pinterest.com/en/article/shuffles) · [W3C dragging guidance](https://www.w3.org/WAI/WCAG22/Techniques/general/G219.html)
+Local password accounts work without Google. To test Google locally, create a web OAuth client and register the exact callback shown below. Add your own credentials in the private `.env` file alongside any existing database settings (Google, 2026b).
 
-The display typefaces are Gloock by Duarte Pinto and Bricolage Grotesque by Mathieu Triay. Their open font licenses are in `public/fonts`. [Gloock](https://github.com/duartp/gloock) · [Bricolage Grotesque](https://ateliertriay.github.io/bricolage/)
+```dotenv
+PORT=4173
+GOOGLE_REDIRECT_URI=http://127.0.0.1:4173/api/google/callback
+GOOGLE_CLIENT_ID=replace-with-your-client-id
+GOOGLE_CLIENT_SECRET=replace-with-your-client-secret
+```
 
-## Host on Render with MongoDB Atlas
+Restart with `npm start` and open [the local sign-in page](http://127.0.0.1:4173/login). Google users set up a campus pass after their first sign-in. Only set `CAMPUS_GOOGLE_DOMAIN` if you intend to restrict login to a verified Google Workspace domain. This disables local registration and password sign-in.
 
-1. Push this project folder to the team’s private GitHub repository and connect it to Render as a Blueprint using `render.yaml`. The config builds the frontend, runs the Express server, and checks `/api/me`. [Render Blueprints](https://render.com/docs/infrastructure-as-code)
-2. Create an Atlas Free cluster and a database user with `readWrite` access to `bsu_connect`. Add the web service’s outbound IP ranges from **Connect → Outbound** to the Atlas project's network access list. Set `MONGODB_URI` in Render with the Atlas connection string and `/bsu_connect` as its database name. Deploy the service after adding the access rules. [Atlas database users](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/) · [Render outbound IP addresses](https://render.com/docs/outbound-ip-addresses)
-3. Open the assigned `onrender.com` URL and verify that you can register, save a campus pass, sign out and sign in later. Render’s free app server sleeps after inactivity, and Atlas stores the data across restarts. [Render free plan](https://render.com/docs/free)
-4. For hosted Google sign-in, register the deployed HTTPS URL with `/api/google/callback` appended in Google Cloud. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` under Render **Environment** and redeploy. Render supplies the origin automatically. Use `PUBLIC_ORIGIN` if you switch to a custom domain. Sign in from a private browser window to verify the full round trip. [Google OAuth web server setup](https://developers.google.com/identity/protocols/oauth2/web-server)
+For a separate deployment, [render.yaml](render.yaml) specifies a Node web service, build and start commands, and `/api/me` as the health check. Supply `MONGODB_URI` through Render’s private environment. Give the service database user read/write access to the chosen database and allow the service’s outbound addresses in Atlas (Render, n.d.-a, n.d.-b and MongoDB, n.d.-b).
 
-### Two-device classroom preview
+Register the deployed HTTPS origin followed by `/api/google/callback` for hosted Google login. Set the client ID and secret on the hosting service. Render supplies its external URL. For a custom domain set `PUBLIC_ORIGIN` to the HTTPS origin and leave the local redirect override unset. Only set `TRUST_PROXY_HOPS` for a known proxy chain. Keep `.env`, OAuth downloads, database credentials and real user data out of the repository and ZIP.
 
-By default the server binds to loopback. To demonstrate on a trusted classroom network, set HOST to your computer's LAN interface address and PORT to a fixed free port in .env, then start in database mode. Open http://YOUR-LAN-IP:PORT on both devices and generate invitations from that address. The phone must be on the same reachable network. Insecure LAN HTTP may disable clipboard access; the invitation includes selectable text and a local QR code. Use a private HTTPS deployment for credentials outside a local classroom demo.
+## Feature guide
 
-### Team evidence for the walkthrough
+- **Market and Services.** Browse without signing in. Search products or businesses, filter results and open the business via its name. Sellers can change stock, archive a listing temporarily or delete it. Requests need seller approval and do not reserve stock.
+- **Shop team.** The owner can grant up to five co-owners access by username. They can manage listings, orders and the shop canvas. Only the owner can change team membership or delete the business. A co-owner can leave.
+- **Profile.** Edit a campus pass, choose whether to share it, manage businesses and revisit saved listings. For password accounts, generate a one-time recovery code in **Settings** and store it privately. Google users recover access through Google.
+- **Canvas.** Under **Customise shop**, try a template, compare three typefaces using the actual shop name and change the background colour to tint the header. Advanced mode adds stickers and section layout. Drag a sticker, tap a destination or use the arrow keys. Preview changes before saving. Interest tags are private. The profile separates saved listings, shops and services.
+- **Notifications.** The bell shows order requests and status changes. Open a notification to visit its order or mark all as read.
+- **Access and preferences.** Profile and settings contains Dark mode, Sound and Motion. System reduced motion takes precedence. The demo moderator is `maker`. To enable review for selected persistent accounts, list exact usernames separated by commas in `MODERATOR_HANDLES`.
 
-Keep one issue per student journey. Record the teammate implementing it, the teammate reviewing it, an acceptance example and a link to the reviewed pull request. In the walkthrough show the actual change and describe each person's genuine contribution. A useful paired test is finding an available gift under AED 50 and changing an outing's meeting place while a second person is signed in.
+## Code map
 
-## Outings inbox
+| Area | Where to start | Example |
+| --- | --- | --- |
+| React | [main.jsx](src/main.jsx), [Orders.jsx](src/Orders.jsx), [Interests.jsx](src/Interests.jsx) | Pick a page, review a request and follow an interest |
+| Express on Node.js | [server.js](server.js), [authSettings.js](authSettings.js) | Identify the session, check permissions and validate input |
+| MongoDB | [store.js](store.js), [catalog.js](catalog.js) | Enforce one active request per buyer and item, filter and page results |
+| Order updates | [notifications.js](notifications.js) | Check access to each order and track read state per user |
+| Demo | [demo.js](demo.js) | Seed the two local accounts |
 
-Use **Outings inbox** to read group updates or preview an invitation link or code. The group name appears after sign-in. Accept the invitation to open the group. Group owners can share, replace, or revoke a link and choose how long a new one stays active. Meeting and poll times use Dubai time (GST, UTC+4).
+For an order, React submits the listing revision and quantity to Express. The server checks the buyer, product and availability, then asks the store to create a pending request. A partial unique index prevents duplicate active requests in MongoDB. A status check guards against two sellers acting on the same old order. The next notification refresh reflects the decision.
 
-The inbox links to the original poll or confirmed outing and tracks read status per update. **Load older updates** appends a page. **Mark shown as read** updates the displayed rows in place and preserves unread updates you have yet to open. Groups can close or reschedule expired polls. Rescheduling clears votes, and the group owner can take over an upcoming plan if its organiser has left.
+## Automated checks
 
-## Optional Google login
+After `npm ci`, run these commands from the project folder. On Windows PowerShell use `npm.cmd` and `npx.cmd` if script execution is restricted.
 
-Create a Web application OAuth client in your Google Cloud project and configure its audience and consent screen. For local testing, register the exact redirect URI below. Add these settings to your private .env file, preserving your existing MONGODB_URI:
+```sh
+npm test
+npx playwright install chromium firefox webkit
+npm run test:browser
+```
 
-    PORT=4173
-    GOOGLE_REDIRECT_URI=http://127.0.0.1:4173/api/google/callback
-    GOOGLE_CLIENT_ID=your-client-id
-    GOOGLE_CLIENT_SECRET=your-client-secret
+The Node tests cover authentication settings, catalogue rules, permissions, reports, orders and notifications. The Playwright suite starts a disposable demo server on loopback port 4377. Change `BSU_TEST_PORT` if that port is busy. Browser tests include small screens, keyboard interaction and automated accessibility checks on selected Chromium pages. On Linux the browsers may need `npx playwright install --with-deps chromium firefox webkit` (Microsoft, n.d.).
 
-Restart in MongoDB mode and open http://127.0.0.1:4173/login. The Google button appears when configured. The server checks the OAuth state, exchanges the single-use code and verifies the ID token using Google's library. Google users get a separate pseudonymous handle. Local password registration is available in the default configuration.
+The automated demo checks cannot establish MongoDB persistence or complete a real Google sign-in. Use the separate steps above for those. [Release checks](tests/release-checks.workflow.yml) is a workflow template, outside the active GitHub Actions directory.
 
-For a campus-only deployment, confirm the university's Google Workspace domain and set `CAMPUS_GOOGLE_DOMAIN` in the server environment. The app then requires Google sign-in and checks the verified Workspace domain claim. That confirms an account's Workspace membership. For HTTPS hosting, set `PUBLIC_ORIGIN` to the deployed origin and register the full `/api/google/callback` URL from that origin in Google Cloud. If a reverse proxy terminates HTTPS, set `TRUST_PROXY_HOPS` to its fixed, verified hop count. Update the local secret directly in `.env` after rotating it in Google Cloud. Keep local `.env` and downloaded OAuth JSON out of GitHub and submission archives.
+## Sources and AI assistance
 
-Google (n.d.) *OpenID Connect*. Available at: https://developers.google.com/identity/openid-connect/openid-connect (Accessed: 7 December 2026).
-
-## Implementation
-
-React renders Market.jsx, Groups.jsx and the login form in ui.jsx. Express routes in server.js authenticate requests, check shop ownership and validate group membership. store.js uses the MongoDB driver in persistent mode. Password accounts use salted scrypt hashes. An HTTP-only cookie identifies a revocable, seven-day session. MongoDB stores a digest of the session token. One RSVP per outing and user allows a student to change their response.
-
-## The connected arches
-
-Open /register for account creation or /account for links to your shops and private groups. Sign-in returns you to the listing or group action you were opening. Earlier listings without an owner remain browsable.
-
-Shop owners can edit a business and add or edit its products. Choose a JPEG, PNG or WebP up to 3 MB and add an image description. The server validates the actual format, limits decoded pixels, strips metadata and creates a compressed WebP with sharp. The product and its image are written together in MongoDB. The directory loads image URLs separately from its text.
-
-**Notifications** are available to signed-in students through the bell. The app checks while open about every 35 seconds and on return to the tab. Opening a notification marks it read. The checkmark does the same without opening it. **Mark all read** covers every category up to the displayed snapshot. Order alerts show each request’s latest relevant status. Outing alerts share their read state with the Outings Inbox. Use **Profile and settings → Sound** for interaction sounds, notification chimes and music.
-
-**Direct invitations** are under **Outings → Inbox → Invites**. Students can copy their username there. Group owners can open **Invite friends** in their group and send to that username. Recipients can accept or decline. An invitation follows the shared link’s expiry. Replacing or revoking the link also cancels outstanding invitations.
-
-Group creators can replace their invite code in Invite friends. Organisers can correct outing details. Each member can update one RSVP. The ink stamp appears after a confirmed Going response. The tally counts distinct members who selected Going.
-
-Pass.jsx renders the static sleeve, clip and print insert. A small separately loaded script simulates a weighted chain and drives the canvas strap and CSS 3D pass. Reduced-motion mode shows the static pass. Rendering works without WebGL.
-
-## Asset credits
-
-The marketplace printmakers and the friends on a Bath street are original, AI-generated editorial illustrations created with OpenAI ImageGen on 7 December 2026. They depict fictional people. Product photos come from sellers. A shop without a product image receives its own typographic cover. Earlier generated tabletop and sketch-walk illustrations are also bundled.
-
-Instrument Serif and Instrument Sans were created by Instrument and are distributed under the SIL Open Font License 1.1. Local font files and their full copyright and licence notices are in public/fonts. Sources: https://fontsource.org/fonts/instrument-serif and https://fontsource.org/fonts/instrument-sans (accessed 7 December 2026).
-
-## Design research
-
-The team supplied both Konnekt logos, the blue palette, the homepage sketch and navigation flowchart. Modak and Young Serif are served locally from Fontsource under their included SIL Open Font Licenses.
-
-- Bath Spa University, *Refreshed brand unveiled* and homepage. https://www.bathspa.ac.uk/news-and-events/news/refreshed-bsu-brand/ and https://www.bathspa.ac.uk/
-- Taste Skill. Responsive visual review and photographic composition. https://www.tasteskill.dev/
-- Leonxlnx, *Image to Code*. An original marketplace reference informed the hero proportions, arched mask and category rail. https://github.com/Leonxlnx/imagegen-skills
-- Vercel, *Web Design Guidelines*. Skip navigation, visible focus, labelled inputs and reduced motion. https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines
-- VoltAgent, *Awesome Design MD*. The Runway entry informed the contrast between photographic features and quieter browsing controls. https://github.com/VoltAgent/awesome-design-md
-- Microsoft, *Playwright CLI*. Browser inspections at 1440, 768 and 390 pixels. https://github.com/microsoft/playwright-cli
-
-
-### Motion design references
-
-The draggable photo reveal adapts the stationary-image masking technique described by [Codrops (2019)](https://tympanus.net/codrops/2019/04/18/how-to-create-and-animate-rotated-overlays/). The shop cover transition follows the container transform pattern in [Material Design’s motion system](https://m2.material.io/design/motion/the-motion-system.html).
-
-
-### Marketplace and private plans
-
-A shop owner can add a public HTTPS contact link and change a product's availability through Edit product. Archived product photos are available to the shop owner. Shop covers switch away from archived photos, and bookmarked items show their archive status. Search, category, stock, price and sort can be shared through the marketplace URL. The server pages products and sellers separately.
-
-Signed-in students can bookmark products and remove them from My campus. Students can choose to share their campus pass and report another student's shared pass. Reviewers listed in `MODERATOR_HANDLES` can see reports in **My campus**, dismiss them or hide a reported pass and restore it after review. A moderation hold also hides the shared photos and profile links. The owner can still edit their private preview.
-
-Group members can create a poll with two or three time/place combinations and revise their own vote. Members see totals and their own selection. Refresh plans to see new votes. The poll creator can confirm a leading option, including choosing between tied leaders. The confirmed plan accepts RSVPs until the organiser cancels it.
-
-
-### Campus pass sign-in
-
-Password accounts use a browser-session cookie by default. Select **Stay signed in for 7 days** for a persistent cookie. Under **My account → Account recovery**, generate a code and store it privately before you need it. **Forgot password?** accepts that code once, replaces the password and expires previous sessions. Generate a fresh code after a reset. Google accounts use Google's recovery process.
-
-### Marketplace cover and campus pass photography
-
-The marketplace opens on locally hosted editorial photography. Each cover, category tile and personal-profile cover uses a separate photograph. Portfolio and seller product images remain associated with their own listings.
-
-- Aakash Goel, *Close-up of Artisan Hands Crafting Pottery on Wheel*, Pexels. https://www.pexels.com/photo/30147980/
-- Los Muertos Crew, *A Woman Using Tape Measure in Dress Making*, Pexels. https://www.pexels.com/photo/8030156/
-- Arda Kaykısız, *Freshly Baked Croissants in Bakery Setting*, Pexels. https://www.pexels.com/photo/37218338/
-- Ron Lach, *A Shot of A Desk with Notebooks on It*, Pexels. https://www.pexels.com/photo/9871135/
-- sury Onaly, *Hands Creating Vibrant Linocut Art Prints Outdoors*, Pexels. https://www.pexels.com/photo/31092838/
-- cottonbro studio, *A Spool of Thread on a Sewing Machine*, Pexels. https://www.pexels.com/photo/6660928/
-- Karina Kungla, *Homemade Cookies in a Counter Top*, Pexels. https://www.pexels.com/photo/18282685/
-- Alvin Ategyeka (2024), *Pottery on porters wheel*, Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Pottery_on_porters_wheel.webm. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Locally hosted Wikimedia transcode. This is documentary footage from Uganda, used as an editorial craft study.
-
-### Interactive market counter and planning table
-
-The homepage uses inline SVG illustrations in src/KonnektArt.jsx. The bag opens Shopping and the camera opens Outings. Pointer effects respect the motion preference.
-
-On Outings, flip the ticket, try **Explore in 3D** for the illustrative Three.js relief map or choose one of the three illustrated Ras Al Khaimah destinations. The map is decorative and does not track anyone. Group calendars display dates in Gulf Standard Time. Three.js is distributed under the MIT licence (https://threejs.org/).
-
-Design references for the relief atlas include the National Park Service’s [exhibit accessibility guidelines](https://www.nps.gov/features/hfc/guidelines/), [Mapbox camera animation examples](https://docs.mapbox.com/mapbox-gl-js/example/camera-animation/) and the [Three.js on-demand rendering guide](https://threejs.org/manual/pages/rendering-on-demand.html).
-
-### Interactive scene references
-
-Baptiste Bouault's portfolio (https://baptistebouault.com/en/) informed the pacing of the entrance and transitions. Lusion's visual storytelling (https://lusion.co/) and OFF+BRAND's Lando Norris case study (https://www.itsoffbrand.com/our-work/lando-norris) informed the placement of a single 3D focal point. CLIP renders its own scenes and uses local project artwork. The Motion setting persists in the browser, and system reduced-motion settings are respected.
+OpenAI tools generated and revised substantial parts of the frontend, backend, artwork, tests and documentation. [REFERENCES.md](REFERENCES.md) describes this assistance, identifies the team's design inputs and lists the sources cited in the code. Project-level credits do not establish any individual student’s authorship.

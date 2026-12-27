@@ -1,0 +1,63 @@
+/* Keep the seller's type on the shop name and stickers, away from form controls. */
+.canvasPage[data-font=young]{--canvasHeading:"Young Serif",Georgia,serif}
+.canvasPage[data-kind=shop] .shopTypeSample,
+.canvasPage[data-kind=shop] .shopHero h1{
+  font-family:var(--canvasHeading,var(--k-display));
+  font-style:normal;
+  overflow-wrap:anywhere;
+}
+.canvasPage[data-kind=shop][data-font=sans] :is(.shopTypeSample,.shopHero h1){font-weight:750}
+main[data-page=market] .canvasPage[data-kind=shop][data-tinted] .detail.seller.shopHero,
+.shopTypeSample{
+  background-color:color-mix(in srgb,var(--shop-tint,var(--k-tint)) 18%,var(--k-surface));
+  color:var(--ink);
+}
+.shopTypeSample{
+  display:block;
+  margin:10px 0;
+  padding:14px 10px 11px;
+  border-radius:15px;
+  font-size:clamp(1.6rem,4.5vw,2.75rem);
+  line-height:1.15;
+  text-align:center;
+}
+.shopTypes{margin-block:12px 18px}
+.shopTypeList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pageCanvas .shopTypeList button{
+  min-height:72px;
+  min-width:0;
+  display:grid;
+  place-items:center;
+  align-content:center;
+  gap:5px;
+  margin:0;
+  padding:8px 3px;
+  border:1px solid var(--rule);
+  border-radius:15px;
+  background:var(--k-surface);
+  color:var(--ink);
+  font:400 .82rem/1.25 var(--ui);
+  overflow-wrap:anywhere;
+}
+.pageCanvas .shopTypeList button:is(:hover,:focus-visible){border-color:var(--accent)}
+.pageCanvas .shopTypeList button[aria-pressed=true]{
+  background:var(--k-soft);
+  color:var(--accent-deep);
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent);
+}
+.shopTypeList button span{font:400 1.9rem/1.12 var(--k-display)}
+.shopTypeList [data-type=young] span{font-family:"Young Serif",Georgia,serif}
+.shopTypeList [data-type=sans] span{font-family:Bricolage,"Segoe UI",sans-serif;font-weight:750}
+.shopTypeList [data-type=serif] span{font-family:Gloock,Georgia,serif}
+.shopTypeList [data-type=mono] span{font-family:"Courier New",monospace}
+.shopTypeList button:nth-child(4){grid-column:1/-1;display:flex;min-height:44px;justify-content:center;gap:10px}
+.shopTypeList button:nth-child(4) span{font-size:1.15rem}
+.canvasPage[data-kind=shop] .canvasChoices{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
+.canvasPage[data-kind=shop] .canvasChoices label{grid-column:auto;flex-direction:column;align-items:stretch;gap:5px}
+@media(max-width:430px){
+  .canvasPage[data-kind=shop] .canvasHeading h2{font-size:clamp(1.55rem,7vw,2rem)}
+  .canvasPage[data-kind=shop] .canvasHeading .canvasModes{width:100%}
+  .shopTypeList{gap:5px}
+  .pageCanvas .shopTypeList button{font-size:.77rem}
+}

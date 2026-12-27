@@ -5,9 +5,8 @@ const orderLabel={pending:'New request',approved:'Order approved',completed:'Ord
   declined:'Order declined',cancelled:'Order cancelled'};
 const validTime=t=>typeof t==='string' && Number.isFinite(Date.parse(t)) && new Date(t).toISOString()===t;
 
-// Use the current order, group roster and invitation state on every read. Removing
-// access also removes the alert. Each new order decision gets its own read key.
-export function registerNotifications({app,store,signed,fail,privateResponse,now,pendingInvites,eventSummary}){
+// Recheck shop membership on every read. Each decision has a distinct read key.
+export function registerNotifications({app,store,signed,fail,privateResponse,now}){
   async function orders(user,summary){
     const fields={buyer:1,status:1,cancelledBy:1,updated:1,created:1,...(!summary && {shopName:1,productName:1})};
     const [sent,shops]=await Promise.all([
@@ -28,17 +27,11 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
     });
   }
 
-  async function notices(user,summary=false){
-    const [requests,invites]=await Promise.all([orders(user,summary),pendingInvites(user,summary)]);
-    return requests.concat(invites.map(i=>({
-      id:'invite:'+i.id,type:'invites',at:i.at,title:i.groupName,
-      text:i.fromName+' invited you to join',href:'/groups?view=inbox&tab=invites#invite-'+encodeURIComponent(i.id),
-    })));
-  }
-
   async function personal(account,summary){
-    const user=account._id,seen=account.notificationsSeen || '';
-    const rows=await notices(user,summary);
+    // Older versions shared a read time. Preserve that history without changing other inboxes.
+    const { _id:user, notificationsSeen='', orderNotificationsSeen='' }=account;
+    const seen=orderNotificationsSeen>notificationsSeen?orderNotificationsSeen:notificationsSeen;
+    const rows=await orders(user,summary);
     const keys=rows.filter(row=>row.at>seen).map(row=>user+':'+row.id);
     const receipts=keys.length?await store.find('notificationReads',{_id:{$in:keys}},{_id:1}):[];
     const read=new Set(receipts.map(r=>r._id));
@@ -46,39 +39,26 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
     return rows;
   }
 
-  async function plans(account,boundary,summary){
-    const user=account._id;
-    const groups=await store.memberGroups(user);
-    const byId=new Map(groups.map(g=>[g._id,g]));
-    const filter={user,seen:account.seen || ''};
-    if(summary)return {events:[],unreadCount:await store.countUnread([...byId.keys()],user,filter.seen)};
-    const page=await store.activityPage([...byId.keys()],{...filter,boundary,limit:pageSize+1});
-    return {unreadCount:page.unreadCount,events:page.events.map(row=>{
-      const event=eventSummary(byId.get(row.group),row,row);
-      return {id:event.id,type:'outings',title:event.groupName,text:event.text,href:event.href,at:event.at,read:row.read};
-    })};
-  }
-
   app.get('/api/notifications',async(req,res)=>{
     const user=signed(req),asOf=now();
     const {type='all',before,summary}=req.query;
-    if(!['all','orders','invites','outings'].includes(type))fail(400,'Choose a notification category.');
+    if(!['all','orders'].includes(type))fail(400,'Only order updates are available.');
     let boundary;
     if(before!==undefined){
       if(typeof before!=='string' || !/^[^|]{24}\|[\w:-]{1,100}$/.test(before) || !validTime(before.slice(0,24)))fail(400,'Refresh notifications.');
       boundary={at:before.slice(0,24),id:before.slice(25)};
     }
     const countOnly=summary==='1';
-    const [rows,activity]=await Promise.all([
-      personal(req.account,countOnly),plans(req.account,boundary,countOnly || (type!=='all' && type!=='outings')),
-    ]);
-    const counts={orders:0,invites:0,outings:activity.unreadCount};
-    for(const row of rows)if(!row.read)counts[row.type]++;
-    const latest=rows.reduce((t,row)=>!row.read && row.at>t?row.at:t,'');
-    const totals={user,counts,latest,unreadCount:counts.orders+counts.invites+counts.outings,asOf};
+    const rows=await personal(req.account,countOnly);
+    let unreadCount=0,latest='';
+    for(const row of rows){
+      if(row.read)continue;
+      unreadCount++;
+      if(row.at>latest)latest=row.at;
+    }
+    const totals={user,counts:{orders:unreadCount},latest,unreadCount,asOf};
     if(countOnly)return privateResponse(res).json(totals);
-    const candidates=rows.filter(row=>(type==='all' || type===row.type) && (!boundary || compareActivity(row,boundary)>0))
-      .concat(activity.events).sort(compareActivity);
+    const candidates=rows.filter(row=>!boundary || compareActivity(row,boundary)>0).sort(compareActivity);
     const events=candidates.slice(0,pageSize),last=events.at(-1);
     privateResponse(res).json({...totals,events,nextCursor:candidates.length>pageSize?last.at+'|'+last.id:null});
   });
@@ -89,24 +69,13 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
     if(through!==undefined){
       // Use the timestamp of the displayed feed, so newer alerts stay unread.
       if(!validTime(through) || through>now() || ids!==undefined)fail(400,'Refresh notifications.');
-      await store.readThrough(user,through);
+      await store.readOrdersThrough(user,through);
       return privateResponse(res).json({through});
     }
     if(!Array.isArray(ids) || !ids.length || ids.length>50 ||
         ids.some(id=>typeof id!=='string' || !id || id.length>100))fail(400,'Select up to 50 notifications.');
-    const mine=ids.filter(id=>/^(order|invite):/.test(id));
-    const planIds=ids.filter(id=>!mine.includes(id));
-    const readIds=[];
-    if(mine.length){
-      const visible=(await notices(user,true)).filter(row=>mine.includes(row.id));
-      await Promise.all(visible.map(row=>store.put('notificationReads',user+':'+row.id,{user})));
-      readIds.push(...visible.map(row=>row.id));
-    }
-    if(planIds.length){
-      const groups=await store.memberGroups(user);
-      const result=await store.markActivityRead(groups.map(g=>g._id),{user,seen:req.account.seen || '',ids:planIds});
-      readIds.push(...result.readIds);
-    }
-    privateResponse(res).json({readIds});
+    const visible=(await orders(user,true)).filter(row=>ids.includes(row.id));
+    await Promise.all(visible.map(row=>store.put('notificationReads',user+':'+row.id,{user})));
+    privateResponse(res).json({readIds:visible.map(row=>row.id)});
   });
 }

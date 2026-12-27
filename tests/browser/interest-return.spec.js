@@ -1,0 +1,37 @@
+import {test,expect} from '@playwright/test';
+
+test('interests survive sign-in and reload, stay private and work on a small phone',async ({page,request,baseURL})=>{
+  expect(new URL(baseURL).hostname).toBe('127.0.0.1');
+  expect((await (await request.get('/api/me')).json()).demo).toBe(true);
+  await page.setViewportSize({width:320,height:695});
+  const handle='reader_'+Date.now().toString(36);
+  const password='LocalCheck24!';
+  expect((await request.post('/api/auth/register',{data:{handle,password}})).ok()).toBe(true);
+  expect((await request.post('/api/profile',{data:{display:'Sam',sharePass:true}})).ok()).toBe(true);
+  const api='/api/interests';
+  const data={category:'Food',follow:true};
+  expect((await page.request.post(api,{data})).status()).toBe(401);
+  await page.goto('/groups?view=inbox');
+  await expect(page).toHaveURL(/section=shopping/);
+  const nav=page.getByRole('navigation',{name:'Main navigation'});
+  await expect(nav.getByText('Outings')).toHaveCount(0);
+  await nav.getByRole('link',{name:'Interests'}).click();
+  await page.getByRole('link',{name:'#food',exact:true}).click();
+  const add=page.getByRole('button',{name:'Add interest',exact:true});
+  await add.click();
+  await page.getByLabel('Username').fill(handle);
+  await page.getByLabel('Password',{exact:true}).fill(password);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page).toHaveURL(/interest=Food/);
+  await add.click();
+  const remove=page.getByRole('button',{name:'Remove interest'});
+  await expect(remove).toBeVisible();
+  await page.reload();
+  await expect(remove).toBeVisible();
+  await page.goto('/account');
+  await page.locator('.myInterests').getByRole('link',{name:'#food'}).click();
+  await remove.click();
+  await expect(add).toBeVisible();
+  await expect.poll(async()=> (await (await request.get(api)).json()).following).toEqual([]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+});

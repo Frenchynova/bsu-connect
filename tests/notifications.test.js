@@ -2,8 +2,33 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
+import {registerNotifications} from '../notifications.js';
+import {openStore} from '../store.js';
 
-test('notifications follow the current student and their private groups and shops',async t=>{
+test('existing read orders remain read without changing legacy read times',async()=>{
+  const store=await openStore(true);
+  const at=day=>'2026-01-0'+day+'T12:00:00.000Z';
+  const account=await store.add('users',{_id:'reader',notificationsSeen:at(2),seen:at(5)});
+  for(const day of [1,3]){
+    await store.add('orders',{_id:'sale'+day,buyer:'reader',status:'approved',updated:at(day)});
+  }
+  let get;
+  const app={get:(_,fn)=>{get=fn;},post:()=>{}};
+  registerNotifications({app,store,signed:()=>account._id,privateResponse:res=>res,now:()=>at(6)});
+  const fetchFeed=async()=>{
+    let feed;
+    await get({account,query:{}},{json:data=>{feed=data;}});
+    return feed;
+  };
+  const first=await fetchFeed();
+  assert.deepEqual(first.events.map(row=>row.read),[false,true]);
+  await store.readOrdersThrough(account._id,first.asOf);
+  assert.equal((await fetchFeed()).unreadCount,0);
+  assert.equal(account.notificationsSeen,at(2));
+  assert.equal(account.seen,at(5));
+});
+
+test('order notifications respect the current student and their shop permissions',async t=>{
   const server=spawn(process.execPath,['server.js','--demo'],{
     cwd:new URL('../',import.meta.url),
     env:{...process.env,PORT:'0',HOST:'127.0.0.1',NO_BROWSER:'1'},
@@ -69,67 +94,82 @@ test('notifications follow the current student and their private groups and shop
     }
   });
 
-  await t.test('invites remain private and expire on a decision or revocation',async()=>{
-    const group='groups/'+(await request('groups',owner,{name:'Study club'},201)).id;
-    const send=(handle,status=201)=>request(group+'/invitations',owner,{handle},status);
+  await t.test('old invitations and plan updates stay private and untouched by order read controls',async()=>{
+    const group='groups/'+(await request('groups',owner,{name:'Design studio'},201)).id;
+    await request('groups/join',partner,{code:(await request(group,owner)).code});
+    const plan={title:'Meet up',place:'Library',time:new Date(Date.now()+86400000).toISOString()};
+    await request(group+'/outings',owner,plan,201);
+    const club='groups/'+(await request('groups',owner,{name:'Study club'},201)).id;
+    const send=(handle,status=201)=>request(club+'/invitations',owner,{handle},status);
     const invites=async user=>(await request('invitations',user)).invitations;
     await send('@partner');
     await send('partner',409);
     const [invite]=await invites(partner);
-    const [alert]=(await feed(partner,'invites')).events;
-    assert.equal(alert.type,'invites');
-    assert.ok(alert.href.endsWith('#invite-'+invite.id));
-    assert.ok(!JSON.stringify([invite,alert]).includes((await request(group,owner)).code));
+    assert.ok(!JSON.stringify(invite).includes((await request(club,owner)).code));
     assert.deepEqual(await invites(other),[]);
     await request('invitations/'+invite.id,other,{action:'accept'},404);
-    await read(partner,alert.id);
-    assert.equal((await feed(partner,'invites')).events[0].read,true);
+
+    const before=await request('activity',partner);
+    assert.equal(before.unreadCount,1);
+    const page=await feed(partner);
+    assert.deepEqual(page.events,[]);
+    assert.deepEqual(page.counts,{orders:0});
+    assert.equal(page.unreadCount,0);
+    assert.equal(page.latest,'');
+    assert.equal((await request('notifications?summary=1',partner)).unreadCount,0);
+    for(const category of ['outings','invites']){
+      await request('notifications?type='+category,partner,undefined,400);
+    }
+    assert.deepEqual((await read(partner,'invite:'+invite.id,before.events[0].id)).readIds,[]);
+    await request('notifications/read',partner,{through:page.asOf});
+    const after=await request('activity',partner);
+    assert.equal(after.unreadCount,1);
+    assert.equal(after.events[0].read,false);
+    assert.deepEqual(await invites(partner),[invite]);
+
     await request('invitations/'+invite.id,partner,{action:'accept'});
-    assert.deepEqual((await feed(partner,'invites')).events,[]);
-    await request(group+'/invitations',partner,{handle:'other'},403);
+    assert.deepEqual(await invites(partner),[]);
+    await request(club+'/invitations',partner,{handle:'other'},403);
     await send('other');
     const [declined]=await invites(other);
     await request('invitations/'+declined.id,other,{action:'decline'});
     await request('invitations/'+declined.id,other,{action:'accept'},404);
-    assert.deepEqual((await feed(other)).events,[]);
     await send('buyer');
     const [revoked]=await invites(buyer);
-    await request(group+'/invite/revoke',owner,{});
-    assert.deepEqual((await feed(buyer,'invites')).events,[]);
+    await request(club+'/invite/revoke',owner,{});
+    assert.deepEqual(await invites(buyer),[]);
     await request('invitations/'+revoked.id,buyer,{action:'accept'},410);
+  });
 
-    // Both the bell and the Outings inbox must see the same read receipts.
-    const plan={title:'Meet up',place:'Library',time:new Date(Date.now()+86400000).toISOString()};
-    const outing=await request(group+'/outings',owner,plan,201);
-    const page=await feed(partner);
-    assert.equal(page.unreadCount,1);
-    const [update]=page.events;
-    assert.equal(update.type,'outings');
-    assert.ok(update.href.includes(outing._id));
-    assert.deepEqual((await feed(other)).events,[]);
-    await read(partner,update.id);
-    assert.equal((await request('activity',partner)).unreadCount,0);
-    await request(group+'/outings/'+outing._id+'/edit',owner,{...plan,place:'Cafe'});
-    const changed=(await request('activity',partner)).events.find(event=>!event.read);
-    assert.equal((await feed(partner)).unreadCount,1);
-    await request('activity/read',partner,{ids:[changed.id]});
-    assert.equal((await feed(partner)).unreadCount,0);
-    // An alert arriving after the open sheet must survive Mark all read.
-    for(let i=0;i<15;i++)await request(group+'/outings',owner,{...plan,title:'Plan '+i},201);
-    const first=await feed(partner);
-    const second=await request('notifications?before='+encodeURIComponent(first.nextCursor),partner);
+  await t.test('mark all respects the displayed order snapshot across pages and devices',async()=>{
+    const shop='listings/'+(await request('listings',other,{name:'Print studio',category:'Art & design',description:'Printing'},201)).id;
+    const item=await request(shop+'/products',other,{name:'Poster',kind:'Free',description:'A3'},201);
+    const order=()=>request(shop+'/products/'+item._id+'/orders',buyer,{quantity:1},201);
+    for(let i=0;i<17;i++){
+      const row=await order();
+      await request('orders/'+row.id,buyer,{action:'cancel'});
+    }
+    const first=await feed(other);
+    assert.equal(first.events.length,15);
+    assert.equal(first.unreadCount,17);
+    const second=await request('notifications?before='+encodeURIComponent(first.nextCursor),other);
     assert.equal(new Set([...first.events,...second.events].map(row=>row.id)).size,17);
     assert.equal(second.nextCursor,null);
     await new Promise(resolve=>setTimeout(resolve,5));
-    await request(group+'/outings',owner,{...plan,title:'New plan'},201);
-    await request('notifications/read',partner,{through:first.asOf});
-    const summary=await request('notifications?summary=1',partner);
+    const fresh=await order();
+    await request('notifications/read',other,{through:first.asOf,user:'partner'},409);
+    await request('notifications/read',other,{through:first.asOf,user:'other'});
+    const summary=await request('notifications?summary=1',other);
     assert.equal(summary.unreadCount,1);
+    assert.deepEqual(summary.counts,{orders:1});
     assert.equal(summary.events,undefined);
-    assert.equal((await request('activity',partner)).unreadCount,1);
-    await request('notifications/read',partner,{through:'9999-12-31T00:00:00.000Z'},400);
-    await request('notifications?before=oops',partner,undefined,400);
-    await request(group+'/membership',owner,{action:'remove',target:'partner'});
-    assert.deepEqual((await feed(partner,'outings')).events,[]);
+    const unread=(await feed(other)).events.filter(row=>!row.read);
+    assert.equal(unread.length,1);
+    assert.ok(unread[0].href.endsWith('#order-'+fresh.id));
+    await request('notifications/read',other,{through:summary.asOf});
+    await request('notifications/read',other,{through:first.asOf});
+    assert.equal((await feed(other)).unreadCount,0);
+    await request('notifications/read',other,{through:'9999-12-31T00:00:00.000Z'},400);
+    await request('notifications?before=oops',other,undefined,400);
   });
 });

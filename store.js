@@ -12,6 +12,7 @@ export async function openStore(demo) {
     const topology = await db.command({ hello: 1 });
     transactional = Boolean(topology.setName || topology.msg === 'isdbgrid');
     await indexCatalog(db);
+    // TTL cleanup can lag, so server.js also checks expiry on every request (MongoDB, n.d.-f).
     await db.collection('sessions').createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
     await db.collection('outings').createIndex({ group: 1 });
     await db.collection('activityReads').createIndex({ user: 1 });
@@ -25,8 +26,9 @@ export async function openStore(demo) {
     await db.collection('listings').createIndex({ coOwners: 1 });
     await db.collection('orders').createIndexes([
       {key:{buyer:1,created:-1},name:'orders_sent'},
+      {key:{product:1,status:1},name:'orders_product_status'},
       {key:{shop:1,status:1},name:'orders_received'},
-      // A buyer can order again when the previous request is closed.
+      // Only active requests share a uniqueness constraint. Closing one frees the pair (MongoDB, n.d.-d).
       {key:{buyer:1,product:1},name:'orders_one_active',unique:true,partialFilterExpression:{active:true}},
     ]);
   }
@@ -39,8 +41,8 @@ export async function openStore(demo) {
     return Object.entries(query).every(([key,value]) =>
       Array.isArray(value?.$in) ? value.$in.includes(row[key]) : row[key] === value);
   }
-  // On Atlas, commit dependent changes together. Standalone student installs
-  // and the demo remove the parent first so its private pages immediately close.
+  // Replica sets and sharded clusters can commit related deletions together (MongoDB, n.d.-e).
+  // Standalone databases and the demo remove the parent first to close access to its pages.
   async function cascade(run) {
     if (!transactional) return run({});
     return db.client.withSession(session => session.withTransaction(() => run({session})));
@@ -80,11 +82,11 @@ export async function openStore(demo) {
   }
   return {
     ...inboxStore(db, table),
-    async readThrough(user,at) {
-      // Do not overwrite a newer read position set on another device.
-      if(db)return db.collection('users').updateOne({_id:user},{$max:{seen:at,notificationsSeen:at}});
+    async readOrdersThrough(user,at) {
+      // An older phone may be showing an earlier page. Advance only the order read time.
+      if(db)return db.collection('users').updateOne({_id:user},{$max:{orderNotificationsSeen:at}});
       const account=table('users').get(user);
-      for(const key of ['seen','notificationsSeen'])if(!account[key] || at>account[key])account[key]=at;
+      if(!account.orderNotificationsSeen || at>account.orderNotificationsSeen)account.orderNotificationsSeen=at;
     },
     clearCover,
     deleteProduct(shop, product) {
@@ -132,8 +134,21 @@ export async function openStore(demo) {
       return db ? db.collection(name).findOne({ _id: id }) : table(name).get(id);
     },
     find: rows,
+    async followInterest(user, name, follow) {
+      // Independent edits on two phones should not overwrite each other's tags.
+      if (db) return db.collection('users').findOneAndUpdate(
+        { _id: user }, { [follow ? '$addToSet' : '$pull']: { followedInterests: name } },
+        { returnDocument: 'after', projection: { followedInterests: 1 } }
+      );
+      const account = table('users').get(user);
+      const interests = new Set(account.followedInterests);
+      if (follow) interests.add(name);
+      else interests.delete(name);
+      account.followedInterests = [...interests];
+      return account;
+    },
     async managedShops(user) {
-      if (db) return rows('listings', { $or: [{ owner: user }, { coOwners: user }] }, {name:1,owner:1,created:1});
+      if (db) return rows('listings', { $or: [{ owner: user }, { coOwners: user }] }, {name:1,owner:1,category:1,created:1});
       return [...table('listings').values()].filter(shop => shop.owner === user || shop.coOwners?.includes(user));
     },
     async requestOrder(fields) {
@@ -160,6 +175,7 @@ export async function openStore(demo) {
       else Object.assign(table(name).get(id), changes);
     },
     async revise(name, row, changes) {
+      // Include the expected revision in the filter so stale edits cannot overwrite a newer one (MongoDB, n.d.-a).
       const revision = row.revision ?? 0;
       const next = { ...changes, revision: revision + 1 };
       if (db) {

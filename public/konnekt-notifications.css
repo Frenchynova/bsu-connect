@@ -37,7 +37,7 @@ dialog.noticeSheet{
   background:var(--paper);color:var(--ink);box-shadow:0 18px 72px #07294340;
 }
 .noticeSheet::backdrop{background:rgb(5 32 53/.53)}
-.noticeBody{display:flex;flex-direction:column;height:min(80dvh,530px)}
+.noticeBody{display:flex;flex-direction:column;max-height:min(80dvh,530px)}
 .noticeHeader{
   flex:none;display:flex;align-items:center;padding:13px var(--gutter) 13px 12px;gap:7px;
   background-color:var(--k-hero);background-image:radial-gradient(#fff5 1px,transparent 1px);background-size:10px 10px;
@@ -46,16 +46,21 @@ dialog.noticeSheet{
 .noticeHeader h2{font:400 clamp(27px,7.7vw,38px)/1 var(--k-display);letter-spacing:0;margin:3px 0 0;overflow-wrap:anywhere;color:inherit}
 .bellSticker{width:clamp(50px,15vw,78px);filter:drop-shadow(0 4px #16497024);flex:none}
 .noticeHeader button{margin-left:auto;background:var(--paper);font-size:21px;flex:none}
-.noticeTabs{margin:14px var(--gutter) 0;border-radius:28px;background:var(--k-soft);padding:3px;display:grid;grid-template-columns:.7fr repeat(3,1fr)}
-.noticeTabs button{font-size:clamp(12px,3.55vw,15px)}
-.noticeTabs button[aria-pressed=true],.noticeSheet .noticeMore{background:var(--accent);color:var(--k-on-accent)}
+.noticeSheet .noticeMore{background:var(--accent);color:var(--k-on-accent)}
+.noticeSheet .noticeOrders{
+  display:flex;flex:none;min-height:50px;align-items:center;justify-content:center;gap:9px;
+  padding:10px var(--gutter) max(10px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--rule);color:var(--accent-deep);text-decoration:none;background:var(--k-surface);
+}
+.noticeSheet .noticeOrders:hover{text-decoration:underline;text-underline-offset:4px}
+.noticeSheet .noticeOrders svg{width:17px;height:17px}
 .noticeTools{display:flex;align-items:center;min-height:50px;padding:2px var(--gutter);font-size:14px;color:var(--muted-ink)}
 .noticeTools span{margin-right:auto}
 .noticeTools button{font-size:14px;text-decoration:underline;text-underline-offset:4px}
 .noticeTools button:last-child{font-size:18px;margin-right:-9px}
 .noticeSheet button:disabled{opacity:.6;cursor:default}
 .noticeSheet :is(button,a):focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
-.noticeSheet .noticeScroll{overflow:auto;overscroll-behavior:contain;min-height:0;padding:0 var(--gutter) max(17px,env(safe-area-inset-bottom));scroll-padding-block:12px}
+.noticeSheet .noticeScroll{overflow:auto;overscroll-behavior:contain;min-height:0;padding:0 var(--gutter) 14px;scroll-padding-block:12px}
 .noticeScroll>[role=alert]{color:var(--ink);margin:6px 0 14px}
 .noticeItem{display:flex;align-items:center;border-radius:19px;background:var(--k-surface);border:1px solid var(--rule);margin-bottom:8px;position:relative}
 .noticeItem:last-child{margin-bottom:0}
@@ -85,7 +90,7 @@ dialog.noticeSheet{
 }
 @media(max-width:600px){
   dialog.noticeSheet{width:100%;margin:auto auto 0;border-radius:26px 26px 0 0;border-bottom:none}
-  .noticeBody{height:min(88dvh,555px)}
+  .noticeBody{max-height:min(88dvh,555px)}
   .noticeItem>a{gap:9px;padding:14px 10px}
   .noticeItem :is(strong,small){font-size:14px}
   .noticeItem small,.noticeItem time{font-size:12px}
@@ -94,11 +99,10 @@ dialog.noticeSheet{
   .noticeItem i{grid-row:1/3}
 }
 @media(max-height:520px){
-  .noticeBody{height:96dvh}
+  .noticeBody{max-height:96dvh}
   .noticeHeader{padding-block:4px}
   .noticeHeader h2{font-size:26px}
   .bellSticker{width:44px}
-  .noticeTabs{margin-top:6px}
 }
 @media(prefers-reduced-motion:no-preference){
   html[data-motion=on] .noticeSheet[open]{animation:noticeIn .26s var(--ease-out)}

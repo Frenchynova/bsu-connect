@@ -2,12 +2,13 @@ import {Keepsakes} from './DeskArt';
 import {displayText} from './displayText';
 import Icon from './Icon';
 import React,{useEffect,useRef,useState} from 'react';
-import {CampusDesk} from './Campus';
+import {ModerationQueue} from './Campus';
 import {productUrl} from './Finds';
 import {api,CopyUsername,Field,Form} from './ui';
 import {displayName,ProfileAvatar,ProfileCoverImage,ProfileEditor} from './ProfileSetup';
 import {passAddress} from './SharedPass';
-import PageCanvas from './PageCanvas';
+import {MyInterests} from './Interests';
+import {InstantPrint} from './MarketStickers';
 
 function Security({hasCode,logout,google}){
   const [code,setCode]=useState('');
@@ -28,8 +29,14 @@ function Security({hasCode,logout,google}){
     }catch(e){setError(e.message);}
     finally{setBusy(false);}
   }
-  return <section className="security" id="recover" tabIndex={-1}>
-    <div className="row"><h2>Account settings</h2><button type="button" onClick={logout} className="back">Sign out</button></div>
+  return <details className="security memberPanel memberTools" id="recover" tabIndex={-1}
+    onToggle={e=>{
+      if(!e.currentTarget.open && location.hash==='#recover'){
+        history.replaceState(history.state,'',location.pathname+location.search);
+      }
+    }}>
+    <summary>Account settings <Icon name="chevron"/></summary>
+    <button type="button" onClick={logout} className="back">Sign out</button>
     {google?<p>Manage your password and recovery options in your Google account.</p>:<>
       <div className="securityChoices">
         {!change && <button type="button" className="plain" onClick={()=>{setChange(true);setNotice('');}}>Change password</button>}
@@ -61,11 +68,12 @@ function Security({hasCode,logout,google}){
       </div>}
       {notice && <p role="status">{notice}</p>}{error && <p role="alert">{error}</p>}
     </>}
-  </section>;
+  </details>;
 }
 
 function SavedListings({items,onRemove}){
   const [query,setQuery]=useState('');
+  const [expanded,setExpanded]=useState(false);
   const [pending,setPending]=useState(''),[error,setError]=useState('');
   const search=useRef(null);
   const terms=query.trim().toLowerCase().split(/\s+/);
@@ -87,43 +95,61 @@ function SavedListings({items,onRemove}){
     finally{setPending('');}
   }
   return <section id="saved-finds" tabIndex={-1} aria-labelledby="saved-heading">
-    <h2 id="saved-heading">Saved listings</h2>
-    {items.length>=4 && <div className="savedSearch">
-      <Icon name="search"/>
-      <input type="search" ref={search} aria-label="Search saved listings" placeholder="Listing or business"
-        value={query} maxLength={100} onChange={e=>setQuery(e.target.value)}/>
-      {query && <button type="button" aria-label="Clear saved search" onClick={clear}><Icon name="close"/></button>}
-    </div>}
+    <div className="memberRow">
+      <h2 id="saved-heading">Saved listings</h2>
+      {items.length>=4 && <div className="savedSearch">
+        <Icon name="search"/>
+        <input type="search" ref={search} aria-label="Search saved listings" placeholder="Listing or business"
+          value={query} maxLength={100} onChange={e=>{setQuery(e.target.value);setExpanded(false);}}/>
+        {query && <button type="button" aria-label="Clear saved search" onClick={clear}><Icon name="close"/></button>}
+      </div>}
+    </div>
     <span role="status" className="srOnly">{results.length} saved {results.length===1?'listing':'listings'}</span>
     {!items.length?<div className="savedEmpty">
       <Keepsakes/>
-      <p>Save products and services to find them here.</p>
-      <a className="back" href="/?section=shopping">Shopping</a>
-      <a className="back" href="/?section=services">Services</a>
+      <div>
+        <p>Save products and services to find them here.</p>
+        <a className="back" href="/?section=shopping">Market</a>
+        <a className="back" href="/?section=services">Services</a>
+      </div>
     </div>:!results.length && <p>No matches. <button type="button" className="back" onClick={clear}>Show all saved listings</button></p>}
     {error && <p role="alert">{error}</p>}
-    {results.map(p=>{
-      const shop='/?shop='+encodeURIComponent(p.shop);
-      const archived=p.availability==='Archived';
-      const name=displayText(p.name);
-      return <div className="savedRow" key={p._id}>
-        <div className="savedDetails">
-          <a className="savedName" href={archived?shop:productUrl(p)}>
-            <span className="savedArt" aria-hidden="true">
-              {p.hasPhoto && !archived?<img loading="lazy" src={'/api/products/'+p._id+'/image'} alt=""/>:Array.from(name)[0]}
+    <div id="saved-grid">
+      {(expanded?results:results.slice(0,3)).map(p=>{
+        const shop='/?shop='+encodeURIComponent(p.shop);
+        const archived=p.availability==='Archived';
+        const name=displayText(p.name);
+        return <article className="savedRow" key={p._id}>
+          <a className="savedProduct" href={archived?shop:productUrl(p)}>
+            <span className="savedPicture" aria-hidden="true">
+              {p.hasPhoto && !archived?<img loading="lazy" src={'/api/products/'+p._id+'/image'} alt=""/>:<InstantPrint name={name}/>}
             </span>
-            {name}
+            <span>{name}</span>
           </a>
           <a className="businessName" href={shop}>{displayText(p.shopName)}</a>
-          <small>{p.availability || 'Available'}{p.stockChanged && ' · Updated '+new Date(p.stockChanged).toLocaleDateString()}</small>
-        </div>
-        <div className="savedActions">
           <span>{displayText(p.price)}</span>
-          <button type="button" className="back" disabled={Boolean(pending)} aria-label={'Unsave '+name}
-            onClick={()=>remove(p._id)}>{pending===p._id?'Removing…':'Remove'}</button>
-        </div>
-      </div>;
-    })}
+          {p.availability && p.availability!=='Available' && <small>{p.availability}</small>}
+          {p.stockChanged && <small>Updated {new Date(p.stockChanged).toLocaleDateString()}</small>}
+          <button type="button" disabled={Boolean(pending)} aria-label={'Unsave '+name} onClick={()=>remove(p._id)}>
+            <Icon name="bookmark"/>
+          </button>
+        </article>;
+      })}
+    </div>
+    {results.length>3 && <button type="button" className="plain savedExpand" aria-expanded={expanded} aria-controls="saved-grid"
+      onClick={()=>setExpanded(!expanded)}>{expanded?'Show less':'See more'} <Icon name={expanded?'up':'down'}/></button>}
+  </section>;
+}
+
+function Businesses({services=false,shops}){
+  const section=services?'services':'shopping';
+  return <section className="memberPanel memberBusiness" id={services?'profile-services':'profile-shops'} tabIndex={-1}>
+    <h2>{services?'My services':'My businesses'}</h2>
+    {shops.map(shop=><a className="memberEntry" key={shop.id} href={'/?shop='+encodeURIComponent(shop.id)}>
+      <span>{displayText(shop.name)}</span>
+      <small>{shop.isCoOwner?'Co-owner':'Owner'}</small>
+    </a>)}
+    <a className="back" href={'/?section='+section+'&new=1'}><Icon name="plus"/> {services?'Add service':'Add shop'}</a>
   </section>;
 }
 
@@ -155,6 +181,22 @@ export default function Account({user,logout}){
     window.addEventListener('pageshow',restore);
     return ()=>{controller.abort();window.removeEventListener('pageshow',restore);};
   },[user]);
+
+  // A direct link can arrive before the profile request has rendered the section.
+  const ready=Boolean(data);
+  useEffect(()=>{
+    if(!ready)return;
+    function openSection(){
+      const target=document.getElementById(location.hash.slice(1));
+      if(!target?.closest('.memberPage'))return;
+      if(target.id==='recover')target.open=true;
+      target.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    openSection();
+    window.addEventListener('hashchange',openSection);
+    return ()=>window.removeEventListener('hashchange',openSection);
+  },[ready]);
+
   function closeEditor(){
     if(new URLSearchParams(location.search).get('edit')==='pass')history.replaceState(history.state,'','/account');
     setEditing(false);
@@ -164,65 +206,66 @@ export default function Account({user,logout}){
     });
   }
   if(!data)return error?<div role="alert">{error} <button onClick={()=>location.reload()}>Retry</button></div>:<p role="status">Opening your campus pass…</p>;
-  const summary=[['Saved',data.saved.length,'saved-finds'],['Groups',data.groups.length,'profile-groups'],['Shops',data.shops.length,'profile-shops']];
-  return <PageCanvas key={user} kind="profile" id={user} title={name} editable>
-    <>
-      {!editing && <section className="profileCover memberCard" id="my-pass" tabIndex={-1}>
+
+  const shops=data.shops.filter(shop=>shop.category!=='Services');
+  const services=data.shops.filter(shop=>shop.category==='Services');
+  const summary=[
+    ['Saved',data.saved.length,'saved-finds'],
+    ['Shops',shops.length,'profile-shops'],
+    ['Services',services.length,'profile-services'],
+  ];
+  return <div className="memberPage" id="my-pass" tabIndex={-1}>
+    {!editing?<div className="memberIntro">
+      <div className="memberBanner" data-reveal="">
         <ProfileCoverImage src={identity.coverUrl}/>
-        <div className="profileIdentity">
-          <ProfileAvatar name={name} src={identity.avatarUrl}/>
-          <div className="studentType">
-            <small><Icon name="spark"/> Campus pass · {shareable?'Shared':identity.passHidden?'Sharing paused':'Only me'}</small>
-            <h1>{displayText(name)}</h1>
-            <p>{displayText([google?'':('@'+user),identity.course,identity.interest].filter(Boolean).join(' · '))}</p>
-            {identity.bio && <p className="profileBio">{displayText(identity.bio)}</p>}
-          </div>
-          <div className="studentButtons">
-            <button ref={editorButton} type="button" onClick={()=>{setEditing(true);setNotice('');}}><Icon name="services"/> {google && !display?'Add display name':'Edit campus pass'}</button>
-            <a className="back" href={passAddress(user)}>View pass <Icon/></a>
-            {shareable && <button className="back" type="button" aria-label="Copy link to campus pass" onClick={async()=>{
-              try{await navigator.clipboard.writeText(link);setCopyFallback(false);setNotice('Pass link copied.');}
-              catch{setCopyFallback(true);setNotice('Select the pass link to copy it.');}
-            }}><Icon name="copy"/> Copy link</button>}
-            {copyFallback && shareable && <input aria-label="Pass link" readOnly value={link} onFocus={e=>e.target.select()}/>}
-          </div>
+        <ProfileAvatar name={name} src={identity.avatarUrl}/>
+        <div className="memberPassLinks">
+          <a href={passAddress(user)}>View pass</a>
+          {shareable && <button className="back" type="button" aria-label="Copy link to campus pass" onClick={async()=>{
+            try{await navigator.clipboard.writeText(link);setCopyFallback(false);setNotice('Pass link copied.');}
+            catch{setCopyFallback(true);setNotice('Select the pass link to copy it.');}
+          }}><Icon name="copy"/> Copy link</button>}
         </div>
-        <nav className="passShortcuts" aria-label="Profile shortcuts">
+      </div>
+      <section className="memberPanel memberIdentity" aria-labelledby="member-name">
+        <div className="memberRow">
+          <h1 id="member-name">{displayText(name)}</h1>
+          <button ref={editorButton} type="button" onClick={()=>{setEditing(true);setNotice('');}}><Icon name="edit"/> Edit profile</button>
+        </div>
+        <p className="memberCourse">{displayText([google?'':('@'+user),identity.course,identity.interest].filter(Boolean).join(' · '))}</p>
+        {identity.bio && <p className="profileBio">{displayText(identity.bio)}</p>}
+        <small><Icon name="spark"/> Campus pass · {shareable?'Shared':identity.passHidden?'Sharing paused':'Only me'}</small>
+        {copyFallback && shareable && <input aria-label="Pass link" readOnly value={link} onFocus={e=>e.target.select()}/>}
+        {notice && <p role="status">{notice}</p>}
+        <nav className="memberStats" aria-label="Profile shortcuts">
           {summary.map(([label,count,id])=><a key={id} href={'#'+id}><b>{count}</b>{count===1?label.replace(/s$/,''):label}</a>)}
-          <a href="#recover"><Icon name="settings"/>Settings</a>
         </nav>
-      </section>}
-      {error && <p role="alert">{error}</p>}
-      {notice && <p className="profileUpdate" role="status">{notice}</p>}
-      {editing && <section className="profileEditor" aria-label="Edit campus pass">
-        <h1 className="srOnly">Edit campus pass</h1>
-        <div className="editPassNav"><button className="back" type="button" onClick={closeEditor}><Icon name="left"/> Profile</button></div>
-        <ProfileEditor profile={identity} user={user} cancel={closeEditor} onSave={updated=>{
-          setIdentity(current=>({...current,...updated}));setCopyFallback(false);
-          setNotice('Campus pass updated.');closeEditor();
-        }}/>
-      </section>}
-    </>
-    <div className="studentDesk">
-      <CampusDesk data={data} profile={identity}/>
-      <section id="profile-shops" tabIndex={-1}><h2>My businesses</h2>
-        <div className="businessOrders">
-          <a href="/account?view=orders"><Icon name="orders"/> My orders <Icon name="right"/></a>
-          {data.shops.length>0 && <a href="/account?view=orders&tab=received"><Icon name="bag"/> Incoming orders
-            {data.pendingOrders>0 && <span>{data.pendingOrders} pending</span>} <Icon name="right"/>
-          </a>}
-        </div>
-        {data.shops.map(s=><a className="deskRow businessRow" key={s.id} href={'/?shop='+encodeURIComponent(s.id)}>
-          <span>{displayText(s.name)}</span><small>{s.isCoOwner?'Co-owner':'Owner'}</small><Icon/>
-        </a>)}
-        <a className="back" href="/?new=1"><Icon name="plus"/> List a business</a>
-        <CopyUsername user={user}/>
       </section>
-      <SavedListings items={data.saved} onRemove={id=>setData(d=>({...d,saved:d.saved.filter(p=>p._id!==id)}))}/>
-      <section id="profile-groups" tabIndex={-1}><h2>My groups</h2>{data.groups.map(g=><a className="deskRow" key={g.id} href={'/groups?id='+g.id}>{displayText(g.name)} <Icon/></a>)}
-        <a className="back" href="/groups#my-groups">Manage groups <Icon/></a></section>
-      <Security google={google} logout={logout} hasCode={identity.recovery}/>
-      {!editing && <a className="back passReturn" href="#my-pass">Back to campus pass <Icon name="up"/></a>}
+      <MyInterests/>
+    </div>:<section className="profileEditor" aria-label="Edit profile">
+      <h1 className="srOnly">Edit profile</h1>
+      <ProfileEditor profile={identity} user={user} cancel={closeEditor} onSave={updated=>{
+        setIdentity(current=>({...current,...updated}));setCopyFallback(false);
+        setNotice('Campus pass updated.');closeEditor();
+      }}/>
+    </section>}
+    {error && <p role="alert">{error}</p>}
+    <SavedListings items={data.saved} onRemove={id=>setData(d=>({...d,saved:d.saved.filter(p=>p._id!==id)}))}/>
+    <div className="memberSelling">
+      <Businesses shops={shops}/>
+      <Businesses shops={services} services/>
+      <div className="memberOrders">
+        <a href="/account?view=orders"><Icon name="orders"/> My orders</a>
+        {data.shops.length>0 && <a href="/account?view=orders&tab=received"><Icon name="bag"/> Incoming orders
+          {data.pendingOrders>0 && <b>{data.pendingOrders} pending</b>}
+        </a>}
+        <CopyUsername user={user}/>
+      </div>
     </div>
-  </PageCanvas>;
+    {identity.moderator && <details className="memberPanel memberTools">
+      <summary>Moderation <Icon name="chevron"/></summary>
+      <ModerationQueue/>
+    </details>}
+    <Security google={google} logout={logout} hasCode={identity.recovery}/>
+  </div>;
 }

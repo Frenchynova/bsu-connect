@@ -27,13 +27,13 @@ export function PassArt(){
     <Glint x={139} y={17} size={.6}/><Glint x={26} y={84} size={.7}/>
     <g transform="translate(97 78) rotate(9)" stroke="#14496e">
       <path d="M-9-34Q0-52 10-32L17-18 37-16Q55-13 41 1L29 13 32 32Q34 47 20 41L0 32-19 42Q-35 48-32 29L-28 12-42-2Q-54-16-36-17L-17-19Z" stroke="white" strokeWidth="10" fill="white"/>
-      <path d="M-9-34Q0-52 10-32L17-18 37-16Q55-13 41 1L29 13 32 32Q34 47 20 41L0 32-19 42Q-35 48-32 29L-28 12-42-2Q-54-16-36-17L-17-19Z" strokeWidth="3.5" fill="#f5fcff"/>
+      <path d="M-9-34Q0-52 10-32L17-18 37-16Q55-13 41 1L29 13 32 32Q34 47 20 41L0 32-19 42Q-35 48-32 29L-28 12-42-2Q-54-16-36-17L-17-19Z" strokeWidth="3.5" fill="#ffe194"/>
       <Smile x={0} y={6} size={.87}/>
       <g className="capToss"><g transform="rotate(-25)" strokeWidth="3">
         <path d="M-21-42v17q18-6 42 1v-18" fill="#307eb0"/>
         <path d="M-34-43 0-55 34-43 0-33Z" fill="#133f62"/>
         <path d="M0-44 29-37V-24" fill="none" stroke="#64b9ea"/>
-        <path d="M27-25l-2 10h8l-2-10Z" fill="#75cafd"/>
+        <path d="M27-25l-2 10h8l-2-10Z" fill="#ffac71"/>
       </g>
     </g></g>
   </svg>;
@@ -43,7 +43,7 @@ function Palm({x,y,size}){
   return <g transform={`translate(${x} ${y}) scale(${size})`} stroke="#133f62" strokeLinejoin="round" strokeWidth="3">
     <path d="M-22 106Q3 40-4 2H3Q11 65-5 106Z" fill="#f9fdff"/>
     <path d="M-3 24H6M-3 37H5M-5 51H5M-7 65H1M-10 78H0" fill="none"/>
-    <path d="M0 0Q-32-50-61-3Q-32-16 0 0Q-44-5-41 40Q-22 13 0 0Q-23 26-7 51Q11 21 0 0Q38 6 49 28Q48-12 0 0Q28-26 59-16Q33-51 0 0Q11-28-8-50Q-21-29 0 0" fill="#62b6e9"/>
+    <path d="M0 0Q-32-50-61-3Q-32-16 0 0Q-44-5-41 40Q-22 13 0 0Q-23 26-7 51Q11 21 0 0Q38 6 49 28Q48-12 0 0Q28-26 59-16Q33-51 0 0Q11-28-8-50Q-21-29 0 0" fill="#75d7ba"/>
   </g>;
 }
 
@@ -58,8 +58,8 @@ export function CampusCover(){
       <g transform="translate(780 102) rotate(12)" stroke="#153f61" strokeWidth="4" strokeLinecap="round">
         <path className="sunRays" d="M0-56v-10M29-49l5-9M50-28l8-4M55 0h11M-55 0h-11M-50-28l-8-4M-30-48l-5-9" />
         <circle r="47" fill="white" stroke="white" strokeWidth="13"/>
-        <circle r="46" fill="#81cdf9"/>
-        <circle r="39" fill="#fafdff" stroke="none"/>
+        <circle r="46" fill="#ffb16f"/>
+        <circle r="39" fill="#ffdf80" stroke="none"/>
         <Smile x={0} y={-2}/>
       </g>
     </g>
@@ -72,7 +72,7 @@ export function CampusCover(){
     </g>
     <g stroke="#133f62" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
       <path d="M640 122V60" fill="none"/>
-      <path className="campusFlag" d="M641 62Q669 49 692 64V89Q671 74 641 87Z" fill="#2f87bf"/>
+      <path className="campusFlag" d="M641 62Q669 49 692 64V89Q671 74 641 87Z" fill="#ff975b"/>
       <path d="M470 187H810V268H470Z" fill="white"/>
       <path d="M457 175H823V188H457Z" fill="#64b1e2"/>
       {[484,519,554,707,742,777].map(x=><path key={x} transform={'translate('+x+' 0)'} d="M0 266V217a10 10 0 0 1 20 0v49Z" fill="#83c8f3"/>)}

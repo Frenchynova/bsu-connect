@@ -11,7 +11,7 @@ export async function api(path, body, signal) {
     throw new Error('Session expired. Sign in again, then retry.');
   }
   if (!response.ok) throw new Error(result.error || 'Request failed. Try again.');
-  if(body!==undefined && /^(orders|groups|invitations|activity)\//.test(path)){
+  if(body!==undefined && /^orders\//.test(path)){
     window.dispatchEvent(new Event('konnekt-notifications-change'));
   }
   return result;

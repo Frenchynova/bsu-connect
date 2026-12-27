@@ -4,30 +4,13 @@ import Notifications from './Notifications';
 import {displayText} from './displayText';
 
 const links=[
-  ['Shopping','bag','/?section=shopping'],
+  ['Market','bag','/?section=shopping'],
   ['Services','services','/?section=services'],
-  ['Outings','compass','/groups'],
+  ['Interests','heart','/?interest=All'],
 ];
 
 export default function Header({session,login,setup,logout,path,soundCue,soundOn,setSound,motion,setMotion,reduced}){
   const menu=useRef(null);
-  const bar=useRef(null);
-  useEffect(()=>{
-    const header=bar.current;
-    const phone=matchMedia('(max-width: 740px)');
-    let last=window.scrollY;
-    function scroll(){
-      if(!phone.matches)return;
-      const top=Math.max(0,window.scrollY);
-      const delta=top-last;
-      if(top>100 && Math.abs(delta)<12)return;
-      header.toggleAttribute('data-away',top>100 && delta>0 && !menu.current.open);
-      header.toggleAttribute('data-raised',top>10);
-      last=top;
-    }
-    window.addEventListener('scroll',scroll,{passive:true});
-    return ()=>window.removeEventListener('scroll',scroll);
-  },[]);
   const [dark,setDark]=useState(()=>document.documentElement.dataset.theme==='dark');
   const [updated,setUpdated]=useState(null);
   const account=updated || session?.identity;
@@ -41,7 +24,7 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
   useEffect(()=>{
     const theme=dark?'dark':'light';
     document.documentElement.dataset.theme=theme;
-    document.querySelector('meta[name="theme-color"]').content=dark?'#0b2437':'#f9fcff';
+    document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
     document.querySelector('link[rel="icon"]').href='/images/konnekt-'+(dark?'light':'dark')+'.png';
     try{localStorage.setItem('konnekt-theme',theme);}catch{}
   },[dark]);
@@ -57,15 +40,15 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
     return ()=>events.forEach(event=>document.removeEventListener(event,dismiss));
   },[]);
   const params=new URLSearchParams(location.search);
-  const active=path==='/groups'?'Outings':path==='/'?
+  const active=path==='/' && params.has('interest')?'Interests':path==='/'?
     (params.get('section')==='services' || params.get('category')==='Services'?'Services':
-      params.has('section') || params.has('category') || params.has('shop') || params.has('product')?'Shopping':''):'';
+      params.has('section') || params.has('category') || params.has('shop') || params.has('product')?'Market':''):'';
   const label=account?.display || 'Profile';
   function toggle(title,value,set,icon,disabled=false){
     return <button type="button" role="switch" aria-checked={value} disabled={disabled} onClick={()=>set(!value)}>
       <Icon name={icon}/>{title}<i aria-hidden="true"/></button>;
   }
-  return <header className="kHeader" ref={bar}><div className="kBar">
+  return <header className="kHeader" data-setup={setup}><div className="kBar">
     <a className="kHome" href="/" aria-label="Konnekt home"><img src={'/images/konnekt-'+(dark?'light':'dark')+'.png'} alt="Konnekt" fetchPriority="high"/></a>
     {!setup && <nav aria-label="Main navigation">{links.map(([name,icon,href])=>
       <a key={name} href={href} aria-current={active===name?'page':undefined} onClick={()=>soundCue('page')}><Icon name={icon}/>{name}</a>)}</nav>}
@@ -80,10 +63,11 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
         {session?.user && !setup?<><small>{displayText(label)}</small>
           <a href="/account"><Icon name="user"/>Profile</a>
           <a href="/account#saved-finds"><Icon name="bookmark"/>Saved listings</a>
-          <a href="/account#profile-shops"><Icon name="bag"/>My business</a>
+          <a href="/account#profile-shops"><Icon name="bag"/>My businesses</a>
+          <a href="/account#profile-services"><Icon name="services"/>My services</a>
           <a href="/account?view=orders"><Icon name="orders"/>My orders</a>
-          <a href="/groups"><Icon name="compass"/>My outings</a>
-          <a href="/groups?view=inbox"><Icon name="inbox"/>Outings inbox</a>
+          <a href="/account#recover"><Icon name="settings"/>Settings</a>
+
         </>:!login && !setup && <><a href="/login"><Icon name="user"/>Sign in</a>
           <a href="/register"><Icon name="plus"/>Create account</a></>}
         {toggle('Dark mode',dark,setDark,'moon')}

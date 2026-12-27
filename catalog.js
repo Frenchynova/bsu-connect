@@ -60,6 +60,7 @@ function normalize(input) {
   const sellerKey = JSON.stringify(filters);
   return {
     section, terms, category, available, budget, byPrice, featured, productKey, sellerKey,
+    showPicks: section === 'shopping' && !category && !query && !available && budget === null && !byPrice,
     needsItem: available || budget !== null,
     products: input.shelf !== 'sellers',
     sellers: input.shelf !== 'products',
@@ -173,7 +174,7 @@ async function mongoCatalog(db, options) {
       { $unset: 'photo' },
       ...productShop,
       { $match: shopMatch },
-      // On the home page let each shop appear once before another shop's second item.
+      // Sorting before $first gives each featured shop its latest matching listing (MongoDB, n.d.-c).
       ...(options.featured ? [
         { $group: { _id:'$shop', product:{ $first:'$$ROOT' } } },
         { $replaceWith:'$product' }, { $sort:recent },
@@ -213,7 +214,7 @@ async function mongoCatalog(db, options) {
 
   async function readHighlights() {
     const [from, through] = daysForPickup();
-    const [hasShops, stories, pickups] = await Promise.all([
+    const [hasShops, stories, pickups, picks] = await Promise.all([
       sellers.findOne(sectionMatch, { projection: { _id: 1 } }),
       execute(sellers, [
         { $match: { ...sectionMatch, story: /\S/ } },
@@ -228,8 +229,27 @@ async function mongoCatalog(db, options) {
         ...(sectionMatch.category ? [{ $match: { 'seller.category': sectionMatch.category } }] : []),
         { $limit: 6 },
       ]),
+      // Rank available listings by completed units only. Never send order details to the catalogue.
+      options.showPicks ? execute(products, [
+        { $match: { availability: { $nin: ['Sold out', 'Archived'] } } },
+        { $unset: 'photo' },
+        ...productShop,
+        { $lookup: {
+          from: 'orders', localField: '_id', foreignField: 'product', as: 'sales',
+          pipeline: [
+            { $match: { status: 'completed' } },
+            { $group: { _id: null, units: { $sum: '$quantity' } } },
+          ],
+        } },
+        { $set: { units: { $ifNull: [{ $first: '$sales.units' }, 0] } } },
+        { $sort: { units: -1, ...recent } },
+        { $group: { _id: '$seller.category', pick: { $first: '$$ROOT' } } },
+        { $replaceWith: '$pick' },
+        { $sort: { 'seller.category': 1 } },
+        { $limit: 5 },
+      ]) : undefined,
     ]);
-    return { hasShops: Boolean(hasShops), stories, pickups };
+    return { hasShops: Boolean(hasShops), stories, pickups, picks };
   }
 
   const [productResults, sellerResults, highlights] = await Promise.all([
@@ -306,8 +326,27 @@ function demoCatalog(tables, options) {
   const pickups = products.filter(row => row.pickupDate >= from && row.pickupDate <= through)
     .sort((a, b) => a.pickupDate.localeCompare(b.pickupDate) || a._id.localeCompare(b._id))
     .slice(0, 6).map(withSeller);
+  let picks;
+  if (options.showPicks) {
+    const units = new Map();
+    for (const order of tables('orders').values()) {
+      if (order.status === 'completed') units.set(order.product, (units.get(order.product) || 0) + order.quantity);
+    }
+    const allShops = new Map([...tables('listings').values()].map(shop => [shop._id, shop]));
+    const best = new Map();
+    for (const row of tables('products').values()) {
+      const seller = allShops.get(row.shop);
+      if (!seller || availability(row) !== 'Available') continue;
+      const current = best.get(seller.category);
+      const count = units.get(row._id) || 0;
+      if (!current || count > current.units || (count === current.units && compareRecent(row, current) < 0)) {
+        best.set(seller.category, { ...row, seller, units: count });
+      }
+    }
+    picks = [...categories].sort().map(name => best.get(name)).filter(Boolean);
+  }
   return { productResults, sellerResults,
-    highlights: { hasShops: shops.length > 0, stories, pickups } };
+    highlights: { hasShops: shops.length > 0, stories, pickups, picks } };
 }
 
 export async function browseCatalog(db, demoTables, input) {

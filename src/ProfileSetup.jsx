@@ -99,6 +99,7 @@ export function ProfileEditor({profile,user,onSave,cancel,onSkip}){
 
   async function save(fields){
     if(avatar.error || cover.error)throw Error('Choose a supported photo or remove the selection before saving.');
+    if(bio!==profile.bio && bio.length>50)throw Error('Shorten your new bio to 50 characters or keep your previous one.');
     setSkipError('');
     const changes={...fields,sharePass};
     for(const [key,{file}] of [['avatar',avatar],['cover',cover]]){
@@ -141,19 +142,19 @@ export function ProfileEditor({profile,user,onSave,cancel,onSkip}){
         </div>
         <div className="profileFieldPair">
           <Field label="Course" name="course" maxLength={70} required={false} value={course} onChange={event=>setCourse(event.target.value)}/>
-          <Field label="Interest" name="interest" maxLength={60} required={false} value={interest} onChange={event=>setInterest(event.target.value)}/>
+          <Field label="Hobbies" name="interest" maxLength={60} required={false} value={interest} onChange={event=>setInterest(event.target.value)}/>
         </div>
         <div>
           <label htmlFor={fieldId+'-bio'}>Short bio</label>
-          <small id={fieldId+'-bio-help'}>Optional, up to 160 characters.</small>
-          <textarea id={fieldId+'-bio'} aria-describedby={fieldId+'-bio-help'} rows="3" name="bio" maxLength={160} value={bio} onChange={event=>setBio(event.target.value)}/>
+          <small id={fieldId+'-bio-help'}>{bio.length>50?'Your saved bio can stay. Use up to 50 characters for a new one.':bio.length+' / 50 characters'}</small>
+          <textarea id={fieldId+'-bio'} aria-describedby={fieldId+'-bio-help'} rows="2" name="bio" maxLength={50} value={bio} onChange={event=>setBio(event.target.value)}/>
         </div>
         <div className="profileSharing">
           <label htmlFor={fieldId+'-share'}>
             <input id={fieldId+'-share'} type="checkbox" checked={sharePass} onChange={event=>setSharePass(event.target.checked)} aria-describedby={fieldId+'-share-help'}/>
             Share my campus pass
           </label>
-          <small id={fieldId+'-share-help'}>Signed-in students can see your pass, photos and canvas.</small>
+          <small id={fieldId+'-share-help'}>Signed-in students can see your pass and photos. Saved listings and followed interests stay private.</small>
         </div>
       </div>
       {skipError && <p role="alert">{skipError}</p>}
@@ -177,7 +178,7 @@ export default function ProfileSetup({user,finish}){
   return <section className="profileSetup" aria-labelledby="welcome-title">
     <div className="profileSetupIntro">
       <h1 id="welcome-title">Set up your <em>campus pass.</em></h1>
-      <p>Pick a name and photo. You can design your canvas later from your profile.</p>
+      <p>Add a name and photo, then choose who can see your campus pass.</p>
     </div>
     {error && <div role="alert"><p>{error}</p><button type="button" onClick={()=>setAttempt(attempt+1)}>Retry</button></div>}
     {profile?<ProfileEditor profile={profile} user={user} onSave={finish} onSkip={finish}/>:

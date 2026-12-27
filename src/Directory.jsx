@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Trolley,Sketchbook} from './MarketStickers';
+import DirectoryScene from './DirectoryScene';
 import Icon from './Icon';
 
 export const prices={'':'Any price',free:'Free','under-50':'Under AED 50','under-100':'Under AED 100'};
@@ -78,7 +78,7 @@ function Refine({filters,change,services,categories,catalog,error,count}){
   </>;
 }
 
-export function DirectoryHead({services,filters,categories,change,changeSearch,catalog,error,empty,listBusiness}){
+export function DirectoryHead({services,filters,categories,change,changeSearch,catalog,error,empty}){
   const {category,available,price,sort,search}=filters;
   const chips=[
     category!=='All' && ['category',category],
@@ -93,10 +93,9 @@ export function DirectoryHead({services,filters,categories,change,changeSearch,c
     <div className="directoryBanner" data-reveal="">
       <div className="directoryMast">
         <h1 id="seller-index" tabIndex={-1}>
-          <span className="directoryArt">{services?<Sketchbook/>:<Trolley/>}<Icon name="spark"/><Icon name="spark"/></span>
-          {services?'Services':'Shopping'}
+          {services?'Services':'Market'}
         </h1>
-        {!empty && <button type="button" onClick={listBusiness}><Icon name="plus"/>{services?'Offer a service':'List a business'}</button>}
+        <DirectoryScene services={services}/>
       </div>
       {!empty && <div className="directoryTools" role="search" aria-label={services?'Services':'Shopping'}>
         <Search services={services} search={search} changeSearch={changeSearch}/>

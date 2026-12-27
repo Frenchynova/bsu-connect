@@ -1,3 +1,5 @@
+import {InterestPage,interestUrl,tagName} from './Interests';
+import {Picks,SkillLinks} from './Discover';
 import {Loupe} from './MarketStickers';
 import {DirectoryHead,FirstListing,defaults,prices,sorts} from './Directory';
 import {displayText} from './displayText';
@@ -29,14 +31,16 @@ function Cover({ shop }) {
 function readMarketRoute(){
   const params=new URLSearchParams(location.search);
   const section=['shopping','services'].includes(params.get('section'))?params.get('section'):'';
-  const category=params.get('category');
+  const interest=params.get('interest');
+  const category=interest || params.get('category');
   return {
+    interest,
     home:!location.search && !['#seller-index','#market-products','#market-shops','#maker-spotlight'].includes(location.hash),
     shop:params.get('shop'), product:params.get('product'), addBusiness:params.has('new'),
     filters:{
       section,
       search:(params.get('q') || '').slice(0,100),
-      category:section==='services' || (section && category==='Services')?'All':category || defaults.category,
+      category:interest || (section==='services' || (section && category==='Services')?'All':category || defaults.category),
       available:params.get('stock')==='available',
       price:Object.hasOwn(prices,params.get('price'))?params.get('price'):defaults.price,
       sort:Object.hasOwn(sorts,params.get('sort'))?params.get('sort'):defaults.sort,
@@ -200,6 +204,11 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   }
   function address(shopId,productId){
     const params=filterParams(filters);
+    if(route.interest){
+      params.delete('category');
+      params.set('interest',route.interest);
+      if(new URLSearchParams(location.search).get('from')==='profile')params.set('from','profile');
+    }
     if(!params.size && shop)params.set('section',service?'services':'shopping');
     if(shopId)params.set('shop',shopId);
     if(productId)params.set('product',productId);
@@ -257,8 +266,8 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
         window.scrollTo({top:previousLink.current.top,behavior:'instant'});
         const card=target.closest('.findCard') || target;
         const bounds=card.getBoundingClientRect();
-        const minTop=matchMedia('(max-width: 740px)').matches ? document.querySelector('.kHeader')?.offsetHeight || 0 : 0;
-        if(bounds.top<minTop || bounds.bottom>innerHeight)card.scrollIntoView({block:'center',behavior:'instant'});
+        const bottomBar=matchMedia('(max-width: 740px)').matches ? document.querySelector('.kHeader')?.offsetHeight || 0 : 0;
+        if(bounds.top<0 || bounds.bottom>innerHeight-bottomBar)card.scrollIntoView({block:'center',behavior:'instant'});
       }else document.getElementById('seller-index')?.scrollIntoView({block:'start'});
       previousLink.current=null;
     }
@@ -386,6 +395,26 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   const hasSellers=Boolean(catalog?.sellers.items.length);
   const showStories=stories.length>0 && (hasSellers || Boolean(catalog.products.items.length));
   const narrowing=Boolean(search.trim() || filters.price || filters.available || category!=='All');
+  const shopsFirst=!services && !narrowing && !filters.sort;
+  const providers=hasSellers && <section className="providerList" aria-labelledby="market-shops">
+          <div className="directoryHeading">
+            <h2 id="market-shops">{services?'Providers':'Shops'}</h2>
+            {shopsFirst?<a href="#market-products">Products <Icon name="down"/></a>:<a href="#seller-index">Back to search <Icon name="up"/></a>}
+          </div>
+          <div className="providerGrid">{catalog.sellers.items.map(s=>
+            <a {...shopLink(s.id,'seller-'+s.id)} key={s.id} className="providerRow" data-reveal="">
+              <span className="providerPhoto" style={{viewTransitionName:'shop-'+s.id}}><Cover shop={s}/></span>
+              <span>{!services && <small>{s.category}</small>}<strong>{displayText(s.name)}</strong>
+                <span>{displayText(s.description)}</span></span><Icon/>
+            </a>)}</div>
+          {catalog.sellers.next && <LoadMore shelf="sellers" label={services?'providers':'shops'} pagination={pagination} onLoad={()=>loadMore('sellers')}/>}
+        </section>;
+  const grid={
+    bookmarks,shopLink,pagination,
+    openItem:(event,p)=>selectLink(event,p.shop,'listing-'+p._id,p._id),
+    href:p=>address(p.shop,p._id),
+    loadMore:()=>loadMore('products'),
+  };
   return <>
     {error && <p role="alert">{error} <button type="button" onClick={retry}>Retry</button></p>}
     {editor()}
@@ -398,14 +427,14 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
       : <section className="marketEmpty"><Loupe/><h1>Product unavailable</h1><p>This product may have been archived by the seller.</p><a className="marketPrimary" href={shop?address(shop.id):address()+'#seller-index'}>{shop?'Return to shop':'Browse marketplace'} <Icon/></a></section>
     : shop ? <>
       <nav className="shopPath" aria-label="Shop navigation">
-        <button id="shop-back" className="back" onClick={()=>select(null)}><Icon name="left"/>{(filters.section?services:service)?' Services':' Shopping'}</button>
-        <a href="#shop-products">{service?'Services':'Products'} <Icon name="down"/></a>
+        <button id="shop-back" className="back" onClick={()=>select(null)}><Icon name="left"/>{route.interest?tagName(route.interest):(filters.section?services:service)?' Services':' Market'}</button>
+        {owner?<a href="#shop-canvas">Customise shop</a>:<a href="#shop-products">{service?'Services':'Products'} <Icon name="down"/></a>}
         <ShopLink id={shop.id}/>
       </nav>
       <PageCanvas key={shop.id} kind="shop" id={shop.id} editable={owner} title={shop.name}>
         <section className="detail seller shopHero" data-owner={owner}>
           <div className="shopIntro">
-            <small className="shopGlints kLoop"><Icon name="spark"/>{shop.category}<Icon name="spark"/></small>
+            <small className="shopGlints kLoop"><Icon name="spark"/><a href={interestUrl(shop.category)}>{tagName(shop.category)}</a><Icon name="spark"/></small>
             <h1>{displayText(shop.name)}</h1>
             <p>{displayText(shop.description)}</p>
             {owner && <div className="shopActions">
@@ -430,28 +459,19 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
           </div>}
         </React.Fragment>
       </PageCanvas>
-    </> : !isBrowsing ? <section className="marketEmpty"><Loupe/><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : landing ? <MarketCover bookmarks={bookmarks} catalog={catalog} error={error} Cover={Cover} onSceneReady={onSceneReady} soundCue={soundCue}/> :
-      <div className="directory">
+    </> : !isBrowsing ? <section className="marketEmpty"><Loupe/><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : route.interest ?
+      <InterestPage {...grid} category={route.interest} user={user} signIn={signIn} catalog={catalog} failed={Boolean(error)}/>
+    : landing ? <MarketCover bookmarks={bookmarks} catalog={catalog} error={error} Cover={Cover} onSceneReady={onSceneReady} soundCue={soundCue}/> :
+      <div className="directory" data-services={services}>
       {categories && <DirectoryHead services={services} filters={{...filters,category}} categories={categories}
-        change={changeFilters} changeSearch={changeSearch} catalog={catalog} error={error} empty={emptyDirectory} listBusiness={listBusiness}/>}
+        change={changeFilters} changeSearch={changeSearch} catalog={catalog} error={error} empty={emptyDirectory}/>}
       {emptyDirectory ? <FirstListing services={services} listBusiness={listBusiness}/> : categories && <>
-        <Finds bookmarks={bookmarks} page={catalog?.products} failed={Boolean(error)} filters={filters} shopLink={shopLink}
-          openItem={(e,p)=>selectLink(e,p.shop,'listing-'+p._id,p._id)}
-          href={product=>address(product.shop,product._id)} pagination={pagination} loadMore={()=>loadMore('products')}
+        {shopsFirst && providers}
+        {shopsFirst && <Picks items={catalog?.picks}/>}
+        <Finds {...grid} page={catalog?.products} failed={Boolean(error)} filters={filters} shopsFirst={shopsFirst}
           reset={narrowing?()=>applyFiltersAndFocus(defaults):null} hasSellers={hasSellers} spotlight={showStories}/>
-        {hasSellers && <section className="providerList" aria-labelledby="market-shops">
-          <div className="directoryHeading">
-            <h2 id="market-shops">{services?'Providers':'Shops'} <span>{catalog.sellers.items.length}{catalog.sellers.next?'+':''}</span></h2>
-            <a href="#seller-index">Back to search <Icon name="up"/></a>
-          </div>
-          <div className="providerGrid">{catalog.sellers.items.map(s=>
-            <a {...shopLink(s.id,'seller-'+s.id)} key={s.id} className="providerRow" data-reveal="">
-              <span className="providerPhoto" style={{viewTransitionName:'shop-'+s.id}}><Cover shop={s}/></span>
-              <span>{!services && <small>{s.category}</small>}<strong>{displayText(s.name)}</strong>
-                <span>{displayText(s.description)}</span></span><Icon/>
-            </a>)}</div>
-          {catalog.sellers.next && <LoadMore shelf="sellers" label={services?'providers':'shops'} pagination={pagination} onLoad={()=>loadMore('sellers')}/>}
-        </section>}
+        {services && <SkillLinks search={search} change={applyFiltersAndFocus}/>}
+        {!shopsFirst && providers}
       </>}
       {!narrowing && Boolean(catalog?.pickups.length) && <section className="weekStrip"><h2>This week on campus</h2>{catalog.pickups.map(p=>
         <div className="pickupRow" key={p._id}>

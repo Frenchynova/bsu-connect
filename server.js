@@ -13,6 +13,9 @@ import { availability, categories } from './catalog.js';
 import { OAuth2Client } from 'google-auth-library';
 import sharp from 'sharp';
 
+// AI tools generated and revised parts of this server (OpenAI, 2026).
+// See REFERENCES.md for the disclosure and the sources cited in this code.
+// Each password gets its own random 16-byte salt before scrypt (Node.js, n.d.).
 const hashPassword = promisify(scrypt);
 const app = express();
 const demo = process.argv.includes('--demo');
@@ -38,6 +41,7 @@ const newest = (a, b) => (b.created || '').localeCompare(a.created || '');
 const tokenHash = value => createHash('sha256').update(value).digest('hex');
 const sessionDays = 7;
 const cookie = { httpOnly: true, sameSite: 'strict', path: '/', secure: access.secure };
+// Resolve the session before individual routes check shop or group permissions (Express, n.d.).
 app.use('/api', async (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   if(req.method!=='GET' && req.headers.origin){
@@ -106,6 +110,7 @@ app.get('/api/google/start', (req, res) => {
   }));
 });
 app.get('/api/google/callback', async (req, res) => {
+  // Match the browser's state first, then verify the ID token for this client (Google, 2026a).
   const state = /(?:^|;\s*)bsu_oauth=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
   res.clearCookie('bsu_oauth', stateCookie);
   if (!googleEnabled || !state || state !== req.query.state || typeof req.query.code !== 'string') return res.redirect('/login?google=retry');
@@ -263,6 +268,21 @@ app.get('/api/listings/detail', async (req, res) => {
   if(owner) business.pendingOrders = pending;
   privateResponse(res).json({ categories, demo, business, product: visible.find(p=>p._id === productId) || null });
 });
+// Interest tags are private shortcuts, independent of the public bio and campus pass.
+function interestList(account) {
+  return categories.filter(name => account?.followedInterests?.includes(name));
+}
+app.get('/api/interests', (req, res) => {
+  privateResponse(res).json({ categories, following: interestList(req.account) });
+});
+app.post('/api/interests', async (req, res) => {
+  const user = signed(req);
+  const { category, follow } = req.body || {};
+  if (!categories.includes(category) || typeof follow !== 'boolean') fail(400, 'Choose a listed interest.');
+  const profile = await store.followInterest(user, category, follow);
+  privateResponse(res).json({ categories, following: interestList(profile) });
+});
+
 app.get('/api/listings/catalog', async (req, res) => {
   const result = await store.browseCatalog(req.query);
   const sellerCard = row => ({
@@ -279,6 +299,9 @@ app.get('/api/listings/catalog', async (req, res) => {
   if (result.products) payload.products = { ...result.products, items: result.products.items.map(productCard) };
   if (result.hasShops !== undefined) {
     payload.hasShops = result.hasShops;
+    if (result.picks) payload.picks = result.picks.map(p => ({
+      ...productCard(p), bestseller: p.units > 0
+    }));
     payload.stories = result.stories.map(({ _id, name, category, story, cover, coverProduct, latestPhoto }) =>
       ({ id: _id, name, category, story, cover, coverProduct, latestPhoto }));
     // Support tabs opened before the rotating spotlight was deployed.
@@ -434,6 +457,7 @@ app.post(['/api/listings/:id/products','/api/listings/:id/products/:product/edit
     try {
       const image = sharp(bytes, { limitInputPixels: 25000000 });
       if ((await image.metadata()).format !== match[1]) throw Error();
+      // Apply phone orientation before the WebP export drops EXIF metadata (sharp, n.d.).
       fields.photo = (await image.rotate().resize({width:1100,height:1100,fit:'inside',withoutEnlargement:true}).webp({quality:82}).toBuffer()).toString('base64');
     } catch { fail(400,'Choose a readable JPEG, PNG or WebP photo under 25 megapixels.'); }
     fields.hasPhoto = true;
@@ -615,7 +639,7 @@ app.get('/api/desk',async(req,res)=>{
   privateResponse(res).json({
     pendingOrders,
     groups:groups.sort(newest).map(g=>groupInfo(g,user)),
-    shops:own.sort(newest).map(s=>({id:s._id,name:s.name,isCoOwner:s.owner!==user})),
+    shops:own.sort(newest).map(s=>({id:s._id,name:s.name,category:s.category,isCoOwner:s.owner!==user})),
     saved:products.filter(p=>shopNames.has(p.shop)).sort(newest).map(p=>({
       _id:p._id,shop:p.shop,name:p.name,price:p.price,availability:availability(p),
       stockChanged:p.stockChanged,hasPhoto:p.hasPhoto && availability(p)!=='Archived',shopName:shopNames.get(p.shop)
@@ -691,9 +715,10 @@ app.post('/api/groups/join', async (req, res) => {
   res.json(groupInfo(group,user));
 });
 
-function eventLine(kind,text){return {id:randomBytes(12).toString('hex'),kind,text,at:now()};}
-function appendActivity(plan,kind,text){
-  return [...(plan.activity || []),eventLine(kind,text)];
+// Record who made each change. The current organiser may take over someone else's plan.
+function eventLine(actor,kind,text){return {id:randomBytes(12).toString('hex'),actor,kind,text,at:now()};}
+function appendActivity(plan,actor,kind,text){
+  return [...(plan.activity || []),eventLine(actor,kind,text)];
 }
 function eventSummary(group,row,event,id=event.id){
   const groupUrl='/groups?id='+encodeURIComponent(group._id);
@@ -708,11 +733,11 @@ function eventSummary(group,row,event,id=event.id){
 function eventRows(group,row){
   return (row.activity || []).map((event,index)=>eventSummary(group,row,event,event.id || row._id+':'+index));
 }
-const pendingInvites=registerInvitations({
+registerInvitations({
   app,store,signed,field,fail,groupFor,roster,inviteStatus,groupInfo,now,privateResponse,
   passAccounts,visiblePassSummary,canInvite:account=>campusMember(account,access.domain),
 });
-registerNotifications({app,store,signed,fail,privateResponse,now,pendingInvites,eventSummary});
+registerNotifications({app,store,signed,fail,privateResponse,now});
 
 app.get('/api/activity',async(req,res)=>{
   const user=signed(req);
@@ -756,7 +781,7 @@ async function takeOverPlan(group,row,user){
   if(row.owner===user)return;
   if(!canTakeOver(group,row,user,await roster(group)))fail(409,'The organiser is still in this group.');
   const kind=row.pollOpen?'poll-taken-over':'outing-taken-over';
-  const activity=appendActivity(row,kind,'@'+user+' took over '+row.title);
+  const activity=appendActivity(row,user,kind,'@'+user+' took over '+row.title);
   if(!await store.revise('outings',row,{owner:user,activity}))fail(409,'The plan changed. Refresh and retry.');
 }
 app.get('/api/groups/:id', async (req, res) => {
@@ -814,7 +839,7 @@ app.post('/api/groups/:id/polls', async(req,res)=>{
   const poll=await store.add('outings',{
     group:group._id,owner:req.user,title,product:req.body?.product?field(req.body.product,80,'product'):null,
     options:pollOptions(req.body?.options),ballots:[],pollOpen:true,revision:0,
-    activity:[eventLine('poll-opened',title+' opened for voting')],
+    activity:[eventLine(req.user,'poll-opened',title+' opened for voting')],
   });
   res.status(201).json({id:poll._id});
 });
@@ -836,8 +861,8 @@ app.post('/api/groups/:id/polls/:poll/:action', async(req,res)=>{
       changes.options.every((option,i)=>option.place===row.options[i].place && option.time===row.options[i].time)){
       return res.json({ok:true});
     }
-    const activity=action==='close'?appendActivity(row,'poll-closed',row.title+' closed'):
-      appendActivity(row,'poll-rescheduled',row.title+' has new times to vote on');
+    const activity=action==='close'?appendActivity(row,req.user,'poll-closed',row.title+' closed'):
+      appendActivity(row,req.user,'poll-rescheduled',row.title+' has new times to vote on');
     if(!await store.revise('outings',row,{...changes,activity})) {
       fail(409,'The poll changed. Refresh and retry.');
     }
@@ -862,7 +887,7 @@ app.post('/api/groups/:id/polls/:poll/:action', async(req,res)=>{
     const counts=pollTotals({...row,ballots:row.ballots.filter(v=>current.has(v.user))});
     const available=counts.filter((_,i)=>!pollIsExpired(row.options[i],at));
     if (!counts[choice] || counts[choice]!==Math.max(...available)) fail(409,'Confirm a leading future option with at least one vote.');
-    const activity=appendActivity(row,'outing-confirmed',row.title+' confirmed at '+row.options[choice].place);
+    const activity=appendActivity(row,req.user,'outing-confirmed',row.title+' confirmed at '+row.options[choice].place);
     changes={...pollOption(row.options[choice]),pollOpen:false,ballots:[],activity};
   }
   if (!await store.revise('outings',row,changes)) fail(409,'The poll just changed. Refresh and try again.');
@@ -879,7 +904,7 @@ app.post('/api/groups/:id/outings/:outing/cancel',async(req,res)=>{
   if (row.pollOpen) fail(404,'Outing unavailable.');
   if (row.owner!==req.user) fail(403,'Only the organiser can cancel.');
   if(row.cancelled)return res.json({cancelled:true});
-  const activity=appendActivity(row,'outing-cancelled',row.title+' cancelled');
+  const activity=appendActivity(row,req.user,'outing-cancelled',row.title+' cancelled');
   if (!await store.revise('outings',row,{cancelled:true,activity})) fail(409,'Plan changed. Refresh and retry.');
   res.json({cancelled:true});
 });
@@ -918,11 +943,11 @@ app.post(['/api/groups/:id/outings','/api/groups/:id/outings/:outing/edit'], asy
     if (outing.cancelled || outing.pollOpen) fail(409,'This outing cannot be edited.');
     if(Object.entries(fields).every(([key,value])=>(outing[key] || '')===value))return res.json(outing);
     const change=outing.place!==fields.place?' · '+outing.place+' → '+fields.place:'';
-    const activity=appendActivity(outing,'outing-updated',fields.title+' updated by @'+req.user+change);
+    const activity=appendActivity(outing,req.user,'outing-updated',fields.title+' updated by @'+req.user+change);
     if (!await store.revise('outings',outing,{...fields,activity})) fail(409,'Plan changed. Refresh and retry.');
     return res.json({...outing,...fields});
   }
-  const activity=[eventLine('outing-created',fields.title+' planned at '+fields.place)];
+  const activity=[eventLine(req.user,'outing-created',fields.title+' planned at '+fields.place)];
   const outing = await store.add('outings', { group: group._id, owner: req.user, ...fields, activity });
   res.status(201).json(outing);
 });
@@ -1092,13 +1117,13 @@ function canvasSummary(canvas, path) {
   };
 }
 
-async function canvasChanges(body, current) {
+async function canvasChanges(body, current, type) {
   const { color, background, stickers } = body || {};
   // Legacy clients omit these keys. Keep the saved style until the owner changes it.
   const {theme = current?.theme || 'plain', font = current?.font || 'default',
     position = current?.position || 'middle', detailsFirst = current?.detailsFirst ?? false} = body || {};
   if (typeof detailsFirst !== 'boolean' || !['plain','press','studio','night'].includes(theme)
-    || !['default','serif','sans','mono'].includes(font)
+    || (!['default','serif','sans','mono'].includes(font) && !(type==='shop' && font==='young'))
     || !['top','middle','bottom'].includes(position)) {
     fail(400, 'Choose a page style and layout from the editor.');
   }
@@ -1155,7 +1180,7 @@ app.post('/api/canvas/:type/:id', async (req, res) => {
   const revision = req.body?.revision;
   if (!Number.isSafeInteger(revision) || revision < 0) fail(400, 'Reload this canvas before saving.');
   if (revision !== (current?.revision || 0)) fail(409, 'This canvas changed. Reload it before saving again.');
-  const fields = await canvasChanges(req.body, current);
+  const fields = await canvasChanges(req.body, current, req.params.type);
   // Recheck after the upload, before committing background or sticker changes.
   if (req.params.type === 'shop') await managedBusiness(req);
   if (current) {
@@ -1213,7 +1238,7 @@ app.post('/api/profile', async (req, res) => {
   const fields = {};
   if (display !== undefined) fields.display = field(display, 40, 'display name');
   if (interest !== undefined) fields.interest = optionalProfileField(interest, 60, 'interest');
-  if (bio !== undefined) fields.bio = optionalProfileField(bio, 160, 'bio');
+  if (bio !== undefined) fields.bio = optionalProfileField(bio, bio===req.account.bio ? 160 : 50, 'bio');
   if (course !== undefined) fields.course = optionalProfileField(course, 70, 'course');
   if (sharePass !== undefined) {
     if (typeof sharePass !== 'boolean') fail(400, 'Choose whether to share your campus pass.');
@@ -1319,7 +1344,8 @@ app.use('/api', (err, req, res, next) => {
 app.use(compression());
 app.use('/chunks',express.static(fileURLToPath(new URL('./public/chunks/',import.meta.url)),{immutable:true,maxAge:'1y'}));
 app.use(express.static(fileURLToPath(new URL('./public/', import.meta.url))));
-app.get(['/login','/register','/groups','/account','/welcome','/pass','/pass/:handle'], (req, res) => res.sendFile(fileURLToPath(new URL('./public/index.html', import.meta.url))));
+app.get('/groups', (_req, res) => res.redirect('/?section=shopping'));
+app.get(['/login','/register','/account','/welcome','/pass','/pass/:handle'], (req, res) => res.sendFile(fileURLToPath(new URL('./public/index.html', import.meta.url))));
 const server = app.listen(Number(process.env.PORT || 0), process.env.HOST || '127.0.0.1', error => {
   if (error) { console.error(error.message); process.exit(1); }
   const url = 'http://127.0.0.1:' + server.address().port + '/';

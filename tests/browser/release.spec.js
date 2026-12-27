@@ -36,9 +36,9 @@ test('the 320px marketplace keeps browsing available without loading WebGL when 
   await dark.click();
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
-  await page.getByRole('navigation',{name:'Main navigation'}).getByText('Shopping').click();
+  await page.getByRole('navigation',{name:'Main navigation'}).getByText('Market').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
-  await expect(page.getByRole('heading',{name:'Shopping',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Market',exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
   expect(requests.some(url=>url.endsWith('/campus-counter.js'))).toBe(false);
   await checkAccessibility(page,browserName);
@@ -106,30 +106,7 @@ test('a student can upload a cover, share their pass and receive a report',async
   await expect(page.getByRole('status').filter({hasText:'Campus pass reported for review.'})).toBeVisible();
 });
 
-test('marking two inbox pages as read keeps both pages and keyboard focus',async ({page,browserName})=>{
-  await register(page.request,'inbox');
-  await post(page.request,'profile/skip',{});
-  const group=await post(page.request,'groups',{name:'Test print room'},201);
-  const time=new Date(Date.now()+2*86400000).toISOString();
-  for(let i=1;i<=24;i++){
-    await post(page.request,`groups/${group.id}/outings`,{title:`Browser studio visit ${i}`,place:'Print room',time},201);
-  }
-  await page.goto('/groups?view=inbox');
-  const rows=page.locator('.inboxEvents > li');
-  await expect(rows).toHaveCount(20);
-  await page.getByRole('button',{name:'Load older updates'}).click();
-  await expect(rows).toHaveCount(24);
-  const mark=page.getByRole('button',{name:'Mark shown as read'});
-  await mark.focus();
-  await mark.press('Enter');
-  await expect(page.getByRole('status').filter({hasText:'Shown updates marked as read.'})).toBeVisible();
-  await expect(rows).toHaveCount(24);
-  await expect(page.locator('.inboxEvents [data-unread="true"]')).toHaveCount(0);
-  await expect(mark).toBeFocused();
-  await checkAccessibility(page,browserName);
-});
-
-test('phone sign-in, campus pass and outings controls fit and stay usable',async ({page,browserName})=>{
+test('phone sign-in, campus pass and interest controls fit and stay usable',async ({page,browserName})=>{
   await page.setViewportSize({width:320,height:740});
   const checkWidth=async()=>{
     await page.evaluate(()=>document.fonts.ready);
@@ -143,7 +120,6 @@ test('phone sign-in, campus pass and outings controls fit and stay usable',async
 
   await register(page.request,'mobile');
   await post(page.request,'profile',{display:'Lina Jacob',sharePass:true});
-  await post(page.request,'groups',{name:'Weekend outings'},201);
   await page.goto('/account');
   await expect(page.getByRole('heading',{name:'Lina Jacob'})).toBeVisible();
   await checkWidth();
@@ -152,21 +128,12 @@ test('phone sign-in, campus pass and outings controls fit and stay usable',async
   await expect(page.locator('.sharedPassCard')).toBeVisible();
   await checkWidth();
 
-  await page.getByRole('navigation',{name:'Main navigation'}).getByText('Outings').click();
-  const ticket=page.locator('.tripAction');
-  await expect(ticket).toContainText('Pick a date');
-  await page.getByRole('button',{name:'Next ticket'}).click();
-  await expect(ticket).toContainText('Join with a code');
-  await page.getByRole('group',{name:'Outing tickets'}).press('ArrowLeft');
-  await expect(ticket).toContainText('Pick a date');
-  const next=await page.getByRole('button',{name:'Next ticket'}).boundingBox();
-  const map=await page.getByRole('button',{name:'Explore in 3D'}).boundingBox();
-  expect(next.x+next.width<=map.x || next.y+next.height<=map.y).toBe(true);
+  await page.getByRole('navigation',{name:'Main navigation'}).getByText('Interests').click();
+  await page.getByRole('link',{name:'#art',exact:true}).click();
+  await page.getByRole('button',{name:'Add interest'}).click();
+  await expect(page.getByRole('button',{name:'Remove interest'})).toBeVisible();
   await checkWidth();
   await checkAccessibility(page,browserName);
-  await ticket.click();
-  await expect(page).toHaveURL(/#outing-calendar$/);
-  await expect(page.locator('#outing-calendar')).toBeInViewport();
 });
 
 test('service search combines provider and offer, then narrows and resets on a phone',async ({page,baseURL,browserName})=>{

@@ -17,6 +17,25 @@ const hasArt=canvas=>Boolean(canvas?.color || (canvas?.background===undefined?ca
 const isCustomized=canvas=>hasArt(canvas) || (canvas?.font && canvas.font!=='default') || (canvas?.theme && canvas.theme!=='plain');
 const percentage=(value,min=0,max=100)=>Math.round(Math.min(max,Math.max(min,value))*100)/100;
 
+const shopFonts={default:'Modak',young:'Young Serif',sans:'Bricolage'};
+const previousFonts={serif:'Gloock',mono:'Mono'};
+
+function ShopFonts({title,font='default',savedFont,choose}){
+  // Keep the old face available when a seller reopens an earlier design.
+  const fonts={...shopFonts};
+  if(previousFonts[savedFont])fonts[savedFont]=previousFonts[savedFont];
+  return <div className="shopTypes" role="group" aria-label="Heading font">
+    <span>Heading font</span>
+    <span className="shopTypeSample" aria-hidden="true">{displayText(title)}</span>
+    <div className="shopTypeList">
+      {Object.entries(fonts).map(([key,name])=><button key={key} type="button" data-type={key}
+        aria-pressed={font===key} onClick={()=>{if(key!==font)choose(key);}}>
+        <span aria-hidden="true">Aa</span>{name}
+      </button>)}
+    </div>
+  </div>;
+}
+
 // A drag or slider gesture is a single edit. Immutable snapshots share image data.
 function history(state,action){
   const {past,draft,future}=state;
@@ -83,6 +102,7 @@ function CanvasSurface({canvas,edit,selected,onSelect,onMove,help,disabled,title
     onMove(sticker.id,{x:percentage(sticker.x+direction[0]*step),y:percentage(sticker.y+direction[1]*step)});
   }
 
+  // A tap on the canvas can place a selected sticker without a drag gesture (W3C, 2026).
   return <div ref={stage} className="canvasSurface" data-editing={edit||undefined} data-placing={Boolean(edit && selected && !disabled)||undefined}
     style={{backgroundColor:canvas.color||undefined}} aria-hidden={edit?undefined:true}
     onPointerDown={event=>{
@@ -236,7 +256,8 @@ export default function PageCanvas({kind,id,editable=false,title='Konnekt',child
     setSelected(id);
   }
   function applyTemplate(theme){
-    const {color,font,art}=templates[theme];
+    const {color,font:original,art}=templates[theme];
+    const font=kind==='shop'?({press:'young',night:'sans'}[theme] || original):original;
     const keep=draft.stickers.filter(item=>!item.id.startsWith('template-'));
     const pieces=art.slice(0,limit-keep.length).map(([preset,x,y,size,angle])=>({id:'template-'+preset,preset,x,y,size,angle}));
     change({theme,color,font,stickers:[...pieces,...keep]});
@@ -291,10 +312,13 @@ export default function PageCanvas({kind,id,editable=false,title='Konnekt',child
   const position=current?.position || 'middle';
   const editor=editable && Boolean(canvas || error);
   const showArtwork=(draft && !preview) || hasArt(current);
-  const drawing=(editor || showArtwork) && <section key="art" ref={panel} className={'pageCanvas'+(editor?'':' canvasPublic')}
+  const shop=kind==='shop';
+  const tint=shop && current?.color;
+  const drawing=(editor || showArtwork) && <section key="art" id={shop && editor?'shop-canvas':undefined}
+    ref={panel} className={'pageCanvas'+(editor?'':' canvasPublic')}
     onPointerDownCapture={beginGesture} onKeyDownCapture={beginGesture} aria-labelledby={labelId}>
     <div className="canvasHeading">
-      <h2 ref={heading} id={labelId} tabIndex={-1} className={editor?'':'srOnly'}>Canvas
+      <h2 ref={heading} id={labelId} tabIndex={-1} className={editor?'':'srOnly'}>{shop && editor?'Customise shop':'Canvas'}
         {editor && <svg aria-hidden="true" className="canvasFlourish kLoop" viewBox="0 0 115 16" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
           <path d="M3 11Q41 1 96 5Q109 6 88 8L61 12Q79 10 112 11" pathLength="1"/>
         </svg>}
@@ -349,21 +373,22 @@ export default function PageCanvas({kind,id,editable=false,title='Konnekt',child
           <label>Template<select value={draft.theme || 'plain'} onChange={event=>applyTemplate(event.target.value)}>
             {Object.entries(templates).map(([id,{name}])=><option key={id} value={id}>{name}</option>)}
           </select></label>
-          <label>Heading font<select value={draft.font || 'default'} onChange={event=>change({font:event.target.value})}>
+          {!shop && <label>Heading font<select value={draft.font || 'default'} onChange={event=>change({font:event.target.value})}>
             <option value="default">Original</option><option value="serif">Gloock</option>
             <option value="sans">Bricolage</option><option value="mono">Mono</option>
-          </select></label>
+          </select></label>}
           {advanced && <label>Show canvas<select value={position} onChange={event=>place(event.target.value)}>
             <option value="top">At the top</option><option value="middle">{draft.detailsFirst?'After details':'After intro'}</option>
             {(sections.length>0 || position==='bottom') && <option value="bottom">At the end</option>}
           </select></label>}
         </div>
+        {shop && <ShopFonts title={title} font={draft.font} savedFont={canvas.font} choose={font=>change({font})}/>}
         {advanced && sections.length>0 && <label className="canvasOrder"><input type="checkbox" checked={!!draft.detailsFirst}
           onChange={event=>change({detailsFirst:event.target.checked})}/>
           {kind==='shop'?'Show products before the shop intro':'Show details before the campus pass'}</label>}
         <div className="canvasToolGrid">
           <div className="canvasToolSet" role="group" aria-label="Canvas background">
-            <label className="canvasColor" style={{'--swatch':draft.color || '#c0e3f7'}}>Background <input type="color" value={draft.color || '#c0e3f7'}
+            <label className="canvasColor" style={{'--swatch':draft.color || '#c0e3f7'}}>{shop?'Shop tint & background':'Background'} <input type="color" value={draft.color || '#c0e3f7'}
               onChange={event=>change({color:event.target.value},true)}/></label>
             <Upload label="Upload background" onChange={file=>chooseImage(file,true)}/>
             {(draft.color || draft.background || (draft.background===undefined && draft.backgroundUrl)) && <button type="button" className="back"
@@ -396,5 +421,6 @@ export default function PageCanvas({kind,id,editable=false,title='Konnekt',child
   ];
   if(current?.detailsFirst)content.reverse();
   content.splice({top:0,middle:1,bottom:2}[position],0,drawing);
-  return <div className="canvasPage" data-theme={current?.theme} data-font={current?.font}>{content}</div>;
+  return <div className="canvasPage" data-theme={current?.theme} data-font={current?.font}
+    data-kind={kind} data-tinted={tint?true:undefined} style={tint?{'--shop-tint':tint}:undefined}>{content}</div>;
 }

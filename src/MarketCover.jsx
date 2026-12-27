@@ -1,3 +1,4 @@
+import {interestUrl, tagName} from "./Interests";
 import {Sketchbook,Trolley} from './MarketStickers';
 import React,{useEffect,useRef,useState} from 'react';
 import {Bag,Camera,Sky,Wave} from './KonnektArt';
@@ -31,13 +32,13 @@ function Welcome({ready,play}){
         </g>
         <path d="M342 56l7-16m6 24 14-9M31 148l-13 4m19 8-9 10" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round"/>
       </svg>
-      <a className="kSticker kBag" href="/?section=shopping" aria-label="Browse shopping" onClick={()=>play('page')}><Bag/></a>
+      <a className="kSticker kBag" href="/?section=shopping" aria-label="Browse market" onClick={()=>play('page')}><Bag/></a>
       <div className="kIntro">
         <div className="kCampus"><Icon name="spark"/>Bath Spa University · RAK<Icon name="spark"/></div>
-        <h1 id="campus-title">Campus life,<br/><span>connected.</span></h1>
+        <h1 id="campus-title">Campus life,<br/><span>Konnekted.</span></h1>
         <a className="kExplore" href="#featured" onClick={()=>play('select')}>Explore listings <Icon name="down"/></a>
       </div>
-      <a className="kSticker kCamera" href="/groups" aria-label="Explore outings" onClick={()=>play('page')}><Camera/></a>
+      <a className="kSticker kCamera" href="/?section=services" aria-label="Explore services" onClick={()=>play('page')}><Camera/></a>
     </div>
     <Wave/>
   </section>;
@@ -67,16 +68,19 @@ export default function MarketCover({bookmarks,catalog,error,Cover,onSceneReady,
   function choose(value){soundCue('select');setTopic(value);setResult(null);}
   return <div className="kLanding">
     <Welcome ready={onSceneReady} play={soundCue}/>
+    <div className="campusRibbon kLoop" aria-hidden="true"><div>{[0,1].map(n=><span key={n}>{Array.from({length:12},(_,i)=><b key={i}>Stay Konnekted <Icon name="spark"/></b>)}</span>)}</div></div>
+    {catalog?.stories?.length>0 && <Spotlight weekly key={catalog.stories.map(s=>s.id).join(',')} stories={catalog.stories} Cover={Cover} shopLink={shopLink}/>}
     <section id="featured" aria-labelledby="k-spotlight" tabIndex={-1}>
-      <h2 id="k-spotlight"><Icon name="spark"/>Featured spotlight<Icon name="spark"/></h2>
+      <h2 id="k-spotlight"><Icon name="spark"/>Daily Spotlight<Icon name="spark"/></h2>
       <div className="kTopics" role="group" aria-label="Featured listings">
         {topics.map(([name,value])=><button key={name} onClick={()=>{if(topic!==value)choose(value);}} aria-pressed={topic===value}>{name}</button>)}
-        <label data-current={Boolean(custom)}><span>{custom?topic:'Category'}</span><Icon name="chevron"/>
+        <label data-current={Boolean(custom)}><span>{custom?topic:'Interests'}</span><Icon name="chevron"/>
           <select aria-label="Browse category" value={topic} onChange={e=>choose(e.target.value)}>
             <option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}
           </select>
         </label>
       </div>
+      {topic && <a className="followTopic" href={interestUrl(topic)}>Explore {tagName(topic)} <Icon name="right"/></a>}
       {issue?topic && <p role="alert">{issue} <button onClick={()=>{setResult(null);retry(n=>n+1);}}>Retry</button></p>:
         !items?<p className="kWait" role="status">Loading listings…</p>:
         items.length?<ListingGrid key={topic} featured items={items} bookmarks={bookmarks}
@@ -87,13 +91,13 @@ export default function MarketCover({bookmarks,catalog,error,Cover,onSceneReady,
           <>{topic==='Services'?<Sketchbook/>:<Trolley/>}<h3>{topic==='Services'?'Be the first to offer a service.':'Be the first to set up shop.'}</h3>
           <a href={allLink(topic)+'&new=1'}>{topic==='Services'?'Offer a service':'List a business'} <Icon/></a></>}
         </div>}
-      {Boolean(items?.length) && <a className="kMore" href={allLink(topic)}>{topic==='Services'?'Browse all services':topic?'More in '+topic:'Browse all shops'} <Icon name="right"/></a>}
+      {Boolean(items?.length) && <a className="kMore" href={allLink(topic)}>{topic==='Services'?'Browse all services':topic?'More in '+topic:'Explore shops'} <Icon name="right"/></a>}
     </section>
-    {catalog?.stories?.length>0 && <Spotlight key={catalog.stories.map(s=>s.id).join(',')} stories={catalog.stories} Cover={Cover} shopLink={shopLink}/>}
+
     <footer className="kFoot kLoop"><a className="kHome" href="/" aria-label="Back to Konnekt home"><span className="kWord"/><svg viewBox="0 0 90 14" fill="none" aria-hidden="true"><path d="M4 9Q43 0 86 5L30 11" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/></svg></a>
       <a href="/?section=shopping&new=1">List a business <Icon/></a>
       <a href="/?section=services&new=1">Offer a service <Icon/></a>
-      <a href="/groups">Plan an outing <Icon/></a>
+      <a href="/?interest=All">Explore interests <Icon/></a>
     </footer>
   </div>;
 }

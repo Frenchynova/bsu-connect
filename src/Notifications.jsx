@@ -5,14 +5,6 @@ import {displayText} from './displayText';
 import Icon from './Icon';
 import {MailFlight} from './MailFlight';
 
-const tabs={all:'All',orders:'Orders',invites:'Invites',outings:'Outings'};
-const icons={orders:'orders',invites:'inbox',outings:'calendar'};
-const empty={
-  all:['All quiet for now','Orders, group invites and plan changes will appear here.'],
-  orders:['No order news','New requests and order decisions will appear here.'],
-  invites:['No open invites','Invitations sent to your username will appear here.'],
-  outings:['No plan updates','You’ll see new plans, polls and changes from your groups here.'],
-};
 const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Dubai'});
 function age(at,now){
   const minutes=Math.floor((Date.parse(now)-Date.parse(at))/60000);
@@ -39,7 +31,6 @@ function BellSticker(){
 
 export default function Notifications({user,soundCue}){
   const [open,setOpen]=useState(false);
-  const [type,setType]=useState('all');
   const [page,setPage]=useState(null);
   const [total,setTotal]=useState(0);
   const [loading,setLoading]=useState(false);
@@ -63,21 +54,17 @@ export default function Notifications({user,soundCue}){
     request.current=controller;
     if(!quiet)setLoading(true);
     const summary=!open || (quiet && (expanded.current || list.current?.scrollTop>0));
-    const query=new URLSearchParams(summary?{summary:'1'}:{type});
+    const query=new URLSearchParams({type:'orders'});
+    if(summary)query.set('summary','1');
     if(before)query.set('before',before);
     try{
       const next=await api('notifications?'+query,undefined,signal);
       if(signal.aborted)return;
       if(next.user!==user){location.reload();return;}
       const old=last.current;
-      if(old){
-        if(next.counts.invites!==old.counts.invites)window.dispatchEvent(new Event('konnekt-invites-updated'));
-        if(Object.keys(next.counts).some(key=>next.counts[key]>old.counts[key]) ||
-          (next.latest && next.latest>old.asOf))soundCue('notification');
-      }
-      last.current={counts:next.counts,asOf:next.asOf};
+      if(old && (next.unreadCount>old.unreadCount || next.latest>old.asOf))soundCue('notification');
+      last.current={unreadCount:next.unreadCount,asOf:next.asOf};
       setTotal(next.unreadCount);
-      window.dispatchEvent(new CustomEvent('konnekt-unread',{detail:next.counts}));
       setError('');
       if(summary)return;
       if(before){
@@ -90,7 +77,7 @@ export default function Notifications({user,soundCue}){
     }catch(e){
       if(!signal.aborted)setError(e.message);
     }finally{if(!signal.aborted)setLoading(false);}
-  },[open,type,user,soundCue]);
+  },[open,user,soundCue]);
 
   useEffect(()=>{
     setPage(null);
@@ -100,7 +87,7 @@ export default function Notifications({user,soundCue}){
     const change=()=>{clearTimeout(refreshTimer);refreshTimer=setTimeout(refresh,180);};
     const resume=event=>{if(event.persisted)refresh();};
     load();
-    // Do not jump a student back to the top while they are reading older items.
+    // Dispose of the previous timer and pending fetch when the sheet changes mode (React, n.d.).
     const timer=setInterval(refresh,35000);
     document.addEventListener('visibilitychange',refresh);
     window.addEventListener('pageshow',resume);
@@ -117,7 +104,7 @@ export default function Notifications({user,soundCue}){
   },[load]);
 
   function close(){
-    setOpen(false);setPage(null);setType('all');setError('');
+    setOpen(false);setPage(null);setError('');
   }
   async function mark(row){
     if(saving)return;
@@ -131,7 +118,6 @@ export default function Notifications({user,soundCue}){
       setPage(current=>current && {...current,events:current.events.map(e=>matched(e)?{...e,read:true}:e)});
       const count=result.through?0:Math.max(0,total-result.readIds.length);
       setTotal(count);
-      window.dispatchEvent(new CustomEvent('konnekt-notifications-read',{detail:result}));
       window.dispatchEvent(new Event('konnekt-notifications-change'));
     }catch(e){setError(e.message);}
     finally{setSaving(false);setLoading(false);}
@@ -159,12 +145,8 @@ export default function Notifications({user,soundCue}){
       onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}>
       <div className="noticeBody">
         <div className="noticeHeader">
-          <BellSticker/><h2 id="notice-title">Notifications</h2>
+          <BellSticker/><h2 id="notice-title">Order updates</h2>
           <button type="button" aria-label="Close notifications" onClick={close}><Icon name="close"/></button>
-        </div>
-        <div className="noticeTabs" role="group" aria-label="Filter notifications">
-          {Object.entries(tabs).map(([key,label])=><button type="button" key={key} aria-pressed={type===key}
-            onClick={()=>{if(type!==key){setPage(null);setType(key);}}}>{label}</button>)}
         </div>
         <div className="noticeTools">
           <span role="status">{!page && loading?'Checking…':total?total+' unread':'All caught up'}</span>
@@ -172,16 +154,16 @@ export default function Notifications({user,soundCue}){
           <button type="button" aria-label="Refresh notifications" disabled={saving || loading}
             onClick={()=>{list.current.scrollTop=0;load();}}><Icon name="refresh"/></button>
         </div>
-        <div className="noticeScroll" key={type} ref={list}>
+        <div className="noticeScroll" ref={list}>
           {error && <p role="alert">{error}</p>}
           {page && !page.events.length && !error && <div className="noticeEmpty">
-            <MailFlight/><h3>{empty[type][0]}</h3><p>{empty[type][1]}</p>
+            <MailFlight/><h3>No updates yet</h3><p>New requests and order decisions will appear here.</p>
           </div>}
           {page?.events.map(row=><article key={row.id} className="noticeItem" data-unread={!row.read}>
             <a href={row.href} onClick={e=>follow(e,row)}>
-              <i aria-hidden="true"><Icon name={icons[row.type]}/></i>
+              <i aria-hidden="true"><Icon name="orders"/></i>
               <span>
-                <small>{displayText(row.title)}<span className="srOnly"> · {tabs[row.type]}{!row.read?' · Unread':''}</span></small>
+                <small>{displayText(row.title)}{!row.read && <span className="srOnly"> · Unread</span>}</small>
                 <strong>{displayText(row.text)}</strong>
               </span>
               <time dateTime={row.at} title={new Date(row.at).toLocaleString()}>{age(row.at,page.asOf)}</time>
@@ -192,6 +174,7 @@ export default function Notifications({user,soundCue}){
           {page?.nextCursor && <button className="noticeMore" type="button" disabled={loading || saving}
             onClick={()=>load(page.nextCursor)}>{loading?'Loading…':'Older notifications'}</button>}
         </div>
+        <a className="noticeOrders" href="/account?view=orders">View my orders <Icon name="right"/></a>
       </div>
     </dialog>,document.body)}
   </>;

@@ -13,7 +13,7 @@ function outingEvents(match) {
     { $project: { group: 1, pollOpen: 1, activity: 1 } },
     { $unwind: { path: '$activity', includeArrayIndex: 'eventIndex' } },
     { $project: {
-      group: 1, pollOpen: 1, at: '$activity.at', kind: '$activity.kind', text: '$activity.text',
+      group: 1, pollOpen: 1, actor: '$activity.actor', at: '$activity.at', kind: '$activity.kind', text: '$activity.text',
       id: { $cond: [
         { $ne: [{ $ifNull: ['$activity.id', ''] }, ''] },
         '$activity.id',
@@ -43,7 +43,7 @@ export function inboxStore(db, table) {
   }
 
   function demoRead(event, user, seen) {
-    return event.at <= seen || table('activityReads').has(receiptId(user, event.id));
+    return event.actor === user || event.at <= seen || table('activityReads').has(receiptId(user, event.id));
   }
 
   async function selectedEvents(groupIds, ids) {
@@ -65,7 +65,7 @@ export function inboxStore(db, table) {
     if (!outings) return demoEvents(groupIds).filter(event => !demoRead(event, user, seen)).length;
     const [total] = await outings.aggregate([
       ...outingEvents({ group: { $in: groupIds }, 'activity.at': { $gt: seen } }),
-      { $match: { at: { $gt: seen } } },
+      { $match: { at: { $gt: seen }, actor: { $ne: user } } },
       ...eventReceipts(user),
       { $match: { 'receipts.0': { $exists: false } } },
       { $count: 'unreadCount' },
@@ -115,6 +115,7 @@ export function inboxStore(db, table) {
           { $limit: limit },
           ...eventReceipts(user),
           { $set: { read: { $or: [
+            { $eq: ['$actor', user] },
             { $lte: ['$at', seen] },
             { $gt: [{ $size: '$receipts' }, 0] },
           ] } } },
