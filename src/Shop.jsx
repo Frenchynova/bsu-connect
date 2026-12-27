@@ -1,3 +1,4 @@
+import {InstantPrint,Loupe,Sketchbook,Trolley} from './MarketStickers';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {displayText} from './displayText';
 import Icon from './Icon';
@@ -103,7 +104,7 @@ export function ShopShelf({products,shop,owner,address,tools,save,busy,add,back}
         return <article key={p._id} id={'item-'+p._id} tabIndex={-1} data-archived={p.availability==='Archived'}>
           <a href={href} className="itemPhoto" tabIndex={-1} aria-label={'View '+p.name}>
             {p.hasPhoto?<img src={'/api/products/'+p._id+'/image'+(p.revision?'?v='+p.revision:'')} alt={p.alt} loading="lazy"/>:
-              <span className="itemInitial" aria-hidden="true">{Array.from(displayText(p.name,'Item').trim())[0]}</span>}
+              <InstantPrint name={displayText(p.name,'Item')}/>}
           </a>
           <div className="itemInfo">
             {featured && <small><Icon name="spark"/> Featured</small>}
@@ -120,9 +121,11 @@ export function ShopShelf({products,shop,owner,address,tools,save,busy,add,back}
         </article>;
       })}
     </div>:products.length?<div className="marketEmpty marketEmptyCompact">
+      <Loupe/>
       <p role="status">No matching {term}s.</p>
       <button type="button" className="plain" onClick={()=>{setSearch('');setStatus('');}}>Clear filters</button>
     </div>:<div className="marketEmpty">
+      {service?<Sketchbook/>:<Trolley/>}
       <h3>{owner?'Your shelf is ready':'No '+term+'s listed yet'}</h3>
       {owner?<button className="marketPrimary" type="button" onClick={add}>Add your first {term}</button>
         :<button type="button" className="plain" onClick={back}>Return to marketplace <Icon/></button>}

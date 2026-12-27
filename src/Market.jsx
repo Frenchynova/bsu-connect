@@ -1,3 +1,4 @@
+import {Loupe} from './MarketStickers';
 import {DirectoryHead,FirstListing,defaults,prices,sorts} from './Directory';
 import {displayText} from './displayText';
 import Icon from './Icon';
@@ -394,7 +395,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     : requested ? detail
       ? <ProductPage p={detail} shop={shop} user={user} signIn={signIn} reload={loadDetail} onReturn={returnToGrid} marketHref={address()+'#seller-index'} shopHref={address(shop.id)}
           tools={productTools(detail,true)}/>
-      : <section className="marketEmpty"><h1>Product unavailable</h1><p>This product may have been archived by the seller.</p><a className="marketPrimary" href={shop?address(shop.id):address()+'#seller-index'}>{shop?'Return to shop':'Browse marketplace'} <Icon/></a></section>
+      : <section className="marketEmpty"><Loupe/><h1>Product unavailable</h1><p>This product may have been archived by the seller.</p><a className="marketPrimary" href={shop?address(shop.id):address()+'#seller-index'}>{shop?'Return to shop':'Browse marketplace'} <Icon/></a></section>
     : shop ? <>
       <nav className="shopPath" aria-label="Shop navigation">
         <button id="shop-back" className="back" onClick={()=>select(null)}><Icon name="left"/>{(filters.section?services:service)?' Services':' Shopping'}</button>
@@ -404,7 +405,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
       <PageCanvas key={shop.id} kind="shop" id={shop.id} editable={owner} title={shop.name}>
         <section className="detail seller shopHero" data-owner={owner}>
           <div className="shopIntro">
-            <small><Icon name="spark"/>{shop.category}<Icon name="spark"/></small>
+            <small className="shopGlints kLoop"><Icon name="spark"/>{shop.category}<Icon name="spark"/></small>
             <h1>{displayText(shop.name)}</h1>
             <p>{displayText(shop.description)}</p>
             {owner && <div className="shopActions">
@@ -429,7 +430,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
           </div>}
         </React.Fragment>
       </PageCanvas>
-    </> : !isBrowsing ? <section className="marketEmpty"><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : landing ? <MarketCover bookmarks={bookmarks} catalog={catalog} error={error} Cover={Cover} onSceneReady={onSceneReady} soundCue={soundCue}/> :
+    </> : !isBrowsing ? <section className="marketEmpty"><Loupe/><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : landing ? <MarketCover bookmarks={bookmarks} catalog={catalog} error={error} Cover={Cover} onSceneReady={onSceneReady} soundCue={soundCue}/> :
       <div className="directory">
       {categories && <DirectoryHead services={services} filters={{...filters,category}} categories={categories}
         change={changeFilters} changeSearch={changeSearch} catalog={catalog} error={error} empty={emptyDirectory} listBusiness={listBusiness}/>}

@@ -1,3 +1,4 @@
+import {InstantPrint,Loupe,Tag,Sketchbook} from './MarketStickers';
 import {displayText} from './displayText';
 import Icon from './Icon';
 import ListingGrid from './ListingGrid';
@@ -8,7 +9,7 @@ import {ProductPhoto} from './Interactions';
 export const productUrl=p=>'/?shop='+encodeURIComponent(p.shop)+'&product='+encodeURIComponent(p._id);
 
 function MissingPhoto({name}) {
-  return <div className="missingPhoto"><span aria-hidden="true">{Array.from(displayText(name,'Item').trim())[0]}</span><small>No photo provided</small></div>;
+  return <div className="missingPhoto"><InstantPrint name={displayText(name,'Item')}/><small>No photo provided</small></div>;
 }
 export function ProductPage({p,shop,user,signIn,reload,onReturn,marketHref,shopHref,tools}){
   const [mode,setMode]=useState(''),[groups,setGroups]=useState([]),[message,setMessage]=useState('');
@@ -82,7 +83,7 @@ export function ProductPage({p,shop,user,signIn,reload,onReturn,marketHref,shopH
     <section className="productSpread" data-owner={owner}>
       <div ref={visual} className="productVisual">{p.hasPhoto?<ProductPhoto product={p}/>:<MissingPhoto name={p.name}/>}</div>
       <div className="productDetails">
-        <small className="productCategory"><Icon name="spark"/>{shop.category}{shop.coverProduct===p._id?' · Featured':''}</small>
+        <small className="productCategory"><Icon name="spark"/>{shop.category}{shop.coverProduct===p._id?' · Featured':''}{service?<Sketchbook/>:<Tag/>}</small>
         <h1>{displayText(p.name)}</h1>
         <p className="productFacts"><strong>{displayText(p.price)}</strong><span className="marketStock" data-stock={p.availability || 'Available'}>{p.availability || 'Available'}</span></p>
         <p>{displayText(p.description)}</p>
@@ -148,7 +149,7 @@ export function Finds({bookmarks,openItem,page,failed,filters,href,shopLink,pagi
     {page ? page.items.length ? <ListingGrid openItem={openItem} items={page.items} href={href} bookmarks={bookmarks}
       shopLink={product=>shopLink(product.shop,'maker-'+product._id)}/>:
       <div className="directoryEmpty">
-        <Icon name="search"/>
+        <Loupe/>
         <h3>{reset?'No '+label.toLowerCase()+' match your search.':'No '+label.toLowerCase()+' listed yet.'}</h3>
         {hasSellers && <p>{services?'Browse the providers below.':'Browse the shops below.'}</p>}
         {reset && <button type="button" onClick={reset}>Show all {label.toLowerCase()}</button>}

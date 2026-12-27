@@ -1,3 +1,4 @@
+import {InstantPrint} from './MarketStickers';
 import React,{useEffect,useRef,useState} from 'react';
 import {api} from './ui';
 import {displayText} from './displayText';
@@ -78,7 +79,7 @@ export default function ListingGrid({items,href,shopLink,openItem,bookmarks,feat
         <div className="listingMedia">
           <div className="findPhoto">
             {item.hasPhoto?<img src={'/api/products/'+id+'/image'} alt={item.alt || ''} loading={!featured && i<2?'eager':'lazy'}/>
-              :<span className="directoryInitial" aria-hidden="true">{Array.from(name)[0]}</span>}
+              :<span className="directoryInitial" aria-hidden="true"><InstantPrint name={name}/></span>}
             {item.availability!=='Available' && <span className="marketStock">{item.availability}</span>}
           </div>
           {bookmarks && <button type="button" className="quickSave" aria-label={label} title={label}

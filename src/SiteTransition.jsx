@@ -25,12 +25,13 @@ export function RouteLoading({label='Opening this page…'}){
 }
 
 const entrance='[data-reveal],.profileCover,.profilePreview,.productSpread,.canvasStage,.inboxEvents>li';
-const artwork='.kHero,#k-spotlight,.tripIntro,.accessStudio,.campusScene,.directoryArt,.ideaSketch,.kRoad,.kReceipt,.kAwning,.inboxLetter,.productCategory';
+const artwork='.kLoop,.kHero,#k-spotlight,.tripIntro,.accessStudio,.campusScene,.directoryArt,.ideaSketch,.kRoad,.kReceipt,.kAwning,.inboxLetter,.productCategory';
 
 export function useReveals(enabled){
   useEffect(()=>{
     if(!enabled || !('IntersectionObserver' in window))return;
-    const main=document.querySelector('main');
+    // Notification and order sheets can render outside the page via a portal.
+    const scope=document.body;
     const root=document.documentElement;
     const visibility=()=>root.toggleAttribute('data-sleep',document.hidden);
     visibility();
@@ -54,19 +55,19 @@ export function useReveals(enabled){
     }
     function add(node){view.observe(node);}
     function remove(node){view.unobserve(node);node.removeAttribute('data-in-view');}
-    watch(main,add);
+    watch(scope,add);
     const changes=new MutationObserver(records=>{
       for(const record of records){
         record.removedNodes.forEach(n=>watch(n,remove));
         record.addedNodes.forEach(n=>watch(n,add));
       }
     });
-    changes.observe(main,{childList:true,subtree:true});
+    changes.observe(scope,{childList:true,subtree:true});
     return ()=>{
       changes.disconnect();view.disconnect();
       document.removeEventListener('visibilitychange',visibility);
       root.removeAttribute('data-sleep');
-      main.querySelectorAll('[data-in-view]').forEach(remove);
+      scope.querySelectorAll('[data-in-view]').forEach(remove);
     };
   },[enabled]);
 }

@@ -1,5 +1,6 @@
 import {displayText} from './displayText';
 import Icon from './Icon';
+import {MailFlight} from './MailFlight';
 import DirectInvites from './DirectInvites';
 import React, {useEffect, useState} from 'react';
 import {api, CopyUsername, Field, Form} from './ui';
@@ -60,7 +61,7 @@ function InviteInbox({initialCode, visitId, signIn, user}) {
   }
 
   if (!user) {
-    return <div className="inboxEmpty"><h2>Sign in for invites</h2>
+    return <div className="inboxEmpty"><MailFlight/><h2>Sign in for invites</h2>
       <button onClick={() => signIn(location.pathname+location.search+location.hash)}>Sign in</button>
     </div>;
   }
@@ -163,7 +164,7 @@ function PlanUpdates({user, signIn}) {
     }
   }
 
-  if (!user) return <div className="inboxEmpty"><h2>Sign in for updates</h2>
+  if (!user) return <div className="inboxEmpty"><MailFlight/><h2>Sign in for updates</h2>
     <button onClick={() => signIn(location.pathname+location.search)}>Sign in</button>
   </div>;
 
@@ -184,7 +185,7 @@ function PlanUpdates({user, signIn}) {
         <time dateTime={event.at}>{updateDate.format(new Date(event.at))} GST</time>
       </li>)}
     </ol>}
-    {page && !page.events.length && <div className="inboxEmpty"><h2>No updates yet</h2>
+    {page && !page.events.length && <div className="inboxEmpty"><MailFlight/><h2>No updates yet</h2>
       <a className="plain" href={groupsHref()}>My groups <Icon/></a>
     </div>}
     {page?.nextCursor && <button className="plain inboxMore" disabled={Boolean(pending)} onClick={() => refresh(true)}>Load older updates</button>}

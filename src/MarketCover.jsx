@@ -1,3 +1,4 @@
+import {Sketchbook,Trolley} from './MarketStickers';
 import React,{useEffect,useRef,useState} from 'react';
 import {Bag,Camera,Sky,Wave} from './KonnektArt';
 import {displayText} from './displayText';
@@ -83,13 +84,13 @@ export default function MarketCover({bookmarks,catalog,error,Cover,onSceneReady,
           shopLink={item=>({href:featuredShop(item)})}/>:
         <div className="kEmpty" role="status">
           {data.sellers.items.length?<><h3>Explore the shops</h3>{data.sellers.items.slice(0,6).map(s=><a key={s.id} {...shopLink(s.id)}>{displayText(s.name)} <Icon/></a>)}</>:
-          <><h3>{topic==='Services'?'Be the first to offer a service.':'Be the first to set up shop.'}</h3>
+          <>{topic==='Services'?<Sketchbook/>:<Trolley/>}<h3>{topic==='Services'?'Be the first to offer a service.':'Be the first to set up shop.'}</h3>
           <a href={allLink(topic)+'&new=1'}>{topic==='Services'?'Offer a service':'List a business'} <Icon/></a></>}
         </div>}
       {Boolean(items?.length) && <a className="kMore" href={allLink(topic)}>{topic==='Services'?'Browse all services':topic?'More in '+topic:'Browse all shops'} <Icon name="right"/></a>}
     </section>
     {catalog?.stories?.length>0 && <Spotlight key={catalog.stories.map(s=>s.id).join(',')} stories={catalog.stories} Cover={Cover} shopLink={shopLink}/>}
-    <footer className="kFoot"><a className="kHome" href="/" aria-label="Back to Konnekt home"><span className="kWord"/></a>
+    <footer className="kFoot kLoop"><a className="kHome" href="/" aria-label="Back to Konnekt home"><span className="kWord"/><svg viewBox="0 0 90 14" fill="none" aria-hidden="true"><path d="M4 9Q43 0 86 5L30 11" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/></svg></a>
       <a href="/?section=shopping&new=1">List a business <Icon/></a>
       <a href="/?section=services&new=1">Offer a service <Icon/></a>
       <a href="/groups">Plan an outing <Icon/></a>

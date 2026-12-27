@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom';
 import {api} from './ui';
 import {displayText} from './displayText';
 import Icon from './Icon';
+import {MailFlight} from './MailFlight';
 
 const tabs={all:'All',orders:'Orders',invites:'Invites',outings:'Outings'};
 const icons={orders:'orders',invites:'inbox',outings:'calendar'};
@@ -21,7 +22,7 @@ function age(at,now){
 }
 
 function BellSticker(){
-  return <svg className="bellSticker" viewBox="0 0 92 82" fill="none" aria-hidden="true"
+  return <svg className="bellSticker kLoop" viewBox="0 0 92 82" fill="none" aria-hidden="true"
     stroke="#164970" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
     <path d="M8 34Q16 33 16 24Q17 33 24 34Q16 35 16 44Q15 35 8 34ZM70 12Q76 11 76 4Q77 11 82 12Q76 13 76 20Q75 13 70 12Z" fill="white" strokeWidth="2"/>
     <g transform="rotate(-12 47 42)">
@@ -174,7 +175,7 @@ export default function Notifications({user,soundCue}){
         <div className="noticeScroll" key={type} ref={list}>
           {error && <p role="alert">{error}</p>}
           {page && !page.events.length && !error && <div className="noticeEmpty">
-            <Icon name={icons[type]||'spark'}/><h3>{empty[type][0]}</h3><p>{empty[type][1]}</p>
+            <MailFlight/><h3>{empty[type][0]}</h3><p>{empty[type][1]}</p>
           </div>}
           {page?.events.map(row=><article key={row.id} className="noticeItem" data-unread={!row.read}>
             <a href={row.href} onClick={e=>follow(e,row)}>

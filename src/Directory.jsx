@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Bag,Camera} from './KonnektArt';
+import {Trolley,Sketchbook} from './MarketStickers';
 import Icon from './Icon';
 
 export const prices={'':'Any price',free:'Free','under-50':'Under AED 50','under-100':'Under AED 100'};
@@ -93,7 +93,7 @@ export function DirectoryHead({services,filters,categories,change,changeSearch,c
     <div className="directoryBanner" data-reveal="">
       <div className="directoryMast">
         <h1 id="seller-index" tabIndex={-1}>
-          <span className="directoryArt">{services?<Camera/>:<Bag/>}<Icon name="spark"/><Icon name="spark"/></span>
+          <span className="directoryArt">{services?<Sketchbook/>:<Trolley/>}<Icon name="spark"/><Icon name="spark"/></span>
           {services?'Services':'Shopping'}
         </h1>
         {!empty && <button type="button" onClick={listBusiness}><Icon name="plus"/>{services?'Offer a service':'List a business'}</button>}

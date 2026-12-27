@@ -1,4 +1,5 @@
 import React from 'react';
+import {Plane} from './MailFlight';
 
 // Small paper-cut illustrations share the home stickers' outlines and two blues.
 function Glint({x,y,size=1}){
@@ -28,13 +29,13 @@ export function PassArt(){
       <path d="M-9-34Q0-52 10-32L17-18 37-16Q55-13 41 1L29 13 32 32Q34 47 20 41L0 32-19 42Q-35 48-32 29L-28 12-42-2Q-54-16-36-17L-17-19Z" stroke="white" strokeWidth="10" fill="white"/>
       <path d="M-9-34Q0-52 10-32L17-18 37-16Q55-13 41 1L29 13 32 32Q34 47 20 41L0 32-19 42Q-35 48-32 29L-28 12-42-2Q-54-16-36-17L-17-19Z" strokeWidth="3.5" fill="#f5fcff"/>
       <Smile x={0} y={6} size={.87}/>
-      <g transform="rotate(-25)" strokeWidth="3">
+      <g className="capToss"><g transform="rotate(-25)" strokeWidth="3">
         <path d="M-21-42v17q18-6 42 1v-18" fill="#307eb0"/>
         <path d="M-34-43 0-55 34-43 0-33Z" fill="#133f62"/>
         <path d="M0-44 29-37V-24" fill="none" stroke="#64b9ea"/>
         <path d="M27-25l-2 10h8l-2-10Z" fill="#75cafd"/>
       </g>
-    </g>
+    </g></g>
   </svg>;
 }
 
@@ -53,6 +54,7 @@ export function CampusCover(){
       <Cloud x={112} y={67} size={1.3}/><Cloud x={404} y={83} size={.92}/><Cloud x={886} y={60}/><Cloud x={1120} y={106} size={1.4}/>
       <Glint x={331} y={47}/><Glint x={549} y={86} size={.69}/><Glint x={839} y={41} size={.6}/><Glint x={1048} y={87}/>
       <path className="campusTrail" d="M128 185C267-64 429 242 541 77S789 100 891 143Q1016 197 1067 48" stroke="currentColor" strokeWidth="2.4" strokeDasharray="8 9" opacity=".5"/>
+      <g transform="translate(414 4) scale(1.22)"><Plane campus/></g>
       <g transform="translate(780 102) rotate(12)" stroke="#153f61" strokeWidth="4" strokeLinecap="round">
         <path className="sunRays" d="M0-56v-10M29-49l5-9M50-28l8-4M55 0h11M-55 0h-11M-50-28l-8-4M-30-48l-5-9" />
         <circle r="47" fill="white" stroke="white" strokeWidth="13"/>
@@ -70,7 +72,7 @@ export function CampusCover(){
     </g>
     <g stroke="#133f62" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
       <path d="M640 122V60" fill="none"/>
-      <path d="M641 62Q669 49 692 64V89Q671 74 641 87Z" fill="#2f87bf"/>
+      <path className="campusFlag" d="M641 62Q669 49 692 64V89Q671 74 641 87Z" fill="#2f87bf"/>
       <path d="M470 187H810V268H470Z" fill="white"/>
       <path d="M457 175H823V188H457Z" fill="#64b1e2"/>
       {[484,519,554,707,742,777].map(x=><path key={x} transform={'translate('+x+' 0)'} d="M0 266V217a10 10 0 0 1 20 0v49Z" fill="#83c8f3"/>)}
@@ -78,7 +80,7 @@ export function CampusCover(){
       <path d="M606 172v-16a34 34 0 0 1 68 0v16Z" fill="white"/>
       <path d="M614 270v-54a26 26 0 0 1 52 0v54M640 193v71" fill="#479bce"/>
       <path d="M575 267h130v13H575Z" fill="white"/>
-      <circle cx="640" cy="149" r="15" fill="#c0e3f7"/><path d="M640 140v9l8 4"/>
+      <circle cx="640" cy="149" r="15" fill="#c0e3f7"/><path d="M640 149l8 4"/><path className="campusMinutes" d="M640 140v9"/>
       <path d="M-100 276Q274 195 568 280M711 280Q954 210 1480 247V310H-100" fill="#22668b"/>
     </g>
     <Palm x={423} y={158} size={1.1}/><Palm x={863} y={154} size={1.15}/>

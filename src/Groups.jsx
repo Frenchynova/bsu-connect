@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { api, Field, Form } from './ui';
 import {GroupInvite,calendar} from './Campus';
 import CounterScene from './CounterScene';
+import SummitArt from './SummitArt';
 import ConfirmDelete from './ConfirmDelete';
 import {StudentPassLink} from './SharedPass';
 
@@ -298,6 +299,7 @@ export default function Groups({ user, signIn }) {
     ? outing._id===outingId
     : Boolean(outing.cancelled || Date.parse(outing.time)<=Date.now())===past) || [];
   const visiblePolls=outingId?[]:group?.polls.filter(poll=>(poll.status==='closed')===past) || [];
+  const hasPlans=Boolean(group?.outings.length || group?.polls.length);
   function memberName(handle){
     const name=group?.profiles?.[handle];
     if(typeof name==='string' && name && name!==handle)return name;
@@ -311,7 +313,12 @@ export default function Groups({ user, signIn }) {
       <button type="button" className="plain" onClick={()=>location.reload()}>Retry</button></div>
     : group ? <>
       <nav className="tripLinks groupPath" aria-label="Group navigation"><a href={groupsHref}><Icon name="left"/> My groups</a><a href={inboxHref}>Inbox <Icon/></a></nav>
-      <section className="detail tripGroup"><small>Private group</small><h1>{displayText(group.name)}</h1>
+      <section className="detail tripGroup">
+      <div className="summitHeading">
+        <small>Private group</small>
+        {hasPlans && <SummitArt/>}
+        <h1>{displayText(group.name)}</h1>
+      </div>
       <details><summary>Members ({group.members.length})</summary>
       <ul className="studentRoster" aria-label="Group members">{group.members.map(handle=><li key={handle}>
         <StudentPassLink handle={handle} summary={group.passes?.[handle]} name={memberName(handle)}/>
@@ -390,7 +397,10 @@ export default function Groups({ user, signIn }) {
         await showSavedPlan('outing-'+saved._id,editing?'Outing updated.':'Outing planned.');
       }}><Field label="Outing name" name="title" maxLength={80} defaultValue={editing?.title ?? picked?.idea}/><Field label="Meeting place" name="place" maxLength={140} defaultValue={editing?.place ?? picked?.name}/>
       <Field label="Meeting note" name="note" required={false} maxLength={200} defaultValue={editing?.note}/><Field label="Dubai date and time (GST, UTC+4)" name="time" type="datetime-local" min={dubaiInputTime(Date.now())} defaultValue={editing?dubaiInputTime(editing.time):suggestion}/></Form>}
-      {!form && !visibleOutings.length && !visiblePolls.length && <p className="empty">{outingId?'Outing unavailable.':past?'No past plans.':'No upcoming outings.'}</p>}
+      {!form && !visibleOutings.length && !visiblePolls.length && <p className={hasPlans || outingId?'empty':'empty summitEmpty'}>
+        {!hasPlans && !outingId && <SummitArt/>}
+        {outingId?'Outing unavailable.':past?'No past plans.':'No upcoming outings.'}
+      </p>}
       {visibleOutings.map(o => <article id={'outing-'+o._id} tabIndex={-1} className={'outing'+(ticket===o._id?' newTicket':'')} key={o._id}><small>{displayTime(o.time)}</small>
         <h3><a href={'/groups?id='+group.id+'&outing='+o._id}>{displayText(o.title)}</a></h3>{o.product && <a href={'/?product='+o.product}>View campus find <Icon name="right"/></a>}<div className="outingStudent">{displayText(o.place)} <span aria-hidden="true">·</span> Planned by <StudentPassLink handle={o.owner} summary={group.passes?.[o.owner]} name={memberName(o.owner)} showPhoto={false}/></div>
         {o.note && <p>{displayText(o.note)}</p>}{!o.cancelled && Date.parse(o.time)>Date.now() && <div className="buttonRail"><button onClick={()=>calendar(o)}>Add to calendar</button><a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.place+' Ras Al Khaimah')}>Find meeting point <Icon/></a></div>}

@@ -294,7 +294,11 @@ export default function PageCanvas({kind,id,editable=false,title='Konnekt',child
   const drawing=(editor || showArtwork) && <section key="art" ref={panel} className={'pageCanvas'+(editor?'':' canvasPublic')}
     onPointerDownCapture={beginGesture} onKeyDownCapture={beginGesture} aria-labelledby={labelId}>
     <div className="canvasHeading">
-      <h2 ref={heading} id={labelId} tabIndex={-1} className={editor?'':'srOnly'}>Canvas</h2>
+      <h2 ref={heading} id={labelId} tabIndex={-1} className={editor?'':'srOnly'}>Canvas
+        {editor && <svg aria-hidden="true" className="canvasFlourish kLoop" viewBox="0 0 115 16" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+          <path d="M3 11Q41 1 96 5Q109 6 88 8L61 12Q79 10 112 11" pathLength="1"/>
+        </svg>}
+      </h2>
       {editable && canvas && !draft && kind==='shop' && <div className="canvasModes" role="group" aria-label="Design your shop">
         <button ref={mode==='simple'?trigger:null} type="button" onClick={()=>start('simple')}>Simple</button>
         <button ref={advanced?trigger:null} type="button" onClick={()=>start('advanced')}>

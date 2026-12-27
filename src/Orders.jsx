@@ -4,6 +4,7 @@ import {displayText} from './displayText';
 import {StudentPassLink} from './SharedPass';
 import Icon from './Icon';
 import {Receipt} from './ShopArt';
+import DeliveryArt from './DeliveryArt';
 
 const ordersUrl='/account?view=orders';
 const incomingUrl=ordersUrl+'&tab=received';
@@ -290,6 +291,7 @@ export default function Orders(){
     {error && <p role="alert">{error}</p>}
     <p className="orderNotice" role="status" ref={statusRef} tabIndex={-1}>{busy && !pending?'Updating orders…':notice}</p>
     {data && !shown.length && <div className="orderEmpty">
+      {!list.length && <DeliveryArt/>}
       <h2>{list.length?'No matching orders':incoming?'No incoming requests yet':'No requests sent yet'}</h2>
       {list.length?<button type="button" onClick={reset}>Clear filters</button>:
         incoming?shopId?<a href={incomingUrl}>View all orders <Icon/></a>:<a href="/account#profile-shops">My businesses <Icon/></a>

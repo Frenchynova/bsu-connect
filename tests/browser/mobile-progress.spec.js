@@ -54,3 +54,24 @@ test('illustrations pause out of view and respect the motion controls',async ({p
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(eyes).toHaveCSS('animation-name','none');
 });
+
+test('the notification sheet plays its own artwork and pauses the page behind it',async ({page,baseURL})=>{
+  expect(new URL(baseURL).hostname).toBe('127.0.0.1');
+  expect((await (await page.request.get('/api/me')).json()).demo).toBe(true);
+  const login=await page.request.post('/api/auth/login',{data:{handle:'friend',password:'CampusDemo24!'}});
+  expect(login.ok()).toBe(true);
+  await page.goto('/');
+  await expect(page.locator('.siteArrival')).toHaveCount(0);
+  const eyes=page.locator('.kHero .inkBlink').first();
+  await expect(eyes).toHaveCSS('animation-play-state','running');
+  await page.locator('.notifyBell').tap();
+  await expect(eyes).toHaveCSS('animation-play-state','paused');
+  const bell=page.locator('.bellSticker');
+  await expect(bell).toHaveCSS('animation-name','quietRing');
+  await expect(bell).toHaveCSS('animation-play-state','running');
+  await page.getByRole('button',{name:'Close notifications'}).tap();
+  await expect(eyes).toHaveCSS('animation-play-state','running');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('.notifyBell').tap();
+  await expect(bell).toHaveCSS('animation-name','none');
+});

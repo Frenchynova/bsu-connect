@@ -73,7 +73,7 @@ export function Camera(){
 export function Sky(){
   return <svg aria-hidden="true" className="kSky" viewBox="0 0 1400 485" preserveAspectRatio="xMidYMid slice" fill="none">
     <defs><path id="glint" d="M0-22Q3-3 19 0Q3 3 0 22Q-3 3-19 0Q-3-3 0-22"/></defs>
-    <g fill="white"><use href="#glint" x="346" y="82"/><use href="#glint" x="1167" y="369"/>
+    <g className="welcomeStars" fill="white"><use href="#glint" x="346" y="82"/><use href="#glint" x="1167" y="369"/>
       <use href="#glint" transform="translate(1205 352) scale(.54)"/><use href="#glint" transform="translate(371 102) scale(.48)"/>
       <use href="#glint" transform="translate(391 345) scale(.68)"/><use href="#glint" x="79" y="154"/>
     </g>
@@ -86,8 +86,8 @@ export function Sky(){
 }
 
 export function Wave(){
-  return <svg className="kWave" width="100%" height="30" aria-hidden="true">
+  return <svg className="kWave kLoop" width="100%" height="30" aria-hidden="true">
       <defs><pattern id="scallops" width="78" height="30" patternUnits="userSpaceOnUse"><path d="M0 8C18 8 20 24 39 24S60 8 78 8V31H0Z" fill="var(--paper)"/></pattern></defs>
-      <rect width="100%" height="30" fill="url(#scallops)"/>
+      <rect className="rollingEdge" width="100%" height="30" fill="url(#scallops)"/>
     </svg>;
 }

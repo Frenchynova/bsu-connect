@@ -1,0 +1,29 @@
+.summitArt{display:block;width:100%;height:auto;pointer-events:none}
+.summitHeading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px}
+.summitHeading .summitArt{grid-area:1/2/3/3;width:clamp(156px,25vw,325px)}
+.summitHeading small{color:inherit;align-self:end}
+.summitHeading h1{grid-column:1;min-width:0;align-self:start}
+main[data-page=outings] .summitEmpty{
+  display:grid;justify-items:center;gap:10px;padding:clamp(14px,3vw,28px) 8px;margin-top:12px;
+  border:1px dashed var(--rule);border-radius:22px;background:var(--k-surface);color:var(--muted-ink)
+}
+.summitEmpty .summitArt{max-width:320px}
+@media(max-width:680px){
+  .summitHeading .summitArt{grid-area:1/2;width:clamp(100px,32vw,152px);margin-block:-7px 0}
+  .summitHeading small{align-self:center}
+  .summitHeading h1{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:no-preference){
+  /* The slope matches the cable. Four wheel turns cover the 129-unit crossing. */
+  html[data-motion=on] .summitCar{animation:summitCross 8s ease-in-out infinite alternate}
+  html[data-motion=on] .summitSpokes{animation:summitRoll 8s ease-in-out infinite alternate;transform-origin:0 0}
+  html[data-motion=on] .summitCabin{animation:summitSwing 3.2s ease-in-out infinite alternate;transform-origin:0 0}
+  html[data-motion=on] .summitCloud{animation:summitBreeze 10s ease-in-out infinite alternate}
+  html[data-motion=on] .summitArt :is(.summitCar,.summitSpokes,.summitCabin,.summitCloud){
+    animation-play-state:var(--art-play,paused)
+  }
+  @keyframes summitCross{from{transform:translate(-64px,10px)}to{transform:translate(64px,-10px)}}
+  @keyframes summitRoll{to{transform:rotate(4turn)}}
+  @keyframes summitSwing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+  @keyframes summitBreeze{from{transform:translateX(-9px)}to{transform:translateX(10px)}}
+}

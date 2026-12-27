@@ -1,3 +1,4 @@
+import {Keepsakes} from './DeskArt';
 import {displayText} from './displayText';
 import Icon from './Icon';
 import React,{useEffect,useRef,useState} from 'react';
@@ -95,6 +96,7 @@ function SavedListings({items,onRemove}){
     </div>}
     <span role="status" className="srOnly">{results.length} saved {results.length===1?'listing':'listings'}</span>
     {!items.length?<div className="savedEmpty">
+      <Keepsakes/>
       <p>Save products and services to find them here.</p>
       <a className="back" href="/?section=shopping">Shopping</a>
       <a className="back" href="/?section=services">Services</a>

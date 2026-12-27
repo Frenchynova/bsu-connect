@@ -1,3 +1,4 @@
+import {CoffeeBreak} from './DeskArt';
 import {displayText} from './displayText';
 import Icon from './Icon';
 import React,{useState,useEffect,useRef} from 'react';
@@ -188,7 +189,7 @@ export function CampusDesk({data,profile}){
  },[]);
  return <>
   <section className="deskAgenda">
-   <h2>Next up</h2>
+   <h2>Next up<CoffeeBreak/></h2>
    {next?<a className="deskRow nextPlan" href={'/groups?id='+next.group+'&outing='+next.id}>
      <strong>{displayText(next.title)}</strong><Icon/>
      <span>{displayText(next.place)} · <time dateTime={next.time}>{campusDate.format(new Date(next.time))} GST</time></span>
