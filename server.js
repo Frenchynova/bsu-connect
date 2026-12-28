@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
+import {registerDashboard} from './dashboard.js';
 import {adminSession, reviewerKey, verifiedReviewer, registerAdminActions, reportTargets} from './moderation.js';
 import { openStore } from './store.js';
 import { registerInvitations } from './invitations.js';
@@ -1315,6 +1316,7 @@ app.post('/api/reports', async (req, res) => {
   res.json({ ok: true });
 });
 
+registerDashboard(app,{store,signed,field,fail,now,privateResponse,passDisplay,hiddenPasses});
 registerAdminActions(app,{store,signed,field,fail,now,privateResponse});
 app.get('/api/reports', async (req, res) => {
   privateResponse(res);
@@ -1358,7 +1360,7 @@ app.post('/api/reports/:id/resolve', async (req, res) => {
   if (report.status !== 'Open') fail(409, 'This report has already been reviewed.');
   if (archive === true) {
     const item=await store.get('products',report.product);
-    if(item && !await store.revise('products',item,{availability:'Archived',moderated:true,stockChanged:now()})){
+    if(item && !await store.revise('products',item,{availability:'Archived',moderated:true,previousStock:availability(item),stockChanged:now()})){
       fail(409,'Product changed. Refresh before archiving.');
     }
     if(item)await store.clearCover(item.shop,item._id);

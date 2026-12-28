@@ -1,0 +1,128 @@
+/* A short directory on desktop, two lines per entry on small screens. */
+.deskShortcuts {display:flex;flex-wrap:wrap;gap:8px}
+.deskShortcuts .reviewEntry {flex:1 1 auto;width:auto}
+.adminDesk,.deskDialog {
+  --desk-pad:clamp(15px,2.6vw,30px);
+  --desk-danger:#ad2337;
+  color:var(--ink);font:400 1rem/1.45 var(--ui);overflow-wrap:anywhere;
+}
+[data-theme=dark] :is(.adminDesk,.deskDialog){--desk-danger:#ffb7c0}
+.adminDesk {width:min(100%,1024px);margin:clamp(12px,2.4vw,28px) auto 54px}
+.adminDesk :is(button,a),.deskDialog :is(button,a){
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  font:650 .93rem/1.25 var(--ui);letter-spacing:-.01em;white-space:normal;
+  transition:background .16s ease,border-color .16s ease;
+}
+.adminDesk button,.deskDialog button {padding:10px 16px;border-radius:14px;border:1px solid transparent;box-shadow:none}
+.adminDesk :is(a,button):focus-visible,.deskDialog :is(a,button):focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+.adminDesk small,.deskDialog small {display:block;font:450 .89rem/1.4 var(--ui);letter-spacing:0;color:var(--muted-ink);text-transform:none}
+.deskHero,.deskTools,.deskLine,.deskScope,.deskPages {display:flex;justify-content:space-between;gap:12px;align-items:center}
+.deskHero {
+  padding:8px var(--desk-pad) 10px;background:linear-gradient(110deg,var(--k-soft),var(--k-tint));
+  border-radius:22px;isolation:isolate;position:relative;overflow:hidden
+}
+.deskHero:before {content:"";position:absolute;inset:0;z-index:-1;opacity:.16;background:radial-gradient(var(--accent) 1px,transparent 1.3px) 0 0/16px 16px;mask-image:linear-gradient(90deg,transparent 37%,black)}
+.deskHero a {color:var(--accent-deep);text-underline-offset:4px}
+main[data-page=account] .deskHero h1 {font:760 clamp(34px,5vw,62px)/1 var(--k-display);margin:0 0 20px;letter-spacing:-.055em}
+.deskFolder {display:block;width:22%;min-width:88px;max-width:184px;flex:none;transform:rotate(4deg)}
+.deskStats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);margin:16px 0 4px}
+.adminDesk .deskStats button {
+  justify-content:space-between;gap:4px;min-width:0;padding:18px clamp(10px,2.3vw,24px);
+  background:var(--k-surface);color:var(--ink);border:1px solid var(--rule);border-radius:18px
+}
+.deskStats button span {display:flex;align-items:center;gap:10px;font-size:1rem}
+.deskStats .clipIcon {font-size:1.35em;color:var(--accent-deep)}
+.deskStats button strong {font:730 clamp(24px,2.6vw,36px)/1 var(--k-display);letter-spacing:-.04em}
+.adminDesk .deskStats button[aria-pressed=true] {background:var(--accent);border-color:var(--accent);color:var(--k-on-accent)}
+.deskStats button[aria-pressed=true] .clipIcon {color:inherit}
+.adminDesk .deskStats button[aria-pressed=false]:hover {border-color:var(--accent);background:var(--k-soft)}
+.adminDesk .deskTools {margin:6px 0 10px;justify-content:flex-end}
+.adminDesk .deskTools :is(button,a) {background:transparent;color:var(--accent-deep);padding:8px 10px;text-decoration:none}
+.adminDesk .deskTools :is(button,a):hover,.adminDesk .deskTools button[aria-pressed=true] {text-decoration:underline;text-underline-offset:5px}
+.deskTools b {border-radius:8px;padding:4px 6px;background:var(--k-soft);font-size:.8rem}
+.deskPanel {background:var(--k-surface);border:1px solid var(--rule);border-radius:20px;padding:var(--desk-pad);scroll-margin-block:95px}
+.deskPanel:focus,.deskDialog h2:focus {outline:none}
+main[data-page=account] .deskLine h2,.deskDialog .deskLine h2 {margin:0;font:730 clamp(24px,3vw,33px)/1.12 var(--k-display);letter-spacing:-.04em}
+.adminDesk .deskIcon,.deskDialog .deskIcon {min-width:44px;font-size:1.15rem;padding:0;border-radius:50%;color:var(--accent-deep);background:var(--k-soft)}
+.deskFilters {display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,24%);gap:10px;margin:14px 0}
+.deskFilters label {display:flex;align-items:center;position:relative;margin:0;min-width:0}
+.deskFilters .clipIcon {position:absolute;left:14px;color:var(--accent-deep);font-size:1.15rem;pointer-events:none}
+.deskFilters select+.clipIcon {left:auto;right:14px}
+.deskFilters :is(input,select),.deskDialog textarea {
+  background:var(--paper);border-radius:13px;min-height:47px;min-width:0;display:block;width:100%;
+  font:450 16px/1.35 var(--ui);border:1px solid var(--rule);margin:0;padding:10px 14px;color:var(--ink);
+}
+.deskFilters select {appearance:none;padding-right:40px;cursor:pointer}
+.deskFilters input {padding-left:42px}
+.deskFilters input::placeholder {color:var(--muted-ink);opacity:1}
+.deskFilters :is(input,select):focus,.deskDialog textarea:focus {outline:2px solid var(--accent);outline-offset:1px}
+.deskNote,.deskScope {background:var(--k-soft);border-radius:12px;padding:12px 16px;margin:14px 0 0}
+.adminDesk .deskScope button {color:var(--accent-deep);background:var(--k-surface);flex-shrink:0}
+.deskRows {list-style:none;margin:8px 0 0;padding:0}
+.deskRows li {border-top:1px solid var(--rule);padding:16px 0;margin:0}
+.deskRows li:last-child {padding-bottom:4px;border-bottom:0}
+.deskRow,.deskSubject {display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto auto;gap:16px}
+.deskThumb {width:50px;height:50px;background:var(--k-soft);border-radius:13px;overflow:hidden;display:grid;place-items:center;font:720 1.4rem/1 var(--k-display);color:var(--accent-deep)}
+.deskThumb[data-avatar=true] {border-radius:50%;background:var(--k-tint)}
+.deskThumb img {display:block;width:100%;height:100%;object-fit:cover}
+.deskIdentity strong,.deskLog strong {display:block;font:670 1.08rem/1.23 var(--ui);letter-spacing:-.015em;margin-bottom:3px}
+.deskBadge {justify-self:start;display:inline-block;background:var(--k-soft);font:600 .81rem/1.2 var(--ui);color:var(--accent-deep);padding:6px 10px;border-radius:10px}
+.deskBadge[data-hold=true] {background:transparent;padding-inline:0;color:var(--desk-danger)}
+.adminDesk .deskLight,.deskDialog .deskLight {background:var(--k-surface);color:var(--accent-deep);border-color:var(--rule)}
+.adminDesk .deskLight:hover,.deskDialog .deskLight:hover {border-color:currentColor;background:var(--k-soft)}
+.deskLog p {margin:8px 0 0}
+.deskEmpty {padding:16px 0;text-align:center}
+.deskPages {margin-top:22px}
+.deskPages span {font-variant-numeric:tabular-nums}
+body:has(.deskDialog[open]) {overflow:hidden}
+dialog.deskDialog {position:fixed;inset:0;width:min(480px,calc(100% - 24px));max-width:100%;max-height:calc(100dvh - 32px);border:none;border-radius:22px;background:var(--k-surface);margin:auto;padding:0;overscroll-behavior:contain}
+.deskDialog::backdrop {background:#0a234c80;backdrop-filter:blur(4px)}
+.deskDialogInner {padding:var(--desk-pad)}
+.deskSubject {grid-template-columns:auto minmax(0,1fr);padding:14px;background:var(--paper);border-radius:14px;gap:6px 12px;margin-top:14px}
+.deskSubject .deskBadge {grid-column:2}
+.deskSubject .deskThumb {grid-row:1/3}
+.deskDialog p {margin:16px 0;line-height:1.5}
+.deskDialog label {margin:0;font-weight:600}
+.deskDialog textarea {margin:6px 0;resize:vertical}
+.deskDialog .deskAck {display:flex;align-items:center;gap:10px;min-height:44px;font-size:.92rem}
+.deskAck input {width:20px;height:20px;margin:0;flex:none}
+.deskLinks {display:grid;gap:4px;margin-top:12px}
+.deskLinks a {justify-content:flex-start;color:var(--accent-deep);text-underline-offset:4px}
+.deskChoices:not(:empty),.deskConfirm {display:flex;flex-wrap:wrap;gap:10px;padding-top:18px;margin-top:14px;border-top:1px solid var(--rule)}
+.deskDialog .deskLight[data-danger=true] {color:var(--desk-danger)}
+.deskDialog .deskCommit {color:var(--k-on-accent);background:var(--accent)}
+.deskDialog .deskCommit[data-danger=true] {background:#ad2337;color:white}
+.deskChoices button,.deskConfirm button {flex:1 0 auto;max-width:100%}
+@media(max-width:740px){
+  .adminDesk .deskStats button {flex-direction:column-reverse;align-items:flex-start;gap:6px;padding:14px}
+  .deskStats button span {font-size:.875rem;gap:5px}
+  .deskFilters {grid-template-columns:minmax(0,1fr)}
+  .adminDesk .deskTools {justify-content:space-between;gap:4px}
+  .adminDesk .deskTools :is(a,button) {padding-inline:4px}
+  .deskRow {grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px}
+  .deskRow .deskThumb {grid-row:1/3}
+  .deskRow .deskLight {grid-row:1/3;grid-column:3;padding:10px 13px}
+  .deskRow .deskBadge {grid-column:2;padding:0;background:transparent}
+  .deskIdentity strong {font-size:1rem}
+  .deskIdentity small {font-size:.825rem}
+}
+@media(max-width:540px){
+  .deskHero {gap:2px}
+  .deskFolder {width:31%}
+  main[data-page=account] .deskHero h1 {font-size:clamp(27px,7.5vw,36px);margin-bottom:14px}
+  .adminDesk .deskStats button {border-radius:13px;align-items:center;padding:11px 3px}
+  .deskStats button span {font-size:clamp(12px,3.4vw,15px)}
+  .deskStats .clipIcon {display:none}
+  .deskThumb {width:40px;height:40px;font-size:1.12rem}
+  .deskPanel {padding:14px}
+  .deskConfirm {display:grid;grid-template-columns:minmax(0,1fr)}
+  .deskConfirm .deskCommit {grid-row:1}
+  .deskChoices button {flex-basis:100%}
+}
+@media(max-width:359px){
+  .deskRow {gap:5px 8px}
+  .deskRow .deskThumb {width:33px;height:33px}
+  .deskRow .deskLight {font-size:.85rem;padding-inline:9px}
+  .deskFolder {min-width:72px}
+  .deskPages .deskLight {padding-inline:11px}
+}

@@ -66,7 +66,7 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
           <a href="/account#profile-shops"><Icon name="bag"/>My businesses</a>
           <a href="/account#profile-services"><Icon name="services"/>My services</a>
           <a href="/account?view=orders"><Icon name="orders"/>My orders</a>
-          {session.admin && <a href="/account?view=reports"><Icon name="flag"/>Reports</a>}
+          {session.admin && <a href="/account?view=admin"><Icon name="dashboard"/>Admin dashboard</a>}
           <a href="/account#recover"><Icon name="settings"/>Settings</a>
 
         </>:!login && !setup && <><a href="/login"><Icon name="user"/>Sign in</a>

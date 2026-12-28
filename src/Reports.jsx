@@ -108,7 +108,7 @@ export default function Reports(){
   const visible=rows?.filter(r=>(r.status==='Resolved')===history);
   return <section className="reviewDesk">
     <div className="reviewTitle">
-      <div><a href="/account">My profile</a><h1 tabIndex={-1} ref={heading}>Reports</h1></div>
+      <div><a href="/account?view=admin">Admin dashboard</a><h1 tabIndex={-1} ref={heading}>Reports</h1></div>
       <button className="plain" onClick={refresh} aria-label="Refresh reports"><Icon name="refresh"/></button>
     </div>
     <div className="caseTabs">

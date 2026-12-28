@@ -9,6 +9,7 @@ import {useSiteSound} from './SiteSound';
 
 const Market=lazy(()=>import('./Market'));
 const Orders=lazy(()=>import('./Orders'));
+const Dashboard=lazy(()=>import('./Dashboard'));
 const Reports=lazy(()=>import('./Reports'));
 const Account=lazy(()=>import('./Account'));
 const Pass=lazy(()=>import('./Pass'));
@@ -106,7 +107,11 @@ function App(){
         google={session.googleEnabled && <a className="google" href="/api/google/start" onClick={()=>sessionStorage.setItem('bsu-next',next)}>Continue with Google</a>}/>
       {session.demo && <p className="muted">Practice accounts reset when the demo stops.</p>}</div></section>
     :pass ? (session.user?<SharedPass viewer={session.user} handle={path.slice('/pass/'.length) || session.user}/>:<button type="button" onClick={()=>signIn(path)}>Sign in again</button>)
-    :path==='/account' && session.user ? query.get('view')==='reports' && session.admin ? <Reports/> : query.get('view')==='orders'?<Orders/>:<Account admin={session.admin} user={session.user} logout={logout}/>
+    :path==='/account' && session.user ? (
+      query.get('view')==='admin' && session.admin ? <Dashboard/> :
+      query.get('view')==='reports' && session.admin ? <Reports/> :
+      query.get('view')==='orders' ? <Orders/> : <Account admin={session.admin} user={session.user} logout={logout}/>
+    )
     :<Market user={session.user} signIn={signIn} onSceneReady={setSceneReady} soundCue={soundCue}/>}</Suspense></main>
     {showArrival && <Arrival ready={sceneReady}/>}</>;
 }

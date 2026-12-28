@@ -262,7 +262,7 @@ export default function Account({user,logout,admin}){
         <CopyUsername user={user}/>
       </div>
     </div>
-    {admin ? <a className="memberPanel reviewEntry" href="/account?view=reports"><Icon name="flag"/> Review reports</a> : identity.moderator && <details className="memberPanel memberTools">
+    {admin ? <div className="memberPanel deskShortcuts"><a className="reviewEntry" href="/account?view=admin"><Icon name="dashboard"/> Admin dashboard</a><a className="reviewEntry" href="/account?view=reports"><Icon name="flag"/> Reports</a></div> : identity.moderator && <details className="memberPanel memberTools">
       <summary>Moderation <Icon name="chevron"/></summary>
       <ModerationQueue/>
     </details>}

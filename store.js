@@ -15,6 +15,7 @@ export async function openStore(demo) {
     // TTL cleanup can lag, so server.js also checks expiry on every request (MongoDB, n.d.-f).
     await db.collection('sessions').createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
     await db.collection('outings').createIndex({ group: 1 });
+    await db.collection('adminActions').createIndex({at:-1});
     await db.collection('reports').createIndex({status:1,created:-1});
     await db.collection('activityReads').createIndex({ user: 1 });
     await db.collection('outings').createIndex({ group: 1, 'activity.id': 1 });
@@ -89,6 +90,13 @@ export async function openStore(demo) {
     const status = report.status === 'Hidden' ? 'Hidden' : 'Resolved';
     if (!await store.revise('reports',report,{owner,decisions,status,resolution:decision.action},options)) conflict();
   }
+  // Match the version the administrator inspected, including older rows without a revision.
+  function deletionFilter(where,review) {
+    const target = review?.target;
+    if (!target) return where;
+    const revision = target.revision ?? (db ? {$exists:false} : undefined);
+    return {...where,revision};
+  }
   return {
     ...inboxStore(db, table),
     async readOrdersThrough(user,at) {
@@ -100,33 +108,42 @@ export async function openStore(demo) {
     clearCover,
     reviewAccount(report, decision, account, banned) {
       return cascade(async options => {
-        await recordDecision(this, {report,decision,owner:account._id}, options);
+        if (report) await recordDecision(this, {report,decision,owner:account._id}, options);
         // Old sessions must stay invalid even after a ban is lifted.
         const passwordVersion = (account.passwordVersion || 0) + 1;
         if (!await this.revise('users',account,{banned,passwordVersion},options)) conflict();
         await removeWhere('sessions',{handle:account._id},options);
+        if (!report) await this.add('adminActions',decision,options);
+      });
+    },
+    moderateListing(item, changes, decision) {
+      return cascade(async options => {
+        if (!await this.revise('products',item,changes,options)) conflict();
+        if (changes.moderated) await clearCover(item.shop,item._id,options);
+        await this.add('adminActions',decision,options);
       });
     },
     deleteProduct(shop, product, review) {
       return cascade(async options => {
-        if (review) {
+        if (review?.report) {
           const [item] = await rows('products',{_id:product,shop},{_id:1},options);
           if (!item) conflict();
           await recordDecision(this,review,options);
         }
-        if (!await removeWhere('products', {_id:product,shop}, options)) return review ? conflict() : false;
+        if (!await removeWhere('products', deletionFilter({_id:product,shop},review), options)) return review ? conflict() : false;
         if (review) await changeWhere('orders',{product,active:true},{
           status:'cancelled',active:false,cancelledBy:'listing-removed',updated:review.decision.at,
         },options);
         await clearCover(shop,product,options);
         await detachProducts([product],options);
+        if (review?.target) await this.add('adminActions',review.decision,options);
         return true;
       });
     },
     deleteBusiness(shop, owner, review) {
       return cascade(async options => {
-        if (review) await recordDecision(this,review,options);
-        if (!await removeWhere('listings', {_id:shop,owner}, options)) return review ? conflict() : false;
+        if (review?.report) await recordDecision(this,review,options);
+        if (!await removeWhere('listings', deletionFilter({_id:shop,owner},review), options)) return review ? conflict() : false;
         await changeWhere('reports',{shop,status:'Open'},{status:'Resolved',resolution:'Business removed',owner},options);
         await changeWhere('orders',{shop,active:true},{
           status:'cancelled',active:false,cancelledBy:'shop-removed',updated:new Date().toISOString(),
@@ -135,6 +152,7 @@ export async function openStore(demo) {
         await removeWhere('products',{shop},options);
         await removeWhere('canvases',{_id:'shop:'+shop},options);
         await detachProducts(products.map(item=>item._id),options);
+        if (review?.target) await this.add('adminActions',review.decision,options);
         return true;
       });
     },
@@ -149,9 +167,9 @@ export async function openStore(demo) {
         return true;
       });
     },
-    async add(name, fields) {
+    async add(name, fields, options = {}) {
       const row = { _id: randomUUID(), ...fields };
-      if (db) await db.collection(name).insertOne(row);
+      if (db) await db.collection(name).insertOne(row,options);
       else {
         if (table(name).has(row._id)) throw Object.assign(new Error('Duplicate'), { code: 11000 });
         table(name).set(row._id, row);
@@ -162,6 +180,9 @@ export async function openStore(demo) {
       return db ? db.collection(name).findOne({ _id: id }) : table(name).get(id);
     },
     find: rows,
+    async count(name,query={}) {
+      return db ? db.collection(name).countDocuments(query) : (await rows(name,query)).length;
+    },
     async followInterest(user, name, follow) {
       // Independent edits on two phones should not overwrite each other's tags.
       if (db) return db.collection('users').findOneAndUpdate(

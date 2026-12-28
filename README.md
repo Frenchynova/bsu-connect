@@ -68,6 +68,12 @@ Register the deployed HTTPS origin followed by `/api/google/callback` for hosted
 - **Notifications.** The bell shows order requests and status changes. Open a notification to visit its order or mark all as read.
 - **Access and preferences.** Profile and settings contains Dark mode, Sound and Motion. System reduced motion takes precedence. The demo administrator is `maker`. To enable review for selected persistent accounts, list exact usernames separated by commas in `MODERATOR_HANDLES`.
 
+## Admin dashboard
+
+Open **Profile and settings → Admin dashboard** as the administrator, or use the local demo account **maker**. The directory includes users, businesses and listings even if nobody has reported them. Choose **Manage** to see related entries, ban or unban a user, archive or restore a listing, or permanently delete a listing or business. The admin cannot ban their own account. Seller archives remain under the seller’s control.
+
+Dashboard changes require a reason. **Action log** shows those decisions. The separate **Reports** queue retains decisions made during report reviews. Search works on display names and usernames without revealing sign-in email addresses, credentials or private campus passes.
+
 ## Reviewing reports
 
 Signed-in students can report a listing, business or shared campus pass. The administrator receives an in-app alert in the bell. Open **Profile and settings → Reports** for the queue. Reading an alert leaves the report active. Decisions require a reason and confirmation. A ban signs the account out everywhere and hides its pass. Existing listings remain available until separately removed. **Reviewed** keeps the history and lets the administrator lift a ban. Removing a listing or business is permanent and cancels its active orders.
