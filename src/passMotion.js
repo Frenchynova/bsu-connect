@@ -28,10 +28,10 @@ export function animatePass(stage) {
 
   function paint() {
     context.clearRect(0, 0, width, height);
-    stroke('#103955', 15, 0);
-    stroke('#22668b', 12, -1);
+    stroke('#10254a', 15, 0);
+    stroke('#2563eb', 12, -1);
     context.setLineDash([1, 2.5]);
-    stroke('#c0e3f7', 10, -1);
+    stroke('#c9ddff', 10, -1);
     context.setLineDash([]);
     const roll = Math.atan2(previous.x-end.x, end.y-previous.y) * 180 / Math.PI;
     // At rest a flat transform keeps the small printed details crisp.

@@ -1,25 +1,23 @@
-/* Stationery palette. The coloured paper is decorative, labels use the same deep ink. */
-:root{
-  --sun:#ffe499;--peach:#ffcaaa;--mint:#bfeada;--lilac:#dadbfd;
-  --paper:#fffaf1;--ink:#123958;--k-surface:#fffefa;--k-hero:#bde6f7;
-  --k-soft:#e3f3fb;--rule:#b6cdd7;--k-hero-ink:#164976;--k-tint:#c3e8fa;
-}
-html[data-theme=dark]{
-  --sun:#634d28;--peach:#673f35;--mint:#17504e;--lilac:#3b4166;
-  --k-hero:#113c5d;--paper:#0b2337;--k-surface:#12334b;
-}
-.kBar nav a:nth-child(1){--mark:var(--peach)}
-.kBar nav a:nth-child(2){--mark:var(--mint)}
-.kBar nav a:nth-child(3){--mark:var(--sun)}
-.kBar nav a::after{inset:auto -5px 6px;height:9px;rotate:-2deg;z-index:-1;background:var(--mark)}
+/* Desktop navigation and the mobile dock use the same active colour. */
 .kBar nav a{isolation:isolate}
-.kBar nav a[aria-current]{color:var(--ink)}
-.kBar .kAccount summary span{background:var(--sun);color:var(--ink)}
-.kBar .notifyBell{background:var(--lilac);color:var(--ink)}
-.kBar .notifyBell b{background:var(--ink);color:var(--paper)}
-.kMenu a,.kMenu button{min-height:44px}
+.kBar nav a::after{bottom:0;border-radius:3px}
+.kBar nav a[aria-current]{color:var(--accent-deep)}
+.kBar .kAccount summary span{background:var(--k-soft);color:var(--accent-deep);box-shadow:0 0 0 1px var(--rule)}
+.kBar .notifyBell{background:var(--k-soft);color:var(--ink)}
+.kBar .notifyBell b{background:var(--accent);color:var(--k-on-accent)}
+.kMenu a,.kMenu button{min-height:44px;font-weight:530}
 .kMenu small{line-height:1.3}
-.kMenu a:is(:hover,:focus-visible){background:var(--mint)}
+.kMenu a:is(:hover,:focus-visible){background:var(--k-soft)}
+body :is(h1,h2,h3):not(.canvasNameTag){font-weight:700}
+body :is(button,summary,.google,.marketPrimary){font-weight:590}
+body #root :is(a,button,input,textarea,summary,select):focus-visible{outline-color:var(--accent-deep)}
+body #root .noticeHeader{background:var(--k-soft);padding-block:16px}
+.noticeHeader h2{letter-spacing:-.04em}
+.noticeSheet .noticeBody .noticeItem a{line-height:1.35}
+.noticeSheet .noticeBody .noticeItem strong{font-weight:650}
+@supports(backdrop-filter:blur(12px)){
+  body #root .kHeader{background:color-mix(in srgb,var(--k-surface) 90%,transparent);backdrop-filter:blur(14px)}
+}
 html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) .marketStock{color:var(--ink)}
 @media(max-width:740px){
   :root{--dock:calc(65px + env(safe-area-inset-bottom,0px))}
@@ -37,7 +35,7 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
     color:var(--ink);line-height:1.2;min-height:52px;border-radius:17px
   }
   .kBar nav a::after{content:none}
-  .kBar nav a[aria-current]{background:var(--mark)}
+  .kBar nav a[aria-current]{background:var(--k-soft);color:var(--accent-deep)}
   .kBar nav a svg{display:block;width:23px;height:23px}
   .kAccount summary>.clipIcon{display:none}
   .kAccount summary span{width:31px;height:31px}
@@ -56,80 +54,131 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
   .kBar:has(.notifyBell) .kHome{width:39px}
 }
 
-/* The weekly shop is the first stop after the cover. */
-.kHero{background-image:linear-gradient(160deg,transparent 40%,color-mix(in srgb,var(--mint) 72%,transparent))}
-.kHero .kWave path{fill:var(--sun)}
-.kHero .kExplore{background:#153f60;color:white}
-.kCampus .clipIcon{color:var(--k-hero-ink)}
-.kIntro #campus-title span{color:#fff7de}
-.kLanding .kScene{padding-block:clamp(40px,4vw,62px) clamp(55px,5vw,80px)}
-.campusRibbon{overflow:hidden;background:var(--sun);color:var(--ink);border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+/* The two illustrations are real links. On phones they flank the action instead of the title. */
+.kHero{
+  isolation:isolate;overflow:hidden;position:relative;
+  background:radial-gradient(ellipse at 50% 35%,var(--k-surface) 4%,transparent 72%),
+    linear-gradient(168deg,var(--k-soft),var(--k-surface) 51%,var(--k-soft));
+}
+.kScene{
+  position:relative;isolation:isolate;display:grid;align-items:center;
+  grid-template-columns:1fr 2.35fr 1fr;gap:2.5%;
+  max-width:1500px;margin:auto;padding:clamp(46px,4.7vw,74px) 5%;
+}
+.orbitField{
+  position:absolute;inset:0;z-index:-1;width:100%;height:100%;color:var(--accent);
+  pointer-events:none;opacity:.48;mask-image:linear-gradient(90deg,#000 20%,transparent 41% 59%,#000 80%);
+}
+.kIntro{display:grid;justify-items:center;gap:clamp(22px,2.1vw,32px);position:relative}
+.kCampus{
+  display:flex;gap:12px;align-items:center;text-align:center;color:var(--muted-ink);
+  font:660 clamp(12px,1.05vw,15px)/1.3 var(--ui);letter-spacing:.04em;
+}
+.kCampus span{color:var(--accent-deep);border-left:1px solid var(--brass);padding-left:12px}
+.kIntro #campus-title{
+  font:740 clamp(50px,7.6vw,114px)/.96 var(--k-display);text-align:center;
+  margin:0;letter-spacing:-.054em;color:var(--ink);
+}
+.kIntro #campus-title span{color:var(--accent)}
+.kHero .kExplore{
+  padding:15px 24px;gap:16px;font-weight:640;
+  box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.kSticker{display:block;min-width:0;width:100%;position:relative;filter:drop-shadow(0 18px 16px #134dc92b);border-radius:18px}
+.kSticker svg{display:block;width:100%;height:auto}
+.kBag{rotate:-12deg;margin-top:-9%;justify-self:end;max-width:260px}
+.kCamera{rotate:11deg;margin-top:16%;max-width:320px}
+.campusRibbon{
+  overflow:hidden;color:var(--accent-deep);
+  background:var(--k-soft);border-block:1px solid var(--rule);
+}
 .campusRibbon div,.campusRibbon span,.campusRibbon b{display:flex;align-items:center;width:max-content}
-.campusRibbon b{gap:23px;padding:2px 23px 12px 0;font:700 .83rem Bricolage,sans-serif;text-transform:uppercase;letter-spacing:.12em}
-.campusRibbon b svg{font-size:16px}
-.kLanding .storyShelf{margin-block:clamp(30px,4vw,65px) 0;padding:0;border:0;position:relative}
-.kLanding .storyBar{margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.kLanding .storyBar h2{font:400 clamp(32px,3.8vw,56px)/1 var(--k-display);letter-spacing:0;color:var(--accent-deep)}
-.kLanding .storySpread{display:grid;grid-template-columns:minmax(0,38%) 1fr;background:var(--peach);border:0;gap:0;padding:0;overflow:hidden}
-.kLanding .storyPhoto{min-height:clamp(235px,22vw,330px);align-self:stretch;aspect-ratio:auto}
-.kLanding .storyWords{color:var(--ink);padding:clamp(20px,3vw,44px)}
-.kLanding .storyWords small{font:700 14px Bricolage,sans-serif;letter-spacing:.1em;color:var(--ink)}
-.kLanding .storyWords h3{font-size:clamp(32px,3.8vw,56px);margin:10px 0}
-.kLanding .storyWords blockquote{font-size:clamp(15px,1.4vw,20px);white-space:normal;line-height:1.45}
+.campusRibbon b{gap:32px;padding:12px 32px 12px 0;font:660 .72rem/1.2 var(--ui);text-transform:uppercase;letter-spacing:.15em}
+.campusRibbon b svg{font-size:11px}
+@media(max-width:740px){
+  .kScene{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 5%;padding:38px 4% 30px}
+  .kIntro{display:contents}
+  .kCampus,.kIntro #campus-title{grid-column:1/-1;justify-self:center}
+  .kCampus{margin-bottom:21px}
+  .kIntro #campus-title{font-size:clamp(44px,14vw,82px);margin-bottom:clamp(22px,5vw,29px)}
+  .kBag,.kCamera,.kHero .kExplore{grid-row:3;justify-self:center;margin:0}
+  .kBag{grid-column:1;max-width:134px}
+  .kCamera{grid-column:3;max-width:153px}
+  .kHero .kExplore{grid-column:2;font-size:clamp(13px,3.5vw,16px);padding:12px clamp(10px,3.1vw,20px);gap:6px;white-space:nowrap}
+  .orbitField{inset:auto 0 -3%;height:61%}
+  .campusRibbon b{padding:10px 18px 10px 0;gap:18px;font-size:10px}
+  .kSticker{min-height:48px;filter:drop-shadow(0 9px 8px #134dc92b)}
+}
+
+/* Keep the lead shop and the daily listings on the same grid. */
+.kLanding>:is(#featured,.storyShelf,.kFoot){width:min(calc(100% - 2 * var(--gutter)),1180px)}
+.kLanding .storyShelf{margin-block:var(--section-gap) 0;padding:0;border:0;position:relative}
+.kLanding .storyBar{margin:0 0 clamp(16px,1.6vw,24px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kLanding .storyBar h2,.kLanding #featured h2{
+  font:710 clamp(27px,3.1vw,44px)/1.1 var(--k-display);letter-spacing:-.045em;
+  color:var(--ink);margin:0;text-wrap:balance;
+}
+.kLanding .storyControls{gap:8px;flex-shrink:0}
+.storyControls button{border-color:var(--rule);background:var(--k-surface)}
+.kLanding .storySpread{
+  display:grid;grid-template-columns:minmax(0,42%) 1fr;align-items:stretch;
+  background:linear-gradient(112deg,var(--k-soft),var(--k-surface) 82%);
+  border:1px solid var(--rule);border-radius:22px;gap:0;padding:0;overflow:hidden;
+}
+.kLanding .storyPhoto{min-height:clamp(235px,22vw,316px);align-self:stretch;aspect-ratio:auto}
+.kLanding .storyWords{color:var(--ink);padding:clamp(22px,3.4vw,48px)}
+.kLanding .storyWords small{font:700 13px/1.2 var(--ui);letter-spacing:.09em;color:var(--accent-deep)}
+#root .kLanding .storyWords h3{font:720 clamp(30px,3.2vw,46px)/1.08 var(--ui);margin:10px 0;letter-spacing:-.04em}
+.kLanding .storyWords blockquote{font-size:clamp(16px,1.4vw,20px);white-space:normal;color:var(--muted-ink);line-height:1.48}
 .kLanding .storyWords h3 svg{display:none}
 .kLanding .storyVisit,.directory a.pickLink{
-  display:inline-flex;align-items:center;gap:10px;margin-top:18px;min-height:44px;background:var(--ink);
-  color:var(--paper);border-radius:30px;padding:10px 20px;text-decoration:none;font:400 16px var(--ui)
+  display:inline-flex;align-items:center;gap:12px;margin-top:20px;min-height:44px;background:var(--ink);
+  color:var(--paper);border-radius:12px;padding:11px 19px;text-decoration:none;font:620 16px/1.25 var(--ui)
 }
 .kLanding .storyVisit .clipIcon{color:inherit;font-size:16px}
 .kLanding a.storyVisit:is(:hover,:focus-visible),.directory a.pickLink:hover{color:var(--k-on-accent);background:var(--accent-deep)}
-.kLanding #featured{padding-top:clamp(40px,5vw,76px)}
-#featured h2 svg{color:var(--accent)}
-.kTopics button:nth-child(2):not([aria-pressed=true]){background:var(--peach)}
-.kTopics button:nth-child(3):not([aria-pressed=true]){background:var(--mint)}
-.kTopics label[data-current=false]{background:var(--sun)}
-.kTopics button:not([aria-pressed=true]),.kTopics label[data-current=false]{border-color:transparent;color:var(--ink)}
+.kLanding #featured{padding-top:var(--section-gap)}
+.kLanding .kTopics{margin:20px 0 clamp(20px,2.3vw,32px)}
+.kTopics button:not([aria-pressed=true]),.kTopics label[data-current=false]{
+  border-color:var(--rule);color:var(--ink);background:var(--k-surface)
+}
+.kTopics :is(button,label){font-weight:580}
 .kTopics button:hover,.kTopics label:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 .kLanding .followTopic{display:inline-flex;align-items:center;gap:8px;margin:-5px 0 20px;padding:8px}
-.kGrid .listingPrice,.shopGrid[data-owner=false] .itemInfo strong{background:transparent;padding:0;color:var(--ink)}
-.viewListing{background:var(--k-soft);border-radius:30px;padding:10px 14px;align-self:flex-start;font-size:clamp(14px,1.1vw,18px);color:var(--ink)}
-.kGrid .findCard:nth-child(3n+1) .viewListing{background:var(--sun)}
-.kGrid .findCard:nth-child(3n+2) .viewListing{background:var(--mint)}
-.kGrid .findCard:nth-child(3n+3) .viewListing{background:var(--peach)}
-.kGrid .findCard:is(:focus-within,:hover) .viewListing{color:var(--paper);background:var(--ink)}
+.kGrid{--corner:clamp(9px,1.1vw,13px);--inset:clamp(6px,.8vw,12px);gap:var(--card-gap)}
+.kGrid .findCard .businessName{color:var(--accent-deep);font-weight:550}
+.kGrid .findCard h3{margin:0;font-weight:680;letter-spacing:-.028em}
+.kGrid .findCard .findProduct{gap:10px}
+.kGrid .listingPrice,.shopGrid[data-owner=false] .itemInfo strong{background:transparent;padding:0;color:var(--ink);font-weight:690}
+.viewListing{background:var(--k-soft);border-radius:10px;padding:10px 14px;align-self:flex-start;font-size:clamp(14px,1.1vw,17px);color:var(--accent-deep);font-weight:600}
+.kGrid .findCard:is(:focus-within,:hover) .viewListing{color:var(--k-on-accent);background:var(--accent)}
+.kLanding .kMore,.kLanding .kFoot a:not(.kHome){font-weight:620}
+.kLanding .kFoot .kHome{margin-block:0}
 @media(max-width:740px){
-  .kLanding .storyBar h2{font-size:clamp(24px,6vw,40px)}
-  .kLanding .storyBar{flex-wrap:wrap}
-  .kLanding .storyControls{gap:3px}
+  .kLanding .storyBar{flex-wrap:wrap;gap:10px}
+  .kLanding .storyBar h2{flex:1 1 126px;font-size:clamp(22px,5.8vw,30px)}
+  .kLanding .storyControls{gap:4px}
   .kLanding .storyControls button{width:40px;height:40px;min-height:40px;padding:0}
-  .kLanding .storySpread{grid-template-columns:36% minmax(0,1fr);border-radius:21px}
-  .kLanding .storyPhoto{min-height:185px}
-  .kLanding .storyWords{padding:18px 14px}
+  .kLanding .storySpread{grid-template-columns:38% minmax(0,1fr);border-radius:17px}
+  .kLanding .storyPhoto{min-height:193px}
+  .kLanding .storyWords{padding:18px clamp(14px,4.3vw,25px)}
   .kLanding .storyWords small{font-size:11px}
-  .kLanding .storyWords h3{font-size:clamp(23px,6.5vw,36px);margin:6px 0}
+  #root .kLanding .storyWords h3{font-size:clamp(21px,5.6vw,32px);margin:7px 0}
   .kLanding .storyWords blockquote{font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-  .kLanding .storyVisit{margin-top:10px;padding:8px 16px;font-size:14px}
+  .kLanding .storyVisit{margin-top:14px;padding:9px 15px;font-size:14px}
   .kLanding .storyControls span{font-size:13px}
-  .campusRibbon b{font-size:11px;gap:15px;padding-right:15px}
-}
-@media(max-width:640px){
-  .kLanding .kScene{padding:46px 0 0;min-height:clamp(355px,94vw,452px)}
-  .kLanding .kBag{bottom:11%}
-  .kLanding .kCamera{bottom:12%}
-  .kIntro #campus-title{font-size:clamp(48px,14vw,80px)}
-  .kLanding .kExplore{margin-top:clamp(15px,5vw,27px)}
-  .kLanding .kTopics{margin-bottom:19px}
+  .kLanding .kTopics{margin:16px 0 20px}
+  .kGrid .viewListing{padding:9px 12px}
 }
 @media(max-width:540px){
-  .kLanding .storyBar h2{max-width:53%}
-  .kLanding .storyControls button{width:36px;height:40px}
   .kLanding .storyControls span{display:none}
+  .kGrid .findProduct h3{font-size:clamp(16px,4.4vw,21px)}
 }
 @media(max-width:365px){
-  .kLanding .storyBar h2{font-size:23px}
-  .kLanding .storyControls button{min-width:34px;width:34px}
-  .kLanding .storyBar{gap:3px}
-  .kLanding .kExplore{font-size:12px}
+  .kLanding .storyControls button{min-width:37px;width:37px}
+  .kLanding .storyBar h2{font-size:20px}
+  .kLanding .storyVisit{padding-inline:12px}
+  .kHero .kExplore{font-size:12.5px;gap:4px;padding-inline:10px}
 }
 
 /* Private interests and the public listing page for each tag. */
@@ -144,14 +193,11 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
   background:var(--k-soft);color:var(--ink);border:1px solid transparent;border-radius:22px;text-decoration:none;font-size:15px
 }
 .memberPage .interestTop button{background:var(--ink);color:var(--paper)}
-.interestChips a:nth-child(3n+1){background:var(--sun)}
-.interestChips a:nth-child(3n+2){background:var(--peach)}
-.interestChips a:nth-child(3n){background:var(--mint)}
 .interestChips a:hover{border-color:var(--accent)}
-.memberPage .interestChips button[aria-pressed=true]{border-color:var(--accent);background:var(--mint)}
+.memberPage .interestChips button[aria-pressed=true]{border-color:var(--accent);background:var(--k-soft)}
 .tagPage .tagBack{min-height:44px;text-decoration:none;width:fit-content}
 .tagBanner{border-radius:23px;padding:clamp(20px,4vw,60px);flex-wrap:wrap;justify-content:space-between;
-  background:radial-gradient(#fff6 1px,transparent 1.3px) center/10px 10px,var(--mint)}
+  background:radial-gradient(#fff6 1px,transparent 1.3px) center/10px 10px,var(--k-soft)}
 .tagBanner h1,.tagPage h2{font:400 clamp(48px,7vw,100px)/1 var(--k-display);margin:0;color:var(--ink);letter-spacing:0}
 .tagPage h2{font-size:clamp(27px,3.3vw,48px);margin:28px 0 20px}
 .tagPage .interestChips{margin-top:16px}
@@ -160,8 +206,7 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
 
 
 /* Move sellers up the page for discovery. Search and price sort put results first. */
-.directory[data-services=false] .directoryBanner{background-color:var(--peach);color:var(--ink)}
-.directory[data-services=true] .directoryBanner{background-color:var(--mint);color:var(--ink)}
+.directory[data-services] .directoryBanner{background-color:var(--k-soft);color:var(--ink)}
 .directory .directoryBanner{padding:clamp(14px,2.1vw,30px)}
 .directoryMast .directoryScenery{width:min(54%,465px);display:block;flex:none}
 .directoryMast #seller-index{font-size:clamp(36px,7vw,95px);letter-spacing:-.015em}
@@ -169,7 +214,7 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
 .directory .providerPhoto{border-radius:50%;box-shadow:0 0 0 3px var(--k-surface),0 0 0 4px var(--rule)}
 .providerRow:hover{background:var(--k-soft)}
 .directory .topicPick{display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr) auto;align-items:center;gap:clamp(18px,3vw,40px);
-  position:relative;overflow:hidden;margin:clamp(27px,4vw,55px) 0;border-radius:25px;background:var(--sun);padding:16px clamp(16px,3vw,40px) 16px 16px}
+  position:relative;overflow:hidden;margin:clamp(27px,4vw,55px) 0;border-radius:25px;background:var(--k-soft);padding:16px clamp(16px,3vw,40px) 16px 16px}
 .pickArt{display:grid;place-items:center;overflow:hidden;background:var(--k-surface);border-radius:16px}
 .pickArt img,.pickArt svg{display:block;width:100%;height:clamp(155px,17vw,215px);object-fit:cover}
 .pickArt svg{padding:14px}
@@ -182,10 +227,7 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
 .skillLinks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-block:clamp(22px,3vw,42px);
   padding:24px 5%;border-radius:26px;background:var(--k-soft)}
 .directory .skillLinks button{border:0;background:none;color:var(--ink);padding:2px;flex-direction:column;font-size:clamp(13px,1.55vw,19px);width:100%}
-.skillLinks svg{width:clamp(47px,7.5vw,89px);padding:clamp(9px,1.5vw,20px);border-radius:50%;background:var(--peach);rotate:-7deg}
-.skillLinks button:nth-child(2) svg{background:var(--mint);rotate:10deg}
-.skillLinks button:nth-child(3) svg{background:var(--lilac);rotate:-8deg}
-.skillLinks button:nth-child(4) svg{background:var(--sun);rotate:5deg}
+.skillLinks svg{width:clamp(47px,7.5vw,89px);padding:clamp(9px,1.5vw,20px);border-radius:50%;background:var(--k-soft)}
 .skillLinks button:is([aria-pressed=true],:hover) svg{outline:2px dashed currentColor;outline-offset:3px}
 .listingTopic{justify-content:space-between;margin-bottom:9px}
 .listingTopic .productCategory{display:flex;flex:1}
@@ -194,9 +236,9 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
   display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--k-soft);color:var(--ink);
   border:0;font-size:23px;padding:0
 }
-.listingBookmark[aria-pressed=true]{background:var(--sun)}
+.listingBookmark[aria-pressed=true]{background:var(--k-soft)}
 .listingBookmark[aria-pressed=true] svg{fill:currentColor}
-.productDetails details.pickupInfo{display:block;background:var(--mint);color:var(--ink);padding:0 16px}
+.productDetails details.pickupInfo{display:block;background:var(--k-soft);color:var(--ink);padding:0 16px}
 .pickupInfo summary{min-height:52px;list-style:none;cursor:pointer;font-weight:400}
 .pickupInfo summary::-webkit-details-marker{display:none}
 .pickupInfo summary svg:last-child{margin-left:auto}
@@ -205,13 +247,13 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
 .pickupInfo[open] p:last-child{margin-bottom:0}
 .shopShelf .shopGrid[data-owner=false]{grid-template-columns:repeat(3,minmax(0,1fr))}
 .shopGrid[data-owner=false] .itemInfo p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.shopGrid[data-owner=false] .itemInfo strong{background:var(--sun);color:var(--ink)}
-main[data-page=outings] .tripIntro{background-color:var(--mint)}
+.shopGrid[data-owner=false] .itemInfo strong{background:var(--k-soft);color:var(--ink)}
+main[data-page=outings] .tripIntro{background-color:var(--k-soft)}
 main[data-page=outings] .tripGroup{background-color:var(--k-tint)}
-main[data-page=outings] .inboxHeading{background-color:var(--lilac)}
-main[data-page=outings] .directInvite,.orderDesk .orderBanner{background-color:var(--peach)}
-.noticeSheet .noticeHeader{background-color:var(--mint)}
-.noticeSheet .noticeItem[data-unread=true] i{background:var(--sun)}
+main[data-page=outings] .inboxHeading{background-color:var(--k-soft)}
+main[data-page=outings] .directInvite,.orderDesk .orderBanner{background-color:var(--k-soft)}
+.noticeSheet .noticeHeader{background-color:var(--k-soft)}
+.noticeSheet .noticeItem[data-unread=true] i{background:var(--k-soft)}
 @media(max-width:740px){
   .directoryMast .directoryScenery{width:54%}
   .directoryMast #seller-index{font-size:clamp(29px,8.3vw,53px)}

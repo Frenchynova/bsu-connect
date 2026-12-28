@@ -2,7 +2,7 @@ import React from 'react';
 
 function Sticker({className='',children}){
   return <svg className={'kLoop '+className} viewBox="0 0 120 112" fill="none" aria-hidden="true"
-    stroke="#123f62" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round">{children}</svg>;
+    stroke="#16396d" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round">{children}</svg>;
 }
 
 export function Trolley(){
@@ -19,8 +19,7 @@ export function Trolley(){
       <path d="M31 42h78l-9 30-61 3Z" fill="#f9fdff"/>
       <path d="M42 82h54M93 50l-4 16" stroke="#6db9e7"/>
       <path d="M6 54h15m-8 11h9m-2 11h7" strokeWidth="3"/>
-      <path className="inkBlink" d="M55 53v3m21-3v3" strokeWidth="5"/>
-      <path d="M60 62q6 7 12 0" strokeWidth="3"/>
+      <path d="M46 53v17m16-17v16m16-16v15" stroke="#2563eb" strokeWidth="3"/>
     </g>
     {[48,89].map(x=><g transform={'translate('+x+' 94)'} key={x}>
       <circle r="11" fill="white" stroke="white"/><circle r="9" fill="#66b9e8"/>
@@ -57,10 +56,7 @@ export function Loupe(){
       <circle cx="52" cy="48" r="32" fill="#70b6e3"/>
       <circle cx="52" cy="48" r="25" fill="#ecf9ff" strokeWidth="2.5"/>
       <path d="M37 36q5-7 13-6" stroke="#80c7f0" strokeWidth="3"/>
-      <g className="lensLook">
-        <path className="inkBlink" d="M43 46v5m17-5v5" strokeWidth="5"/>
-        <circle cx="52" cy="59" r="2" strokeWidth="2"/>
-      </g>
+      <path className="lensLook" d="M42 49h20M52 39v20" stroke="#2563eb"/>
     </g>
   </Sticker>;
 }
@@ -83,24 +79,23 @@ export function Tag(){
 export function InstantPrint({name}){
   const initial=Array.from(name.trim())[0];
   return <svg className="kLoop instantPrint" viewBox="0 0 206 174" aria-hidden="true" fill="none"
-    stroke="#123f62" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+    stroke="#16396d" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
     <ellipse cx="104" cy="161" rx="76" ry="6" stroke="none" fill="#174f79" opacity=".14"/>
     <g transform="rotate(-7 102 120)">
       <g className="photoSlip">
         <rect x="64" y="15" width="77" height="73" rx="4" fill="white" stroke="white" strokeWidth="10"/>
         <rect x="64" y="15" width="77" height="73" rx="4" fill="#fff"/>
-        <path d="M73 24h59v59H73Z" fill="#85cef3" strokeWidth="2"/>
-        <text x="102" y="69" textAnchor="middle" fill="#123f62" stroke="none">{initial}</text>
+        <path d="M73 24h59v59H73Z" fill="#c9ddff" strokeWidth="2"/>
+        <text x="102" y="69" textAnchor="middle" fill="#16396d" stroke="none">{initial}</text>
         <path d="M115 38q6 0 7-8 1 8 7 8-6 1-7 8-1-7-7-8Z" fill="white" stroke="none"/>
       </g>
       <path d="M49 155q-13 0-13-15v-23l12-30q2-5 9-5h91q7 0 10 5l12 30v23q0 15-13 15Z" fill="white" stroke="white" strokeWidth="11"/>
-      <path d="M37 115 49 86q2-4 9-4h91q7 0 9 6l11 27Z" fill="#6fb9e4"/>
+      <path d="M37 115 49 86q2-4 9-4h91q7 0 9 6l11 27Z" fill="#70a2ff"/>
       <path d="M58 87h88" strokeWidth="5"/>
       <rect x="36" y="105" width="134" height="48" rx="12" fill="#faffff"/>
       <path d="M43 140q1 6 8 6h40m5 0h5" stroke="#b4def8"/>
       <circle cx="55" cy="121" r="5.5" fill="#75c6ec"/>
-      <path className="inkBlink" d="M87 122v6m30-6v6" strokeWidth="6"/>
-      <path d="M95 132q7 9 14 0"/>
+      <path d="M79 125h37" stroke="#2563eb" strokeWidth="6"/>
       <path d="M138 117h19m-19 7h19m-19 7h10" stroke="#5faee2" strokeWidth="3"/>
     </g>
     <g className="printBurst">

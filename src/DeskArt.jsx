@@ -10,9 +10,7 @@ export function CoffeeBreak(){
     <path d="M67 34h47v30q0 17-18 17H84q-17 0-17-16Z" fill="#fafdff" stroke="none"/>
     <ellipse cx="94" cy="34" rx="29" ry="6" fill="#d8f1ff"/>
     <ellipse cx="94" cy="35" rx="24" ry="3.4" fill="#22668b" stroke="none"/>
-    <path d="M84 54v3m19-3v3" strokeWidth="5" className="inkBlink"/>
-    <path d="M89 62q5 7 10 0"/>
-    <path d="M78 60l-2 2m5-1-2 3m28-3-2 3m6-3-2 2" strokeWidth="2" stroke="#68b8e9"/>
+    <path d="M87 51v17m14-17L87 64m6-5 9 10" stroke="#2563eb" strokeWidth="4"/>
     {[83,95,106].map((x,i)=><g key={x} transform={'translate('+x+' 26)'}>
       <path className="steam" d="M0 1c8-9-9-10-2-21" stroke="var(--accent)" strokeWidth="2.6" style={{animationDelay:(i*-.86)+'s'}}/>
     </g>)}
@@ -27,31 +25,26 @@ export function CoffeeBreak(){
 }
 
 export function Keepsakes(){
-  return <svg className="keepsakes kLoop" aria-hidden="true" viewBox="0 0 224 138" stroke="#133f62"
-    strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none">
+  return <svg className="keepsakes kLoop" aria-hidden="true" viewBox="0 0 224 138" stroke="#174bc4"
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none">
     <ellipse cx="112" cy="126" rx="81" ry="5" fill="var(--k-tint)" stroke="none"/>
-    <path d="M49 55q0-7 7-7h34l11 9h68q7 0 7 7l-7 54H54Z" fill="#3889bc"/>
+    <path d="M49 55q0-7 7-7h34l11 9h68q7 0 7 7l-7 54H54Z" fill="#174bc4"/>
     <g className="printLeft">
       <g transform="rotate(-12 88 87)">
         <rect x="60" y="30" width="58" height="75" rx="5" fill="white"/>
-        <path d="M66 37h46v44H66Z" fill="#ade1ff" strokeWidth="1.8"/>
+        <path d="M66 37h46v44H66Z" fill="#c9ddff" strokeWidth="1.8"/>
         <circle cx="80" cy="48" r="6" fill="white" stroke="none"/>
-        <path d="m66 66 19-11 10 8 17-11v29H66Z" fill="#529eca" strokeWidth="2"/>
+        <path d="m66 66 19-11 10 8 17-11v29H66Z" fill="#2563eb"/>
       </g>
     </g>
     <g className="printRight">
       <g transform="rotate(11 141 84)">
         <rect x="103" y="26" width="55" height="72" rx="5" fill="#f6fcff"/>
-        <path d="M111 38h17m-17 9h9m-9 10h31" stroke="#5ba8d3"/>
-        <path d="M133 26V46l7-5 7 5V26Z" fill="#83ccf3"/>
+        <path d="M111 38h17m-17 9h9m-9 10h31" stroke="#709ff4"/>
+        <path d="M133 26V46l7-5 7 5V26Z" fill="#c9ddff"/>
       </g>
     </g>
-    <path d="M45 80q-1-8 7-8H176q8 0 6 8l-10 37q-1 7-8 7H63q-7 0-8-7Z" fill="#86cbf5"/>
-    <path d="M57 81h42m7 0h6" stroke="white" strokeWidth="3"/>
-    <g className="inkBlink"><path d="M99 94v4m27-4v4" strokeWidth="5.5"/></g>
-    <path d="M106 104q6 9 13 0"/>
-    <path d="m89 98-3 4m9-4-3 4m42-4-3 4m9-4-3 4" stroke="#3180b4"/>
-    <path className="lensShine" d="M27 64Q28 78 39 79 28 80 27 94 26 80 15 79 26 78 27 64" fill="white"/>
-    <path className="skyGlint" d="M184 17q1 16 15 17-14 2-15 18-2-16-16-18 14-1 16-17" fill="#80c4ee"/>
+    <path d="M45 80q-1-8 7-8H176q8 0 6 8l-10 37q-1 7-8 7H63q-7 0-8-7Z" fill="#2563eb"/>
+    <path d="M103 86H123V111L113 104L103 111Z" fill="white" stroke="none"/>
   </svg>;
 }

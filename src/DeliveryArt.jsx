@@ -71,12 +71,10 @@ export default function DeliveryArt(){
           <path d="M104 39Q92 47 78 38T48 38l10 4-7 9Q66 42 79 50T104 47Z" fill="#66b6e9" strokeWidth="2.3"/>
         </g>
         <rect x="100" y="31" width="48" height="41" rx="4" fill="#f8fdff"/>
-        <path d="M99 32h50V42H99Z" fill="#89cef7"/>
-        <path d="M124 32C88 31 107 3 124 32C143 3 158 32 124 32Z" fill="#73c1f0"/>
+        <path d="M99 32h50V42H99Z" fill="#a7caff"/>
+        <path d="M124 32C88 31 107 3 124 32C143 3 158 32 124 32Z" fill="#699fff"/>
         <path d="M119 32h10V42h-10Z" fill="white" strokeWidth="2"/>
-        <path className="inkBlink" d="M114 52v3m20-3v3" strokeWidth="4.5"/>
-        <path d="M118 59q6 8 12 0"/>
-        <path d="M111 59l-2 3m30-3-2 3" stroke="#64b6e6"/>
+        <path d="M119 43h10v28h-10Z" fill="#5798ff" strokeWidth="1.5"/>
       </g>
     </g>
     <path d="M70 7q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11ZM263 14q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Z" fill="currentColor"/>

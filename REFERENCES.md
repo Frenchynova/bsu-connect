@@ -2,7 +2,7 @@
 
 ## Project inputs and AI use
 
-The team provided the Konnekt logos, visual direction, page sketches, feedback and navigation ideas. Product photos come from sellers. The two example accounts in [demo.js](demo.js) are fictional.
+The team provided the initial Konnekt logos, visual direction, page sketches, feedback and navigation ideas. Product photos come from sellers. The two example accounts in [demo.js](demo.js) are fictional.
 
 OpenAI’s ChatGPT and Codex were used extensively for planning, generating and revising React components, styles, server and database code, creating SVG illustrations, troubleshooting, writing and running checks, deployment assistance and drafting documentation (OpenAI, 2026). Prompted output is AI-generated work. These credits describe the project as a whole and cannot establish an individual student's contribution or the proportion of external material in it.
 
@@ -34,7 +34,7 @@ The following sources were consulted while checking the implementation and instr
 
 ## Artwork and software credits
 
-Konnekt serves Modak and Young Serif locally. Bricolage Grotesque is available for shop headings (Fontsource, n.d.-a, n.d.-b and n.d.-c). The [font directory](public/fonts/) contains licence notices, including those for the older Gloock and Instrument assets. Three.js was used for an earlier map prototype that is no longer part of the interface. See the [MIT licence](public/three-LICENSE.txt).
+Konnekt uses locally hosted Bricolage Grotesque for its interface. Shop headings can also use Modak or Young Serif (Fontsource, n.d.-a, n.d.-b and n.d.-c). The [font directory](public/fonts/) contains licence notices, including those for the older Gloock and Instrument assets. Three.js was used for an earlier map prototype that is no longer part of the interface. See the [MIT licence](public/three-LICENSE.txt).
 
 ## Sources retained from earlier design work
 

@@ -1,4 +1,5 @@
 /* Keep the seller's type on the shop name and stickers, away from form controls. */
+.canvasPage[data-font=default]{--canvasHeading:Modak,Bricolage,sans-serif}
 .canvasPage[data-font=young]{--canvasHeading:"Young Serif",Georgia,serif}
 .canvasPage[data-kind=shop] .shopTypeSample,
 .canvasPage[data-kind=shop] .shopHero h1{
@@ -46,7 +47,7 @@ main[data-page=market] .canvasPage[data-kind=shop][data-tinted] .detail.seller.s
   border-color:var(--accent);
   box-shadow:inset 0 0 0 1px var(--accent);
 }
-.shopTypeList button span{font:400 1.9rem/1.12 var(--k-display)}
+.shopTypeList button span{font:400 1.9rem/1.12 Modak,Bricolage,sans-serif}
 .shopTypeList [data-type=young] span{font-family:"Young Serif",Georgia,serif}
 .shopTypeList [data-type=sans] span{font-family:Bricolage,"Segoe UI",sans-serif;font-weight:750}
 .shopTypeList [data-type=serif] span{font-family:Gloock,Georgia,serif}

@@ -1,0 +1,111 @@
+/* Use one spacing rhythm for the three browse screens. Keep the artwork above
+   the controls so text can grow or wrap independently of the illustration. */
+.directory{
+  --shelf-gap:clamp(26px,3.2vw,44px);
+  --gap:clamp(12px,1.55vw,22px);
+  --corner:clamp(16px,1.6vw,22px);
+  margin:clamp(14px,1.7vw,24px) auto 0;
+}
+main .directory[data-services] .directoryBanner,.directory .tagBanner{
+  background:linear-gradient(113deg,var(--k-soft) 30%,var(--k-tint));
+  border-radius:var(--corner);
+  color:var(--ink);
+}
+.directory .directoryBanner{padding:10px clamp(16px,2.5vw,36px) clamp(16px,2vw,28px)}
+.directoryMast #seller-index,.directory .tagBanner h1{
+  font-size:clamp(38px,6vw,78px);font-weight:750;line-height:1.05;letter-spacing:-.055em;
+}
+.directoryMast .directoryScenery{width:min(43%,clamp(170px,20vw,260px));height:auto}
+html[data-motion=on] .directoryScenery .marketTote{transform-origin:181px 129px}
+.directory .directoryTools{margin-top:8px}
+.directory .directoryTools :is(.directorySearch,.refineButton,.directorySort){
+  border:1px solid var(--rule);border-radius:13px;box-shadow:0 2px 9px var(--k-shadow);
+}
+.directory .refineButton,.directorySort select,.directory .directoryHeading a,.refineOptions legend{font-weight:600}
+main .directory :is(.refineTitle,.firstListing,.directoryEmpty){
+  background:var(--k-soft);border-radius:var(--corner);
+}
+main .directory .refineTitle{border-radius:0}
+.directory .refineTitle button{padding:0}
+.directory .refineFooter button,.directory .marketLoadMore,.directory a.pickLink{border-radius:12px;font-weight:600}
+.directory :is(.seeResults,a.pickLink){background:var(--accent);color:var(--k-on-accent)}
+.directory :is(.seeResults,a.pickLink):hover{background:var(--accent-deep);color:var(--k-on-accent)}
+.directory .facetChoices{gap:9px}
+.directory .facetChoices span{border-radius:12px}
+
+/* Group each heading with its grid. Keep the seller link and save control
+   large enough for touch, even on the two-column mobile layout. */
+.directory :is(.providerList,.directoryShelf,.storyShelf){margin-top:var(--shelf-gap)}
+.directory .directoryHeading{margin-bottom:clamp(10px,1.25vw,18px)}
+.directory :is(.directoryHeading h2,.refineTitle h2),.directory.tagPage h2,
+main[data-page=market] .directory .storyBar h2{
+  font-size:clamp(25px,2.7vw,38px);line-height:1.15;letter-spacing:-.035em;font-weight:700;color:var(--ink);
+}
+.directory :is(.providerGrid,.directoryGrid){gap:var(--gap)}
+.directory .providerRow{
+  grid-template-columns:clamp(64px,6.4vw,88px) minmax(0,1fr) 17px;
+  gap:clamp(12px,1.25vw,18px);padding:clamp(14px,1.35vw,20px);border-radius:var(--corner);
+}
+.directory .providerPhoto{border-radius:16px;box-shadow:none}
+.directory .providerPhoto .monogram{padding:0;container-type:inline-size}
+.directory .providerPhoto .shopPrint b{font-size:clamp(19px,39cqw,34px);font-weight:680;white-space:nowrap}
+.directory .providerRow strong{font-weight:680;letter-spacing:-.02em}
+.directory .providerRow>span>span{font-size:14px}
+.directory .providerRow>svg{color:var(--accent)}
+.directory .listingGrid{--corner:clamp(9px,1.1vw,13px);--inset:clamp(6px,.8vw,12px)}
+.directory .businessName{color:var(--accent-deep);font-weight:550}
+.directory .findProduct{gap:10px}
+.directory .findProduct strong{font-weight:650}
+.directory .listingPrice{padding:0;background:none;color:var(--ink);font-weight:700}
+.directory .storyShelf{padding-top:0;border:none}
+.directory .storySpread{background:var(--k-soft);border-radius:var(--corner)}
+.directory .storyPhoto{min-height:clamp(230px,24vw,342px)}
+.directory .storyWords{padding:clamp(20px,3vw,40px)}
+.directory .storyWords h3,.directory .pickText h2{
+  font-size:clamp(24px,3.2vw,42px);line-height:1.1;letter-spacing:-.035em;font-weight:700;
+}
+
+/* Discovery blocks share the same neutral base as listing cards. */
+.directory .topicPick,.directory .skillLinks{
+  background:var(--k-surface);border-radius:var(--corner);border:1px solid var(--rule);
+  margin-block:var(--shelf-gap);
+}
+.directory .pickArt{background:var(--k-soft);border-radius:12px}
+.directory .pickText small,.directory .pickNav{color:var(--muted-ink)}
+.directory .pickText small a{color:var(--accent-deep);font-weight:600}
+.directory .pickNav button{border-color:var(--rule);border-radius:50%}
+.directory .skillLinks button{font-weight:600;min-width:0}
+.directory .skillLinks button svg{
+  background:var(--k-soft);color:var(--accent-deep);rotate:none;outline:none;
+  width:clamp(44px,5vw,64px);padding:clamp(10px,1.1vw,15px);
+}
+.directory .skillLinks button:is(:hover,[aria-pressed=true]) svg{background:var(--accent);color:var(--k-on-accent)}
+.directory .tagBack{margin-bottom:8px;color:var(--accent-deep);font-weight:600}
+.directory .tagBanner{padding:clamp(24px,4vw,54px) clamp(16px,2.5vw,36px);gap:18px}
+.directory .tagBanner h1{overflow-wrap:anywhere;min-width:0}
+.directory.tagPage .interestChips{gap:8px;margin-top:18px}
+.directory.tagPage .interestChips a{
+  min-height:44px;background:var(--k-surface);border-color:var(--rule);color:var(--ink);font-weight:550;
+}
+.directory.tagPage .interestChips a:hover{border-color:var(--accent);color:var(--accent-deep)}
+.directory.tagPage h2{margin:var(--shelf-gap) 0 16px}
+@media(max-width:740px){
+  .directoryMast #seller-index{font-size:clamp(31px,8.65vw,52px)}
+  .directory .directoryTools{gap:9px}
+  .directory .directoryTools :is(.refineButton,.directorySort){min-height:46px;padding-inline:5px}
+  .directory .directorySearch{min-height:48px}
+  .directory .directoryGrid{row-gap:16px}
+  .directory .topicPick{padding:12px;gap:12px 14px}
+  .directory .pickText h2{font-size:clamp(20px,5.3vw,30px)}
+  .directory .pickNav{gap:9px}
+  main[data-page=market] .directory .storyBar h2{font-size:clamp(20px,5.5vw,27px)}
+  .directory .storyBar .storyControls span{display:none}
+}
+@media(max-width:700px){.directory .storyPhoto{min-height:0}}
+@media(max-width:380px){
+  .directory .directoryBanner{padding-inline:12px}
+  .directory .directoryTools{grid-template-columns:minmax(0,1fr) 151px}
+  .directory .directoryHeading h2{font-size:23px}
+  .directory .topicPick{gap:10px;padding:10px}
+  .directory .skillLinks button{font-size:12px}
+}

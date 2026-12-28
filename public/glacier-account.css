@@ -1,0 +1,158 @@
+/* Keep the physical pass blue in either theme. Its backdrop follows the page. */
+.loginLayout .accessStudio {
+  background:linear-gradient(150deg,var(--k-soft),var(--k-tint));
+  color:var(--ink);
+}
+.kPassSky {
+  background:radial-gradient(ellipse closest-side at 50% 32%,var(--k-surface),transparent);
+}
+.kPassSky::before {
+  content:"";
+  position:absolute;
+  width:118%;
+  aspect-ratio:1;
+  left:50%;
+  top:32%;
+  transform:translate(-50%,-50%);
+  background:repeating-radial-gradient(circle closest-side,transparent 0 13%,currentColor 13.1% 13.3%);
+  opacity:.08;
+  mask-image:radial-gradient(ellipse closest-side,#000 50%,transparent);
+}
+.loginLayout .accessPassStage::before {
+  background:repeating-linear-gradient(6deg,#c9ddff 0 1px,#2563eb 1px 3px);
+}
+.loginLayout .accessPassCard {
+  background:#10254a;
+  border-color:#e2eeff;
+  box-shadow:0 2px 0 #45649c,4px 18px 30px #10254a40;
+}
+.loginLayout .accessPassBrand {
+  inset:22px auto auto 17px;
+  width:auto;
+  height:auto;
+  transform:none;
+  gap:4px;
+  font:750 12px var(--ui);
+  color:#10254a;
+  letter-spacing:-.035em;
+}
+.loginLayout .accessPassBrand img {width:16px;height:16px}
+.loginLayout .accessPassStamp {background:#e2eeff}
+.loginLayout .accessPassType strong {font-weight:650}
+.loginLayout .accessPassType small {color:#c9ddff}
+.accessStudio .kHello {
+  inset:61% 3% auto;
+  font:750 min(18cqw,11.5cqh)/.98 var(--k-display);
+  color:var(--ink);
+  letter-spacing:-.055em;
+  transform:none;
+}
+.accessStudio .kHello span {
+  color:var(--accent-deep);
+  -webkit-text-stroke:0;
+  text-shadow:none;
+}
+.loginLayout .accessCaption {bottom:4%;color:var(--ink)}
+.loginLayout .accessCaption p {font-weight:650;line-height:1.4}
+.loginLayout .accessCaption button {
+  background:var(--k-surface);
+  color:var(--accent-deep);
+  border-color:var(--rule);
+  font-weight:600;
+}
+
+/* Sign in, registration and password recovery share the same form. */
+.loginLayout .loginForm .auth h1 {
+  color:var(--ink);
+  font-weight:750;
+  letter-spacing:-.045em;
+  word-spacing:normal;
+  margin-bottom:24px;
+}
+.loginLayout .loginForm .auth :is(.google,.actions button) {
+  border-radius:13px;
+  font-weight:650;
+  box-shadow:none;
+}
+.loginLayout .loginForm .auth .google {background:var(--k-surface);border:1px solid var(--rule);color:var(--ink)}
+.loginLayout .loginForm .auth .google::before {color:#2563eb}
+.loginLayout .loginForm .auth .google:hover {background:var(--k-soft);color:var(--accent-deep)}
+.loginLayout .passwordField button {background:var(--k-soft);color:var(--accent-deep);font-weight:600}
+.loginLayout .auth .panel .authOptions :is(label,button) {font-weight:500;font-size:.9rem}
+.loginLayout .auth .panel .authOptions button {font-weight:600}
+.loginLayout .loginForm .auth .panel fieldset {margin:0;padding:0}
+
+/* Profile, shared campus pass, editing and the first sign-in preview. */
+.memberPage {
+  --member-pad:clamp(17px,2.4vw,28px);
+  --member-gap:clamp(16px,2vw,24px);
+  --member-avatar:clamp(84px,11vw,134px);
+}
+.memberPanel,.memberIntro .myInterests,.memberBanner .passCoverImage,.memberPage .savedEmpty {border-radius:18px}
+.memberPage .memberBusiness,.memberPage #profile-services {background:var(--k-surface)}
+.memberPage .memberIdentity {gap:11px}
+.memberPage .memberIdentity .memberRow {gap:10px;margin:0}
+.memberIdentity .memberStats {border-top-style:solid;padding-top:14px}
+.memberStats a {gap:4px;color:var(--muted-ink)}
+.memberStats b {font-weight:700}
+.memberPassLinks {flex-wrap:wrap;row-gap:0}
+.memberPage :is(.back,.memberPassLinks a,.memberOrders a,summary,.memberRow button,.interestTop button) {font-weight:620}
+.memberPage .memberEntry {border-top-style:solid}
+.memberPage .memberEntry span {font-weight:600}
+.memberPage .interestTop button {background:var(--k-soft);color:var(--accent-deep);min-height:44px}
+.memberPage .interestChips :is(a,button) {background:var(--k-soft);min-height:44px}
+.memberPage .interestChips button[aria-pressed=true] {background:var(--k-soft);color:var(--accent-deep)}
+.memberPage .interestChips p{width:100%;margin-bottom:5px;line-height:1.5}
+.memberPage .interestChips:has(p) a{border-color:var(--rule);background:var(--k-surface);color:var(--accent-deep);padding-inline:12px}
+.memberPage .interestChips:has(p) a:hover{background:var(--k-soft)}
+.memberPage .myInterests small {line-height:1.45}
+.memberPage .memberOrders {align-items:center}
+.memberPage .memberTools {padding-block:8px}
+.memberPage .memberTools[open] {padding-bottom:var(--member-pad)}
+#saved-grid .savedRow .savedProduct span:last-child {font-weight:650}
+#saved-grid .savedRow .businessName {display:inline-flex;align-items:center}
+.memberPage .savedEmpty {margin-top:18px}
+.memberPage .savedEmpty p {line-height:1.45}
+.memberPage .keepsakes {width:clamp(74px,11vw,136px)}
+.profileSetup .profileSetupIntro h1,.profileSetup .profileSetupIntro h1 em,
+main[data-page] .profileStudio .panel legend,.profileStudio .profilePreview.hasPassCover strong,
+main[data-page] .memberCard .studentType h1,main[data-page=account] .memberPage :is(h1,h2) {
+  font-weight:700;
+  letter-spacing:-.035em;
+  line-height:1.1;
+}
+main[data-page=account] .memberPage h2 {font-size:clamp(24px,2.3vw,32px)}
+main[data-page=account] .memberPage .memberIdentity h1 {font-size:clamp(30px,3.6vw,46px);flex-basis:max-content}
+.memberBanner .profileSeal:not(:has(img)),main .memberCard .profileSeal:not(:has(img)),
+.profileStudio .profilePreview .profileSeal:not(:has(img)) {font-weight:650;padding-top:0}
+.profileStudio {margin-inline:auto}
+.profileStudio .profileFields {gap:18px}
+.profileStudio .profileFields small {line-height:1.45}
+.profileStudio .kPhotoPicker span {font-weight:600;border-radius:12px}
+
+@media(max-width:800px) {
+  .loginLayout .loginIntro {height:clamp(176px,44vw,232px)}
+  .accessStudio .kHello {inset:12% 45% auto 4%;font-size:min(10cqw,23cqh)}
+  .accessStudio:not(:has(.accessCaption button)) .kHello {top:50%;transform:translateY(-50%)}
+  .loginLayout .accessCaption {bottom:9%;left:4%;right:45%}
+  .kPassSky {background:radial-gradient(ellipse closest-side at 74% 48%,var(--k-surface),transparent)}
+  .kPassSky::before {left:74%;top:48%;width:80%}
+  .loginLayout .loginForm {padding:clamp(24px,5vw,38px) 0 26px}
+  .loginLayout .loginForm .auth h1 {margin-bottom:18px;font-size:clamp(33px,8.7vw,43px)}
+}
+@media(max-width:740px) {
+  main[data-page=account]:has(.memberPage) {padding-block:4px 28px}
+  .memberPage .memberOrders {justify-content:flex-start;gap:5px 18px}
+  .memberPage .memberOrders .businessHandle {width:100%}
+}
+@media(max-width:540px) {
+  .memberPage .memberSelling {grid-template-columns:minmax(0,1fr);gap:var(--member-gap)}
+  .memberPage .memberBusiness {padding:var(--member-pad)}
+  main[data-page=account] .memberPage .memberBusiness h2 {min-height:0;font-size:22px}
+  .memberPage .memberEntry {flex-direction:row;align-items:center;gap:10px}
+  .memberPage .memberPassLinks :is(a,button) {font-size:.85rem}
+  .memberPage .memberPassLinks {min-height:48px}
+  #saved-grid .savedRow {font-size:.875rem}
+  #saved-grid .savedRow .businessName {font-size:.8rem;line-height:1.35;min-height:42px}
+  .loginLayout .auth .panel .authOptions :is(label,button) {font-size:clamp(13px,3.6vw,14px)}
+}

@@ -1,7 +1,3 @@
-.phoneSky{display:none;pointer-events:none}
-@media(max-width:640px){
-  .phoneSky{display:block;position:absolute;width:100%;height:100%;inset:0}
-}
 main[data-page=outings] .inboxHeading{
   display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,25px);
   padding-block:clamp(13px,1.8vw,25px)

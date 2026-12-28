@@ -35,3 +35,7 @@ A separate run used a fresh local MongoDB 8.0.38 database on loopback. All 72 HT
 An earlier organiser alert could count its own update. The current order-only bell uses separate read state, so clearing it cannot clear historical group events. A browser check also looked for a retired profile layout class. The check now verifies the visible student heading. Both browser engines passed the revised journeys.
 
 These results cover simulated phone layouts and test accounts. Google account consent and physical iOS or Android devices were outside the automated checks.
+
+## Glacier Blue layout review
+
+The browser checks ran against local demo data. The layout review sampled light and dark pages, shop photos and fallback initials, sign-in, profiles and orders at widths of 320, 390, 740, 768, 1024 and 1366 CSS pixels. The review caught two-letter shop initials wrapping in wide layouts and artwork crowding the home action on the smallest phones. The initials now scale with the thumbnail, and the phone layout reserves a separate column for the action. These are browser simulations, not tests on physical phones.

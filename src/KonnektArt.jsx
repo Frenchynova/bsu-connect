@@ -1,89 +1,132 @@
 import React from 'react';
 
-// Original sticker illustrations. The outer white keylines keep the edges visible in both themes.
+// Vector finishes stay crisp on a large display without adding a texture download.
+function Finish({id,colors,vertical=false}){
+  return <linearGradient id={id} x2={vertical?0:1} y2={vertical?1:0}>
+    {colors.map((color,i)=><stop key={i} offset={i/(colors.length-1)} stopColor={color}/>)}
+  </linearGradient>;
+}
+
 export function Bag(){
-  return <svg viewBox="0 0 278 275" fill="none" aria-hidden="true">
+  return <svg viewBox="0 0 320 336" fill="none" aria-hidden="true">
     <defs>
-      <linearGradient id="tote" x1="0" y1="0" x2=".85" y2="1">
-        <stop stopColor="#fff"/><stop offset=".6" stopColor="#ffedb2"/><stop offset="1" stopColor="#ffbf8e"/>
+      <linearGradient id="bag-face" x1="0" x2=".97" y2="1">
+        <stop stopColor="#8bbcff"/><stop offset=".3" stopColor="#4389ff"/>
+        <stop offset=".72" stopColor="#1659eb"/><stop offset="1" stopColor="#103cc5"/>
       </linearGradient>
-      <pattern id="screen" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.15" fill="#184c6b" opacity=".55"/></pattern>
+      <Finish id="bag-edge" colors={['#1852d5','#072880','#1243b2']}/>
+      <Finish id="cord" colors={['#76a7ea','#fff','#d9eaff','#fff','#88b4f2']}/>
+      <Finish id="ring" colors={['#8da8d2','#fff','#6c90c8']} vertical/>
+      <path id="strap" d="M100 131C99 -2 220 -13 211 116"/>
     </defs>
-    <g strokeLinecap="round" strokeLinejoin="round">
-      <path d="M45 80H80C75 4 192 4 191 81H224L248 230 199 252 21 222Z" fill="white" stroke="white" strokeWidth="23"/>
-      <path d="M109 78Q110 18 146 20T191 80" stroke="#113e60" strokeWidth="13"/>
-      <path d="M109 78Q110 18 146 20T191 80" stroke="#ffcb6a" strokeWidth="5"/>
-      <g stroke="#133f62" strokeWidth="5">
-        <path d="M45 78 220 68 246 225 200 249 23 219Z" fill="#ffcda7"/>
-        <path d="M45 78 75 62 220 68 194 91Z" fill="#22668b"/>
-        <path d="M194 90 219 68 246 225 200 249Z" fill="#ef8960"/>
-        <path d="M194 90 219 68 246 225 200 249Z" fill="url(#screen)" stroke="none"/>
-        <path d="M209 91 222 212 203 243M222 212 244 225" strokeWidth="3.5"/>
-        <path d="M45 78 194 90 200 249 23 219Z" fill="url(#tote)"/>
-        <path d="M47 201 169 221" stroke="#aed9f2" strokeWidth="4"/>
-        <ellipse cx="80" cy="101" rx="8" ry="7" fill="#113e60"/>
-        <ellipse cx="161" cy="108" rx="8" ry="7" fill="#113e60"/>
-      </g>
-      <path d="M80 101C78 -8 174 5 161 108" stroke="#133f62" strokeWidth="16"/>
-      <path d="M80 100C78 -8 174 5 161 107" stroke="#ffbf75" strokeWidth="8"/>
-      <path d="M83 68Q91 30 118 29" stroke="#fff" strokeWidth="3.5"/>
-      <g transform="rotate(7 115 160)" fill="#12466e">
-        <g className="inkBlink"><ellipse cx="99" cy="149" rx="6.5" ry="14"/><ellipse cx="138" cy="149" rx="6.5" ry="14"/></g>
-        <path d="M79 166C88 197 142 200 155 165M72 169l12-7M149 162l12 6" fill="none" stroke="#12466e" strokeWidth="6"/>
-        <path d="M67 150l-4 8m12-9-4 7m90-5-4 6m12-6-4 7" stroke="#ea7b54" strokeWidth="4"/>
-      </g>
+    <path d="M79 122C77 -16 202 -28 192 108" stroke="#3058a2" strokeWidth="11"/>
+    <path d="M79 120C77 -16 202 -28 192 108" stroke="#a3c8ff" strokeWidth="7"/>
+    <path d="M29 88L234 68L262 92L61 119Z" fill="#103eac"/>
+    <path d="M29 88L234 68L203 81L37 97Z" fill="#2664ed"/>
+    <path d="M29 88L53 96L72 115L63 315L14 272Z" fill="url(#bag-edge)"/>
+    <path d="M29 88L53 96L39 252L14 272Z" fill="#3877ed"/>
+    <path d="M14 272L39 252L63 315Z" fill="#0d359c"/>
+    <path d="M29 88L234 68M53 96L38 252" stroke="#bbd9ff" strokeWidth="1.8" opacity=".55"/>
+    <path d="M66 111L262 92L300 281L63 315Z" fill="url(#bag-face)"/>
+    <path d="M66 111L262 92L300 281M66 111L63 315" stroke="#aaceff" strokeWidth="1.8"/>
+    <path d="M65 302L296 269" stroke="#0e43cf" opacity=".45"/>
+    <path d="M65 304L297 271" stroke="#629cff" opacity=".52"/>
+    <g transform="matrix(1 -.12 .048 1 133 173)" fill="#fff">
+      <path d="M2 7Q2 0 10 0H24V73H11Q2 73 2 63Z"/>
+      <path d="M4 50L47 3Q50 0 55 0H76L24 59L17 70Z"/>
+      <path d="M33 39L48 24L79 73H56Q52 73 49 69Z"/>
+      <path d="M2 51L24 19V28L2 53ZM33 39L48 24L52 30L36 44Z" fill="#a5c7ff"/>
     </g>
+    {[[100,131],[211,116]].map(([x,y])=><g key={x}>
+      <circle cx={x} cy={y} r="11" fill="#0e429a"/><circle cx={x} cy={y} r="9" fill="url(#ring)"/>
+      <circle cx={x} cy={y} r="6" fill="#122d6b"/>
+    </g>)}
+    <use href="#strap" stroke="#0c328f" strokeWidth="14" transform="translate(2 3)" opacity=".42"/>
+    <use href="#strap" stroke="url(#cord)" strokeWidth="12" strokeLinecap="round"/>
+    <use href="#strap" stroke="#fff" strokeWidth="2.5" transform="translate(-2 -2)" opacity=".85"/>
+    <use href="#strap" stroke="#7399cf" strokeWidth="8" strokeDasharray=".72 2.5" opacity=".37"/>
   </svg>;
 }
 
 export function Camera(){
-  return <svg viewBox="0 0 316 242" fill="none" aria-hidden="true">
+  return <svg viewBox="0 0 375 288" fill="none" aria-hidden="true">
     <defs>
-      <radialGradient id="glass" cx=".7" cy=".3" r=".86"><stop stopColor="#5fa9db"/><stop offset=".5" stopColor="#1a517a"/><stop offset="1" stopColor="#092f50"/></radialGradient>
-      <pattern id="leather" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#123c61" opacity=".45"/></pattern>
+      <Finish id="alloy" colors={['#7896c8','#f9fcff','#d9e6f9','#fff','#bcd1f4','#c5ddff','#6389d1']}/>
+      <Finish id="barrel" colors={['#5d79aa','#182d57','#5a729b','#21345e','#081a44']} vertical/>
+      <Finish id="camera-shell" colors={['#1b43cb','#397ffc','#72adff','#3e89ff','#1250d3']} vertical/>
+      <linearGradient id="rim" x2=".78" y2="1">
+        <stop stopColor="#fff"/><stop offset=".37" stopColor="#b8cff3"/><stop offset=".57" stopColor="white"/>
+        <stop offset=".8" stopColor="#759bda"/><stop offset="1" stopColor="#cde2ff"/>
+      </linearGradient>
+      <radialGradient id="optics" cx=".32" cy=".18" r=".82">
+        <stop stopColor="#6792ff"/><stop offset=".37" stopColor="#1644a7"/><stop offset=".58" stopColor="#0e2046"/>
+        <stop offset=".87" stopColor="#06183c"/><stop offset="1" stopColor="#2655b5"/>
+      </radialGradient>
+      <pattern id="grip" patternUnits="userSpaceOnUse" width="4" height="4">
+        <circle cx="1" cy="1" r=".9" fill="#0a3083" opacity=".45"/>
+        <circle cx="2" cy="2" r=".8" fill="white" opacity=".25"/>
+      </pattern>
     </defs>
-    <g strokeLinecap="round" strokeLinejoin="round">
-      <path d="M26 69 49 53 56 37 99 37 99 53 115 52 130 24 196 24 215 55 264 55 289 72 288 183 263 204 208 204Q163 238 114 204L40 204 26 180Z" stroke="white" strokeWidth="22" fill="white"/>
-      <g stroke="#103c60" strokeWidth="5">
-        <rect x="54" y="36" width="46" height="32" rx="7" fill="#ffb38a"/>
-        <rect x="45" y="53" width="241" height="142" rx="19" fill="#91dfcf"/>
-        <rect x="27" y="64" width="242" height="138" rx="18" fill="#f7fcff"/>
-        <path d="M28 112H269V183Q269 202 249 202H45Q27 202 27 184Z" fill="#56b9a6"/>
-        <path d="M28 113H269V183Q269 202 249 202H45Q27 202 27 184Z" fill="url(#leather)" stroke="none"/>
-        <path d="M108 66 123 30Q125 23 137 23H184Q192 23 197 32L212 65" fill="#e0f4ff"/>
-        <rect x="134" y="37" rx="4" width="48" height="20" fill="#103c60"/>
-        <path d="M43 121v56q0 9 8 9M55 76h16" stroke="#a8dafa"/>
-        <rect x="205" y="77" width="44" height="21" rx="5" fill="#c0e3f7" strokeWidth="4"/>
-        <path d="m216 81-6 12m17-12-6 12m17-12-6 12" stroke="white" strokeWidth="3.5"/>
-        <circle cx="82" cy="91" r="9" fill="#ff916b"/>
-        <circle cx="226" cy="143" r="9" fill="#133f62"/>
-        <circle cx="154" cy="142" r="74" fill="#103c60"/>
-        <circle cx="146" cy="146" r="74" fill="#a6daf5"/>
-        <circle cx="146" cy="146" r="62" fill="#f8fcff"/>
-        <circle cx="146" cy="146" r="51" fill="url(#glass)"/>
-        <circle cx="146" cy="146" r="32" fill="#0d3456" stroke="#74bde5" strokeWidth="3"/>
-      </g>
-      <path d="M105 142q4-28 31-36M173 177l5-5" stroke="white" strokeWidth="6"/>
-      <path className="lensShine" d="M153 120Q156 142 177 145Q157 148 153 170Q150 147 129 145Q150 142 153 120" fill="white"/>
-      <circle cx="121" cy="166" r="5" fill="white"/>
+    <g transform="matrix(1 .045 -.02 1 0 0)">
+      <rect x="26" y="57" width="337" height="170" rx="24" fill="#5a8ddf"/>
+      <rect x="23" y="54" width="337" height="170" rx="24" fill="url(#alloy)"/>
+      <rect x="263" y="28" width="59" height="32" rx="10" fill="url(#alloy)"/>
+      <rect x="263" y="30" width="59" height="27" rx="8" stroke="#2a477c" strokeDasharray=".8 3" strokeWidth="4"/>
+      <ellipse cx="292" cy="30" rx="28" ry="5" fill="#eaf4ff" stroke="white" strokeWidth="2"/>
+      <rect x="55" y="39" width="57" height="24" rx="9" fill="url(#barrel)"/>
+      <rect x="66" y="32" width="35" height="17" rx="8" fill="#2563eb"/>
+      <rect x="16" y="61" width="330" height="176" rx="25" fill="url(#alloy)" stroke="url(#rim)" strokeWidth="2"/>
+      <path d="M16 111H346V206Q346 220 330 220H31Q16 220 16 205Z" fill="url(#camera-shell)"/>
+      <path d="M16 111H346V206Q346 220 330 220H31Q16 220 16 205Z" fill="url(#grip)"/>
+      <path d="M16 111H346M49 63H322" stroke="white" strokeWidth="2"/>
+      <rect x="259" y="74" width="63" height="25" rx="5" fill="#173563"/>
+      <rect x="263" y="77" width="55" height="19" rx="3" fill="#e3eeff"/>
+      {Array.from({length:10},(_,i)=><path key={i} d={'M'+(266+i*5)+' 78v17'} stroke="#9db8df" strokeWidth="2"/>)}
+      <circle cx="54" cy="87" r="9" fill="#13305a" stroke="#fff" strokeWidth="2"/>
+      <circle className="inkBlink" cx="53" cy="85" r="4.7" fill="#679dff"/>
+      <text x="70" y="89" fill="#103265" fontFamily="Bricolage, sans-serif" fontSize="10" fontWeight="750" letterSpacing="-.25">Konnekt</text>
+      <path d="M132 63L150 24Q153 16 163 16H215Q225 16 229 25L246 63" fill="url(#alloy)" stroke="url(#rim)" strokeWidth="2"/>
+      <rect x="158" y="27" width="61" height="27" rx="7" fill="#183769"/>
+      <rect x="162" y="31" width="53" height="19" rx="5" fill="#091629"/>
+      <path d="M165 34h46l-40 6Z" fill="#577bc1"/>
+      <circle cx="296" cy="153" r="13" fill="url(#rim)" stroke="#194eb6" strokeWidth="3"/>
+      <circle cx="296" cy="153" r="8" fill="url(#alloy)"/>
+    </g>
+    <circle cx="182" cy="162" r="101" fill="#092459" opacity=".25"/>
+    <circle cx="174" cy="157" r="99" fill="url(#alloy)" stroke="white" strokeWidth="2"/>
+    <circle cx="168" cy="159" r="94" fill="url(#barrel)"/>
+    <g transform="translate(156 169)">
+      <circle r="94" fill="url(#rim)" stroke="#142c54" strokeWidth="2"/>
+      <circle r="89" fill="#112449" stroke="url(#barrel)" strokeWidth="3"/>
+      <circle r="83" stroke="#99b8ed" strokeDasharray="1.1 3.6" strokeWidth="6"/>
+      <circle r="77" fill="url(#barrel)" stroke="#080f28" strokeWidth="3"/>
+      <circle r="70" fill="#0b1838" stroke="url(#rim)" strokeWidth="2"/>
+      <circle r="64" fill="url(#optics)" stroke="#061333" strokeWidth="4"/>
+      <circle r="48" stroke="#6690dd" strokeOpacity=".54"/>
+      <circle r="35" fill="#092152" stroke="#32559b" strokeWidth="1.4"/>
+      <circle r="27" fill="#040f29" stroke="#0d2e6d" strokeWidth="4"/>
+      <path d="M-52 17A55 55 0 0 1 22-50C-22-44-36-15-52 17Z" fill="#afd8ff" opacity=".75"/>
+      <path d="M-9 57Q34 53 49 16Q43 59-9 57Z" fill="#80bcff"/>
+      <ellipse className="lensShine" cx="-23" cy="-27" rx="13" ry="6" fill="white" opacity=".8"/>
+      <circle cx="16" cy="20" r="6" fill="#2563eb" opacity=".76"/>
     </g>
   </svg>;
 }
 
-export function Sky(){
-  return <svg aria-hidden="true" className="kSky" viewBox="0 0 1400 485" preserveAspectRatio="xMidYMid slice" fill="none">
-    <defs><path id="glint" d="M0-22Q3-3 19 0Q3 3 0 22Q-3 3-19 0Q-3-3 0-22"/></defs>
-    <g className="welcomeStars" fill="#ffe084" stroke="#123958" strokeWidth="2"><use href="#glint" x="346" y="82"/><use href="#glint" x="1167" y="369"/>
-      <use href="#glint" transform="translate(1205 352) scale(.54)"/><use href="#glint" transform="translate(371 102) scale(.48)"/>
-      <use href="#glint" transform="translate(391 345) scale(.68)"/><use href="#glint" x="79" y="154"/>
+export function Orbits(){
+  return <svg aria-hidden="true" className="orbitField" viewBox="0 0 1440 500" preserveAspectRatio="none" fill="none">
+    <g stroke="currentColor" strokeWidth="1.2" opacity=".35">
+      <path d="M-60 455Q420 530 966 310T1510 42"/>
+      <path d="M-40 83Q550 515 1490 452"/>
+      <path d="M-92 408Q508 600 1530 102" opacity=".5"/>
     </g>
-    <g stroke="currentColor" strokeWidth="5.5" strokeLinecap="round">
-      <path d="m105 113-21-18m55 3-7-33m-54 72-26-7M1313 138l27-17m-52-8 11-28m35 86 30-3"/>
-      <path className="skyTrail" d="M-14 372Q82 440 189 386T340 399C376 446 289 438 319 386Q337 354 382 355M1016 110C1026 65 1095 46 1093 87C1091 123 1019 79 1118 45" strokeWidth="3.4" strokeDasharray="8 10"/>
+    <g fill="currentColor">
+      <circle cx="91" cy="467" r="5"/><circle cx="1087" cy="260" r="5"/>
+      <circle cx="986" cy="436" r="4"/><circle cx="1376" cy="98" r="4"/>
     </g>
-    <g fill="currentColor"><use href="#glint" transform="translate(1068 321) scale(.67)"/><use href="#glint" transform="translate(298 64) scale(.42)"/></g>
   </svg>;
 }
+
 
 export function Wave(){
   return <svg className="kWave kLoop" width="100%" height="30" aria-hidden="true">

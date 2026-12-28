@@ -1,5 +1,4 @@
 import {PassArt} from './CampusArt';
-import {Sky,Wave} from './KonnektArt';
 import Icon from './Icon';
 import React, {useEffect, useRef, useState} from 'react';
 
@@ -54,8 +53,7 @@ export default function Pass() {
   }
 
   return <div className="accessStudio" ref={studio} onPointerMove={aimLight} onPointerLeave={resetLight}>
-    <div className="kPassSky"><Sky/></div>
-    <Wave/>
+    <div className="kPassSky" aria-hidden="true"/>
     <div className="kHello" aria-hidden="true">Hello,<br/><span>campus.</span></div>
     <div className="accessDisplay" aria-hidden="true">
       <div className="accessPassStage" ref={stage} data-interactive={interactive}>
@@ -63,7 +61,7 @@ export default function Pass() {
         <div className="accessPassSleeve">
           <div className="accessPassClip"/>
           <div className="accessPassCard">
-            <span className="accessPassBrand"><img src="/images/konnekt-dark.png" alt="Konnekt"/></span>
+            <span className="accessPassBrand"><img src="/images/konnekt-mark.svg" alt=""/>Konnekt</span>
             <div className="accessPassStamp"><PassArt/></div>
             <div className="accessPassType"><strong>Campus pass</strong><small>BSU · RAK</small></div>
             <div className="passCode"/>

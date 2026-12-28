@@ -1,7 +1,7 @@
 import {interestUrl, tagName} from "./Interests";
 import {Sketchbook,Trolley} from './MarketStickers';
 import React,{useEffect,useRef,useState} from 'react';
-import {Bag,Camera,Sky,Wave} from './KonnektArt';
+import {Bag,Camera,Orbits} from './KonnektArt';
 import {displayText} from './displayText';
 import {api} from './ui';
 import Spotlight from './Spotlight';
@@ -24,23 +24,15 @@ function Welcome({ready,play}){
   function release(){hero.current.style.removeProperty('--dx');hero.current.style.removeProperty('--dy');}
   return <section className="kHero" ref={hero} onPointerMove={aim} onPointerLeave={release} aria-labelledby="campus-title">
     <div className="kScene">
-      <Sky/>
-      <svg className="phoneSky" viewBox="0 0 400 310" preserveAspectRatio="none" aria-hidden="true">
-        <g fill="white">
-          <path className="lensShine" d="M37 28Q38 40 48 42Q38 43 37 56Q35 43 25 42Q35 40 37 28Z"/>
-          <path className="lensShine" d="M361 139Q362 151 373 154Q362 155 361 167Q359 155 349 154Q359 151 361 139Z"/>
-        </g>
-        <path d="M342 56l7-16m6 24 14-9M31 148l-13 4m19 8-9 10" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round"/>
-      </svg>
+      <Orbits/>
       <a className="kSticker kBag" href="/?section=shopping" aria-label="Browse market" onClick={()=>play('page')}><Bag/></a>
       <div className="kIntro">
-        <div className="kCampus"><Icon name="spark"/>Bath Spa University · RAK<Icon name="spark"/></div>
+        <div className="kCampus">Bath Spa University <span>RAK</span></div>
         <h1 id="campus-title">Campus life,<br/><span>Konnekted.</span></h1>
         <a className="kExplore" href="#featured" onClick={()=>play('select')}>Explore listings <Icon name="down"/></a>
       </div>
       <a className="kSticker kCamera" href="/?section=services" aria-label="Explore services" onClick={()=>play('page')}><Camera/></a>
     </div>
-    <Wave/>
   </section>;
 }
 
@@ -71,7 +63,7 @@ export default function MarketCover({bookmarks,catalog,error,Cover,onSceneReady,
     <div className="campusRibbon kLoop" aria-hidden="true"><div>{[0,1].map(n=><span key={n}>{Array.from({length:12},(_,i)=><b key={i}>Stay Konnekted <Icon name="spark"/></b>)}</span>)}</div></div>
     {catalog?.stories?.length>0 && <Spotlight weekly key={catalog.stories.map(s=>s.id).join(',')} stories={catalog.stories} Cover={Cover} shopLink={shopLink}/>}
     <section id="featured" aria-labelledby="k-spotlight" tabIndex={-1}>
-      <h2 id="k-spotlight"><Icon name="spark"/>Daily Spotlight<Icon name="spark"/></h2>
+      <h2 id="k-spotlight">Daily Spotlight</h2>
       <div className="kTopics" role="group" aria-label="Featured listings">
         {topics.map(([name,value])=><button key={name} onClick={()=>{if(topic!==value)choose(value);}} aria-pressed={topic===value}>{name}</button>)}
         <label data-current={Boolean(custom)}><span>{custom?topic:'Interests'}</span><Icon name="chevron"/>
@@ -94,7 +86,7 @@ export default function MarketCover({bookmarks,catalog,error,Cover,onSceneReady,
       {Boolean(items?.length) && <a className="kMore" href={allLink(topic)}>{topic==='Services'?'Browse all services':topic?'More in '+topic:'Explore shops'} <Icon name="right"/></a>}
     </section>
 
-    <footer className="kFoot kLoop"><a className="kHome" href="/" aria-label="Back to Konnekt home"><span className="kWord"/><svg viewBox="0 0 90 14" fill="none" aria-hidden="true"><path d="M4 9Q43 0 86 5L30 11" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/></svg></a>
+    <footer className="kFoot kLoop"><a className="kHome" href="/" aria-label="Back to Konnekt home"><span className="kWord"/>Konnekt</a>
       <a href="/?section=shopping&new=1">List a business <Icon/></a>
       <a href="/?section=services&new=1">Offer a service <Icon/></a>
       <a href="/?interest=All">Explore interests <Icon/></a>

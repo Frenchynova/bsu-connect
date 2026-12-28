@@ -17,7 +17,7 @@ The team supplied a page overview and seven numbered desktop and mobile sketches
 
 The final direction removed Outings from the visible app. Interests now occupies the third navigation slot. Old group page URLs return to Market. Existing group records and the earlier server routes remain for compatibility. The bell displays only order activity.
 
-The supplied sketches did not specify exact colour values. The interface keeps the original blue lettering, logo and illustrated stickers. Warm paper (#FFFAF1), peach (#FFCAAA) for Market, mint (#BFEADA) for Services and yellow (#FFE499) for Interests give the sections distinct colours. Dark mode uses corresponding deeper shades. Seller artwork is kept separate from the layout and colour of account and order forms.
+The Glacier Blue revision uses snow (#F8FAFC) behind white cards. Ice blue (#E2EEFF) groups related content and electric blue (#2563EB) identifies actions. Midnight navy (#10254A) anchors the headings. A folded K, the bag and the camera tie the pages together. The illustrations move beside the action on phones to leave the title clear. The dark theme uses the same hierarchy. Seller artwork and custom shop themes remain separate.
 
 ## Interaction
 
