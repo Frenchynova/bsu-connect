@@ -14,6 +14,7 @@ import {SellerOrdersLink} from './Orders';
 import MarketCover from './MarketCover';
 import {useQuickSave} from './ListingGrid';
 import Spotlight from './Spotlight';
+import AdminBusinessEditor from './AdminBusinessEditor';
 import PageCanvas from './PageCanvas';
 import ConfirmDelete from './ConfirmDelete';
 import {ShopEditor,ShopLink,ShopShelf,StockTools} from './Shop';
@@ -80,7 +81,7 @@ function marketUrl(params){
   return params.size ? '/?'+params : '/';
 }
 
-export default function Market({user,signIn,onSceneReady,soundCue}) {
+export default function Market({user,admin,signIn,onSceneReady,soundCue}) {
   const [route,setRoute]=useState(readMarketRoute);
   const initialSection=React.useRef(location.hash.slice(1));
   const [catalogState,setCatalogState]=useState(null), [detailState,setDetailState]=useState(null);
@@ -384,6 +385,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   const item=shop?.products.find(p=>p._id===form);
   function editor(){
     if(!form)return null;
+    if(admin && form==='adminBusiness' && shop)return <AdminBusinessEditor id={shop.id} cancel={closeEditor} done={saved}/>;
     if(form==='business' && categories && (isBrowsing || owner)){
       return <ShopEditor title={shop?'Edit business':'List your business'}>
         <BusinessForm services={services} user={user} shop={shop} categories={categories} cancel={closeEditor} save={async fields=>{
@@ -454,6 +456,9 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
             <small className="shopGlints kLoop"><Icon name="spark"/><a href={interestUrl(shop.category)}>{tagName(shop.category)}</a><Icon name="spark"/></small>
             <h1>{displayText(shop.name)}</h1>
             <p>{displayText(shop.description)}</p>
+            {admin && !owner && <div className="shopActions">
+              <button type="button" className="plain" onClick={()=>setForm('adminBusiness')}><Icon name="edit"/>Edit business</button>
+            </div>}
             {owner && <div className="shopActions">
               <SellerOrdersLink shop={shop}/>
               <button type="button" className="plain" disabled={busy} onClick={()=>setForm('business')}><Icon name="edit"/>Edit business</button>

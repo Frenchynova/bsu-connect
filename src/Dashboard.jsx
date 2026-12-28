@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import Icon from './Icon';
+import AdminBusinessEditor from './AdminBusinessEditor';
 import {api} from './ui';
 import {displayText} from './displayText';
 
@@ -14,6 +15,7 @@ const labels={
   archive:'Archive listing',restore:'Restore listing',
 };
 const past={
+  editBusiness:'Business edited',
   accepted:'Appeal approved',declined:'Appeal declined',
   ban:'Account banned',unban:'Account unbanned',deleteBusiness:'Business deleted',
   deleteProduct:'Listing deleted',archive:'Listing archived',restore:'Listing restored',
@@ -69,7 +71,7 @@ function Entity({tab,row}){
   </>;
 }
 
-function Manage({tab,row,close,done}){
+function Manage({tab,row,close,done,edit}){
   const ref=useRef(null),title=useRef(null);
   const [action,choose]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const user=tab==='users',shop=tab==='businesses',remove=action.startsWith('delete');
@@ -126,6 +128,7 @@ function Manage({tab,row,close,done}){
         <div className="deskLinks">
           {user && row.shared && <a href={'/pass/'+encodeURIComponent(row.id)}>View campus pass</a>}
           {user && <a href={address('businesses',{owner:row.id})}>Owned businesses ({row.businessCount})</a>}
+          {shop && <button type="button" className="deskCommit" onClick={edit}><Icon name="edit"/>Edit business</button>}
           {shop && <a href={shopLink(row.id)}>View business</a>}
           {shop && <a href={address('listings',{shop:row.id})}>View listings ({row.listingCount})</a>}
           {!user && !shop && row.availability!=='Archived' && <a href={shopLink(row.shop)+'&product='+encodeURIComponent(row.id)}>View listing</a>}
@@ -147,6 +150,11 @@ function LogEntry({row}){
   return <li className="deskLog">
     <strong>{past[row.action]} · {displayText(row.name)}</strong>
     <small>{row.actor} · <time dateTime={row.created}>{dates.format(new Date(row.created))} GST</time></small>
+    {row.changes && <div className="deskChangeLog">
+      <span>Changed {row.changes.join(', ')}</span>
+      {row.previousName!==row.name && <span>Previously “{displayText(row.previousName)}”</span>}
+      {row.previousCategory!==row.category && <span>Moved from {row.previousCategory} to {row.category}</span>}
+    </div>}
     <p>{displayText(row.reason)}</p>
   </li>;
 }
@@ -157,6 +165,7 @@ export default function Dashboard(){
   const [status,setStatus]=useState(''),[page,setPage]=useState(1),[version,refresh]=useState(0);
   const [result,setResult]=useState(null),[counts,setCounts]=useState(null);
   const [error,setError]=useState(''),[notice,setNotice]=useState(''),[selected,select]=useState(null);
+  const [editId,setEditId]=useState(null);
   const panel=useRef(null);
   const config=sections[tab];
   const filtered=Boolean(query || status || scope.owner || scope.shop);
@@ -188,9 +197,9 @@ export default function Dashboard(){
     setPage(p);panel.current.focus({preventScroll:true});panel.current.scrollIntoView({block:'start'});
   }
   function done(message){
-    select(null);reload(message);panel.current.focus();
+    setEditId(null);select(null);reload(message);panel.current.focus();
   }
-  return <section className="adminDesk">
+  return <><section className="adminDesk">
     <div className="deskHero">
       <div><a href="/account">My profile</a><h1>Admin dashboard</h1></div>
       <Folder/>
@@ -243,6 +252,9 @@ export default function Dashboard(){
         </div>}
       </>}
     </section>
-    {selected && <Manage row={selected} tab={tab} close={()=>select(null)} done={done}/>}
-  </section>;
+    {selected && <Manage row={selected} tab={tab} close={()=>select(null)} done={done}
+      edit={()=>{select(null);setEditId(selected.id);}}/>}
+  </section>
+  {editId && <AdminBusinessEditor id={editId} cancel={()=>setEditId(null)} done={done}/>}
+  </>;
 }

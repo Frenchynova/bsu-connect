@@ -329,30 +329,35 @@ app.get('/api/listings/catalog', async (req, res) => {
   }
   privateResponse(res).json(payload);
 });
-app.post(['/api/listings', '/api/listings/:id/edit'], async (req, res) => {
-  const owner = signed(req);
-  const { name, category, description } = req.body || {};
+// Sellers and administrators share the public storefront rules, never the permissions.
+async function businessFields(input, shopId) {
+  const { name, category, description } = input || {};
   if (!categories.includes(category)) fail(400, 'Choose a listed category.');
   const fields = {name: field(name, 70, 'business name'), category, description: field(description, 240, 'description')};
-  if(typeof req.body.cover === 'string' && req.body.cover.startsWith('product:')){
-    const id=req.body.cover.slice(8),item=await store.get('products',id);
-    if(!item?.hasPhoto || availability(item)==='Archived' || !req.params.id || item.shop!==req.params.id) fail(400,'Choose an active product photo from this shop.');
+  if(typeof input.cover === 'string' && input.cover.startsWith('product:')){
+    const id=input.cover.slice(8),item=await store.get('products',id);
+    if(!item?.hasPhoto || availability(item)==='Archived' || !shopId || item.shop!==shopId) fail(400,'Choose an active product photo from this shop.');
     fields.coverProduct=id;
     fields.cover='';
   } else {
     fields.coverProduct=null;
-    if (req.body.cover && !['art.jpg','food.jpg','fashion.jpg','studio.webp'].includes(req.body.cover)) fail(400,'Choose a shop cover.');
-  fields.cover=req.body.cover || '';
+    if (input.cover && !['art.jpg','food.jpg','fashion.jpg','studio.webp'].includes(input.cover)) fail(400,'Choose a shop cover.');
+    fields.cover=input.cover || '';
   }
-  fields.story=req.body.feature==='on' ? field(req.body.story,240,'maker story') : '';
-  if (req.body.contact !== undefined) {
+  fields.story=input.feature==='on' ? field(input.story,240,'maker story') : '';
+  if (input.contact !== undefined) {
     fields.contact = '';
-    if (req.body.contact) {
-      const url = URL.parse(field(req.body.contact, 500, 'contact link'));
+    if (input.contact) {
+      const url = URL.parse(field(input.contact, 500, 'contact link'));
       if (!url || url.protocol !== 'https:' || url.username || url.password) fail(400,'Enter an HTTPS contact link.');
       fields.contact = url.href;
     }
   }
+  return fields;
+}
+app.post(['/api/listings', '/api/listings/:id/edit'], async (req, res) => {
+  const owner = signed(req);
+  const fields = await businessFields(req.body || {},req.params.id);
   if (req.params.id) {
     const row = await managedBusiness(req);
     if (req.body.revision !== undefined && req.body.revision !== (row.revision ?? 0)) {
@@ -1327,7 +1332,7 @@ app.post('/api/reports', async (req, res) => {
 });
 
 registerAppeals(app,{store,signed,field,fail,now,privateResponse,passDisplay});
-registerDashboard(app,{store,signed,field,fail,now,privateResponse,passDisplay,hiddenPasses});
+registerDashboard(app,{store,signed,field,fail,now,privateResponse,passDisplay,hiddenPasses,businessFields,listing});
 registerAdminActions(app,{store,signed,field,fail,now,privateResponse});
 app.get('/api/reports', async (req, res) => {
   privateResponse(res);

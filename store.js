@@ -21,6 +21,7 @@ export async function openStore(demo) {
     await db.collection('appealAssets').createIndex({expires:1},{expireAfterSeconds:0});
     await db.collection('appealAssets').createIndex({caseId:1});
     await db.collection('adminActions').createIndex({at:-1});
+    await db.collection('adminActions').createIndex({owner:1,action:1,at:-1});
     await db.collection('reports').createIndex({status:1,created:-1});
     await db.collection('activityReads').createIndex({ user: 1 });
     await db.collection('outings').createIndex({ group: 1, 'activity.id': 1 });
@@ -114,6 +115,13 @@ export async function openStore(demo) {
       if(!account.orderNotificationsSeen || at>account.orderNotificationsSeen)account.orderNotificationsSeen=at;
     },
     clearCover,
+    editBusiness(shop, fields, entry) {
+      return cascade(async options => {
+        if (!await this.revise('listings',shop,fields,options)) conflict();
+        // The history entry also supplies the business owner's private notice.
+        await this.add('adminActions',entry,options);
+      });
+    },
     reviewAccount(report, decision, account, banned) {
       return cascade(async options => {
         if (report) await recordDecision(this, {report,decision,owner:account._id}, options);

@@ -1,4 +1,4 @@
-import {availability} from './catalog.js';
+import {availability,categories} from './catalog.js';
 
 const pageSize = 15;
 const actions = {
@@ -35,12 +35,12 @@ async function directory(store,section,actor,display){
     history || section==='users' ? store.count('products') : store.find('products',{},section==='businesses'?{shop:1}:productFields),
     store.count('reports',{status:'Open'}),
     store.count('appeals',{status:'pending'}),
-    history ? store.find('adminActions',{}, {name:1,section:1,at:1,actor:1,action:1,reason:1,subject:1}) : null,
+    history ? store.find('adminActions',{}, {name:1,section:1,at:1,actor:1,action:1,reason:1,subject:1,changes:1,previousName:1,previousCategory:1,category:1}) : null,
   ]);
   const counts={users:users.length??users,businesses:shops.length??shops,listings:products.length??products,reports,appeals};
   if(history){
     const rows=events.map(row=>({id:row._id,name:row.name,action:row.action,section:row.section,subject:row.subject,
-      created:row.at,reason:row.reason,actor:row.actor===actor?'You':row.actor})).sort(byNewest);
+      created:row.at,reason:row.reason,changes:row.changes,previousName:row.previousName,previousCategory:row.previousCategory,category:row.category,actor:row.actor===actor?'You':row.actor})).sort(byNewest);
     return {counts,rows};
   }
 
@@ -86,13 +86,47 @@ function matchesStatus(row,section,status){
   return status==='moderated'?row.moderated:row.availability.toLowerCase()===status;
 }
 
-export function registerDashboard(app,{store,signed,field,fail,now,privateResponse,passDisplay,hiddenPasses}){
+export function registerDashboard(app,{store,signed,field,fail,now,privateResponse,passDisplay,hiddenPasses,businessFields,listing}){
   // This guard also protects new routes added under /api/admin.
   app.use('/api/admin',(req,res,next)=>{
     privateResponse(res);
     signed(req);
     if(!req.admin)fail(403,'Administrator access required.');
     next();
+  });
+
+  const editPath='/api/admin/businesses/:id/edit';
+  async function getShop(id){
+    const shop=await store.get('listings',id);
+    if(!shop)fail(404,'This business is no longer available.');
+    return shop;
+  }
+  app.get(editPath,async(req,res)=>{
+    const shop=await getShop(req.params.id);
+    const photos=await store.find('products',{shop:shop._id,hasPhoto:true},{name:1,availability:1,moderated:1,created:1});
+    const products=photos.filter(p=>availability(p)!=='Archived' && !p.moderated)
+      .sort((a,b)=>(b.created||'').localeCompare(a.created||''))
+      .map(p=>({_id:p._id,name:p.name,hasPhoto:true}));
+    res.json({categories,shop:{...listing(shop),revision:shop.revision??0,products}});
+  });
+  app.post(editPath,async(req,res)=>{
+    const row=await getShop(req.params.id);
+    const input=req.body||{};
+    if(input.revision!==(row.revision??0))fail(409,'This business changed. Reopen the editor to see the latest version.');
+    const reason=field(input.reason,200,'reason for editing');
+    if(input.feature==='on' && !row.story)fail(403,'Only the shop team can opt into Spotlight.');
+    // Only save the fields explicitly allowed by the seller form. Ownership,
+    // collaborators and the canvas cannot be overwritten through an edit.
+    const fields=await businessFields(input,row._id);
+    const changes=[];
+    for(const [key,label] of Object.entries({name:'Name',category:'Category',description:'Description',contact:'Contact link',cover:'Cover',coverProduct:'Cover',story:'Spotlight story'})){
+      if(Object.hasOwn(fields,key) && (fields[key]??'')!==(row[key]??'') && !changes.includes(label))changes.push(label);
+    }
+    if(!changes.length)fail(400,'Change at least one business detail before saving.');
+    const entry={action:'editBusiness',section:'businesses',actor:req.user,at:now(),reason,changes,
+      subject:row._id,owner:row.owner,name:fields.name,previousName:row.name,category:fields.category,previousCategory:row.category};
+    await store.editBusiness(row,fields,entry);
+    res.json({ok:true,name:fields.name,changes});
   });
 
   app.get('/api/admin/:section',async(req,res)=>{
@@ -106,7 +140,7 @@ export function registerDashboard(app,{store,signed,field,fail,now,privateRespon
     const search=q.trim().replace(/^@/,'').toLowerCase();
     const results=rows.filter(row=>{
       if((owner && row.owner!==owner) || (shop && row.shop!==shop) || !matchesStatus(row,section,status))return false;
-      return !search || [row.name,row.id,row.category,row.ownerName,row.owner,row.shopName,row.reason,row.action,row.subject]
+      return !search || [row.name,row.previousName,row.id,row.category,row.ownerName,row.owner,row.shopName,row.reason,row.action,row.subject]
         .some(v=>v?.toLowerCase().includes(search));
     });
     const pages=Math.max(1,Math.ceil(results.length/pageSize));

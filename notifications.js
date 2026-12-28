@@ -66,13 +66,28 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
     return rows;
   }
 
+  async function businessEdits(user,summary){
+    const fields={at:1,...(!summary && {name:1,previousName:1,changes:1,reason:1,subject:1})};
+    const edits=await store.find('adminActions',{owner:user,action:'editBusiness'},fields);
+    return edits.map(edit=>({
+      id:'business:'+edit._id,type:'business',at:edit.at,
+      ...(!summary && {
+        title:'Admin updated '+edit.name,
+        text:(edit.previousName!==edit.name?'Previously “'+edit.previousName+'”. ':'')+
+          'Changed '+edit.changes.join(', ')+'. '+edit.reason,
+        href:'/?shop='+encodeURIComponent(edit.subject),
+      }),
+    }));
+  }
+
   async function personal(account,summary,admin,all){
     const { _id:user, notificationsSeen='', orderNotificationsSeen='' }=account;
     const seen=orderNotificationsSeen>notificationsSeen?orderNotificationsSeen:notificationsSeen;
-    const [sales,flags,decisions]=await Promise.all([
+    const [sales,flags,decisions,edits]=await Promise.all([
       orders(user,summary),admin && all?reports(summary):[],all?appeals(user,admin,summary):[],
+      all?businessEdits(user,summary):[],
     ]);
-    const rows=sales.concat(flags,decisions);
+    const rows=sales.concat(flags,decisions,edits);
     // The orders watermark must not mark a report or moderation notice read.
     for(const row of rows)row.read=row.type==='orders' && row.at<=seen;
     const keys=rows.filter(row=>!row.read).map(row=>user+':'+row.id);
@@ -102,6 +117,7 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
     const rows=await personal(req.account,countOnly,req.admin,type==='all');
     const counts={orders:0,...(includeReports && {reports:0})};
     if(rows.some(row=>row.type==='appeals'))counts.appeals=0;
+    if(rows.some(row=>row.type==='business'))counts.business=0;
     let unreadCount=0,latest='';
     for(const row of rows){
       if(row.read)continue;
@@ -123,8 +139,8 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
       // Use the timestamp of the displayed feed, so newer alerts stay unread.
       if(!validTime(through) || through>now() || ids!==undefined || !['orders','all'].includes(type))fail(400,'Refresh notifications.');
       if(type==='all'){
-        const [flags,decisions]=await Promise.all([req.admin?reports(true):[],appeals(user,req.admin,true)]);
-        await markRead(user,flags.concat(decisions).filter(row=>row.at<=through));
+        const [flags,decisions,edits]=await Promise.all([req.admin?reports(true):[],appeals(user,req.admin,true),businessEdits(user,true)]);
+        await markRead(user,flags.concat(decisions,edits).filter(row=>row.at<=through));
       }
       await store.readOrdersThrough(user,through);
       return privateResponse(res).json({through});
@@ -134,7 +150,8 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
     const sales=ids.some(id=>id.startsWith('order:'))?await orders(user,true):[];
     const flags=req.admin && ids.some(id=>id.startsWith('report:'))?await reports(true):[];
     const decisions=ids.some(id=>id.startsWith('appeal:'))?await appeals(user,req.admin,true):[];
-    const visible=sales.concat(flags,decisions).filter(row=>ids.includes(row.id));
+    const edits=ids.some(id=>id.startsWith('business:'))?await businessEdits(user,true):[];
+    const visible=sales.concat(flags,decisions,edits).filter(row=>ids.includes(row.id));
     await markRead(user,visible);
     privateResponse(res).json({readIds:visible.map(row=>row.id)});
   });

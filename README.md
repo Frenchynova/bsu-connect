@@ -72,6 +72,8 @@ Register the deployed HTTPS origin followed by `/api/google/callback` for hosted
 
 Open **Profile and settings → Admin dashboard** as the administrator, or use the local demo account **maker**. The directory includes users, businesses and listings even if nobody has reported them. Choose **Manage** to see related entries, ban or unban a user, archive or restore a listing, or remove a listing or business. The admin cannot ban their own account. Seller archives remain under the seller’s control.
 
+Use **Businesses → Manage → Edit business** or open another seller’s storefront and choose **Edit business**. Admins can correct the name, category, description, HTTPS contact link and cover. They can edit or remove a published Spotlight story. Only the shop team can opt in. The primary owner receives a private notification with the changed fields and reason. The editor checks the record version before saving, so reopen it if a teammate made a newer change.
+
 Dashboard changes require a reason. **Action log** shows those decisions. The separate **Reports** queue retains decisions made during report reviews. Search works on display names and usernames without revealing sign-in email addresses, credentials or private campus passes.
 
 ## Reviewing reports

@@ -100,7 +100,7 @@ main[data-page=market] .shelfTop h2{
 .shopShelf .shopGrid[data-owner=true] .itemInfo h3{margin:4px 0}
 main .stockTools .stockExtras{border-top-style:solid}
 .shopEditor .editorBar{background:var(--k-soft);color:var(--ink)}
-main[data-page=market] .shopEditor .editorBar h2,
+main[data-page] .shopEditor .editorBar h2,
 main[data-page] :is(.teamDialog .teamTitle,.orderSheet .orderTitle) h2,
 main .manageProduct .manageProductTop h2{
   font-weight:680;
@@ -217,3 +217,17 @@ main[data-page] .orderDesk .orderSummary h2{font-weight:660;line-height:1.2;lett
   .stockTools .stockChoice{grid-column:1/-1}
   .manageProduct .stockTools{grid-template-columns:minmax(0,1fr)}
 }
+
+/* The admin uses the same business editor in the dashboard and on a shop. */
+.adminEditState {padding:22px}
+.shopEditor .adminEditIntro {
+  display:flex;gap:12px;align-items:flex-start;border-radius:16px;
+  padding:14px 16px;margin:0 0 14px;background:var(--k-soft);overflow-wrap:anywhere
+}
+.shopEditor .adminEditIntro .clipIcon {flex:none;color:var(--accent-deep);font-size:21px}
+.shopEditor .adminEditIntro strong {display:block;font-weight:690;margin-bottom:4px}
+.shopEditor .panel .adminCategoryNotice {color:var(--accent-deep);font-weight:560}
+.shopEditor .adminEditReason {padding-top:16px;border-top:1px dashed var(--rule)}
+.shopEditor .adminEditReason textarea {min-height:82px}
+.deskChangeLog {margin-top:10px;display:grid;gap:4px;font-size:.93rem}
+.deskChangeLog span:first-child {font-weight:620;color:var(--accent-deep)}

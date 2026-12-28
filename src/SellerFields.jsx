@@ -12,9 +12,10 @@ function draft(key){
   catch{return {};}
 }
 
-export function BusinessForm({shop,categories,save,cancel,user,services}){
-  const draftKey='business:'+user+':'+(shop?.id || 'new');
-  const [saved]=useState(()=>draft(draftKey));
+export function BusinessForm({shop,categories,save,cancel,user,services,admin=false}){
+  const draftKey=admin?null:'business:'+user+':'+(shop?.id || 'new');
+  const [saved]=useState(()=>draftKey?draft(draftKey):{});
+  const [category,setCategory]=useState(shop?.category || (services?'Services':categories[0]));
   const [publishing,setPublishing]=useState(()=>Object.keys(saved).length?saved.feature==='on':!!shop?.story);
   const photos=shop?.products.filter(p=>p.hasPhoto && p.availability!=='Archived' && !p.moderated) || [];
   const [cover,setCover]=useState(()=>saved.cover ?? (shop?.coverProduct?'product:'+shop.coverProduct:shop?.cover || ''));
@@ -30,14 +31,19 @@ export function BusinessForm({shop,categories,save,cancel,user,services}){
       if(fields.feature && !fields.story.trim())throw Error('Write a story or turn off publishing.');
       return save(fields);
     }}>
+    {admin && <div className="adminEditIntro">
+      <Icon name="dashboard"/><div><strong>Admin edit</strong><small>Editing {displayText(shop.name)}. The owner will see your changes and reason.</small></div>
+    </div>}
     <small className="requiredHint"><b>*</b> Required fields</small>
     <Field label="Business name" name="name" maxLength={70} defaultValue={shop?.name}/>
     <label><span className="fieldCaption">Category</span>
-      <select name="category" required defaultValue={shop?.category || (services?'Services':undefined)}>
+      <select name="category" required defaultValue={shop?.category || (services?'Services':undefined)} onChange={e=>setCategory(e.target.value)}>
         {categories.map(c=><option key={c}>{c}</option>)}
       </select>
     </label>
-    <label><span className="fieldCaption">Products or services</span>
+    {admin && (category==='Services')!==(shop.category==='Services') &&
+      <small className="adminCategoryNotice">Saving moves this business and its listings to {category==='Services'?'Services':'Market'}.</small>}
+    <label><span className="fieldCaption">{admin?'Description':'Products or services'}</span>
       <textarea required name="description" maxLength={240} defaultValue={shop?.description}/>
     </label>
     <Field label="Public contact link (optional)" name="contact" type="url" required={false} placeholder="https://…" maxLength={500} defaultValue={shop?.contact || ''}/>
@@ -51,12 +57,17 @@ export function BusinessForm({shop,categories,save,cancel,user,services}){
       </select></label>
       {photos.length>0 && <small>Featuring a product pins it first in your shop.</small>}
     </div>
-    <label><span className="fieldCaption">Your story{!publishing && ' (optional)'}</span>
+    {(!admin || shop?.story) && <>
+    <label><span className="fieldCaption">{admin?'Spotlight story':'Your story'}{!publishing && ' (optional)'}</span>
       <textarea name="story" required={publishing} maxLength={240} defaultValue={shop?.story} placeholder="How did your business start?"/>
     </label>
     <label className="publishStory"><input type="checkbox" name="feature" checked={publishing}
-      onChange={e=>setPublishing(e.target.checked)} aria-describedby={storyHelp}/>Publish on my shop and in the spotlight</label>
-    <small id={storyHelp}>Only published stories are saved. Uncheck to remove your story when you save.</small>
+      onChange={e=>setPublishing(e.target.checked)} aria-describedby={storyHelp}/>{admin?'Keep this story published':'Publish on my shop and in the spotlight'}</label>
+    <small id={storyHelp}>{admin?'Unchecking removes the story from the shop and Spotlight. Only the shop team can publish it again.':'Only published stories are saved. Uncheck to remove your story when you save.'}</small>
+    </>}
+    {admin && <label className="adminEditReason"><span className="fieldCaption">Reason for editing</span>
+      <textarea name="reason" maxLength={200} required rows={2} placeholder="Explain the correction to the owner"/>
+    </label>}
   </Form>;
 }
 

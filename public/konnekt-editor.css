@@ -1,5 +1,5 @@
 /* Constrain native date, select and file controls to the dialog, including iOS. */
-main[data-page=market] .shopEditor{
+main[data-page] .shopEditor{
   color:var(--ink);background:var(--k-surface);border-radius:24px;
   scroll-padding-block:76px 90px;max-height:min(92dvh,900px);
 }
@@ -8,7 +8,7 @@ main[data-page=market] .shopEditor{
   background:var(--k-hero) radial-gradient(#fff3 1px,transparent 1px) center/10px 10px;
   color:var(--k-hero-ink);border-color:var(--rule);
 }
-main[data-page=market] .shopEditor .editorBar h2{
+main[data-page] .shopEditor .editorBar h2{
   margin:0;min-width:0;color:inherit;line-height:1.08;overflow-wrap:anywhere;
 }
 .shopEditor .editorBar button{background:var(--k-surface);color:var(--accent-deep)}
@@ -18,7 +18,7 @@ main[data-page=market] .shopEditor .editorBar h2{
   font:400 1rem/1.35 var(--ui);gap:6px;overflow-wrap:anywhere;
 }
 .shopEditor .panel label select{appearance:none;-webkit-appearance:none}
-main[data-page=market] .shopEditor .panel label select{
+main[data-page] .shopEditor .panel label select{
   padding-right:32px;
   background:linear-gradient(45deg,transparent 48%,var(--accent) 50% 69%,transparent 71%) right 19px center/7px 7px no-repeat,
     linear-gradient(-45deg,transparent 48%,var(--accent) 50% 69%,transparent 71%) right 14px center/7px 7px no-repeat,var(--paper)
@@ -63,25 +63,25 @@ main[data-page=market] .shopEditor .panel label select{
 .shopEditor .panel .editorFile input[type=file]{
   position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;height:100%;width:100%;padding:0;
 }
-main[data-page=market] .shopEditor .panel .actions{
+main[data-page] .shopEditor .panel .actions{
   background:var(--k-surface);z-index:1;border-color:var(--rule);grid-template-columns:minmax(0,1fr) auto;
 }
-main[data-page=market] .shopEditor .panel .actions button{
+main[data-page] .shopEditor .panel .actions button{
   min-height:46px;border-radius:24px;justify-content:center;line-height:1.2;gap:8px;padding-inline:16px;
 }
-main[data-page=market] .shopEditor .panel .actions button:first-child{
+main[data-page] .shopEditor .panel .actions button:first-child{
   background:var(--accent);color:var(--k-on-accent);border-color:transparent;
 }
-main[data-page=market] .shopEditor .panel .actions button:first-child:hover{background:var(--ink);color:var(--paper)}
+main[data-page] .shopEditor .panel .actions button:first-child:hover{background:var(--ink);color:var(--paper)}
 @media(max-width:420px){
   .shopEditor .editorImageRow:has(img){grid-template-columns:minmax(0,1fr)}
   .shopEditor .editorCover:has(img){grid-template-columns:minmax(0,1fr)}
   .shopEditor .editorCover img{height:96px}
   .shopEditor .editorPrice{grid-template-columns:2fr 3fr;gap:8px}
-  main[data-page=market] .shopEditor .panel .actions button{padding-inline:10px;font-size:.88rem}
+  main[data-page] .shopEditor .panel .actions button{padding-inline:10px;font-size:.88rem}
   .shopEditor .editorPrice label input,.shopEditor .editorPrice label select{padding-inline:8px}
 }
 @media(max-height:460px){
-  .shopEditor .editorBar,main[data-page=market] .shopEditor .panel .actions{position:static}
-  main[data-page=market] .shopEditor{scroll-padding-block:10px}
+  .shopEditor .editorBar,main[data-page] .shopEditor .panel .actions{position:static}
+  main[data-page] .shopEditor{scroll-padding-block:10px}
 }

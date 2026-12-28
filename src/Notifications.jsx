@@ -148,7 +148,7 @@ export default function Notifications({user,admin=false,soundCue}){
       onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}>
       <div className="noticeBody">
         <div className="noticeHeader">
-          <BellSticker/><h2 id="notice-title">{admin || hasAppeals?'Notifications':'Order updates'}</h2>
+          <BellSticker/><h2 id="notice-title">{admin || hasAppeals || page?.counts?.business!==undefined?'Notifications':'Order updates'}</h2>
           <button type="button" aria-label="Close notifications" onClick={close}><Icon name="close"/></button>
         </div>
         <div className="noticeTools">
@@ -164,15 +164,16 @@ export default function Notifications({user,admin=false,soundCue}){
           </div>}
           {page?.events.map(row=><article key={row.id} className="noticeItem" data-unread={!row.read}>
             <a href={row.href} onClick={e=>follow(e,row)}>
-              <i aria-hidden="true"><Icon name={row.type==='reports'?'flag':row.type==='appeals'?'inbox':'orders'}/></i>
+              <i aria-hidden="true"><Icon name={row.type==='reports'?'flag':row.type==='appeals'?'inbox':row.type==='business'?'bag':'orders'}/></i>
               <span>
                 <small>{displayText(row.title)}{!row.read && <span className="srOnly"> · Unread</span>}</small>
                 <strong style={row.type==='appeals'?{display:'-webkit-box',WebkitLineClamp:4,WebkitBoxOrient:'vertical',overflow:'hidden'}:undefined}>{displayText(row.text)}</strong>
                 {row.type==='appeals' && <small>View details</small>}
+                {row.type==='business' && <small>View business</small>}
               </span>
               <time dateTime={row.at} title={new Date(row.at).toLocaleString()}>{age(row.at,page.asOf)}</time>
             </a>
-            {!row.read && <button type="button" title="Mark as read" aria-label={'Mark as read · '+displayText(row.type==='appeals'?row.title:row.text)}
+            {!row.read && <button type="button" title="Mark as read" aria-label={'Mark as read · '+displayText(row.type==='orders'?row.text:row.title)}
               disabled={saving} onClick={()=>mark(row)}><Icon name="check"/></button>}
           </article>)}
           {page?.nextCursor && <button className="noticeMore" type="button" disabled={loading || saving}

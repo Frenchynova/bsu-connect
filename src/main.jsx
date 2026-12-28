@@ -122,7 +122,7 @@ function App(){
       query.get('view')==='reports' && session.admin ? <Reports/> :
       query.get('view')==='orders' ? <Orders/> : <Account admin={session.admin} user={session.user} logout={logout}/>
     )
-    :<Market user={session.user} signIn={signIn} onSceneReady={setSceneReady} soundCue={soundCue}/>}</Suspense></main>
+    :<Market admin={session.admin} user={session.user} signIn={signIn} onSceneReady={setSceneReady} soundCue={soundCue}/>}</Suspense></main>
     {showArrival && <Arrival ready={sceneReady}/>}</>;
 }
 document.documentElement.dataset.theme=localStorage.getItem('konnekt-theme')==='dark'?'dark':'light';
