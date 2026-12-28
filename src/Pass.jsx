@@ -61,7 +61,7 @@ export default function Pass() {
         <div className="accessPassSleeve">
           <div className="accessPassClip"/>
           <div className="accessPassCard">
-            <span className="accessPassBrand"><img src="/images/konnekt-mark.svg" alt=""/>Konnekt</span>
+            <span className="accessPassBrand"><img src="/images/konnekt-dark.png" alt="Konnekt"/></span>
             <div className="accessPassStamp"><PassArt/></div>
             <div className="accessPassType"><strong>Campus pass</strong><small>BSU · RAK</small></div>
             <div className="passCode"/>

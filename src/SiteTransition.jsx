@@ -16,7 +16,7 @@ export function Arrival({ready}) {
     return ()=>clearTimeout(timer);
   },[leaving]);
   return visible && <div className="siteArrival" aria-hidden="true" data-leaving={leaving}>
-    <div className="arrivalLockup"><img src="/images/konnekt-mark.svg" alt="Konnekt"/></div>
+    <div className="arrivalLockup"><img src="/images/konnekt-light.png" alt="Konnekt"/></div>
   </div>;
 }
 

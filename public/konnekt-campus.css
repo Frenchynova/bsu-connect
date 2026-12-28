@@ -57,8 +57,8 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
 /* The two illustrations are real links. On phones they flank the action instead of the title. */
 .kHero{
   isolation:isolate;overflow:hidden;position:relative;
-  background:radial-gradient(ellipse at 50% 35%,var(--k-surface) 4%,transparent 72%),
-    linear-gradient(168deg,var(--k-soft),var(--k-surface) 51%,var(--k-soft));
+  background:radial-gradient(ellipse at 50% 35%,var(--k-surface) 6%,transparent 72%),
+    linear-gradient(162deg,color-mix(in srgb,var(--brand-ice) 58%,var(--paper)),var(--k-surface) 50%,var(--k-soft));
 }
 .kScene{
   position:relative;isolation:isolate;display:grid;align-items:center;
@@ -66,8 +66,8 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
   max-width:1500px;margin:auto;padding:clamp(46px,4.7vw,74px) 5%;
 }
 .orbitField{
-  position:absolute;inset:0;z-index:-1;width:100%;height:100%;color:var(--accent);
-  pointer-events:none;opacity:.48;mask-image:linear-gradient(90deg,#000 20%,transparent 41% 59%,#000 80%);
+  position:absolute;inset:0;z-index:-1;width:100%;height:100%;color:var(--brand-ink);
+  pointer-events:none;opacity:.37;mask-image:linear-gradient(90deg,#000 24%,transparent 35% 65%,#000 76%);
 }
 .kIntro{display:grid;justify-items:center;gap:clamp(22px,2.1vw,32px);position:relative}
 .kCampus{
@@ -79,7 +79,29 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
   font:740 clamp(50px,7.6vw,114px)/.96 var(--k-display);text-align:center;
   margin:0;letter-spacing:-.054em;color:var(--ink);
 }
-.kIntro #campus-title span{color:var(--accent)}
+/* Repeat the curved stroke and dot from the original, hand-lettered logo. */
+.kIntro #campus-title span,.accessStudio .kHello span{
+  display:inline-block;position:relative;color:var(--brand-ink);rotate:-1.4deg
+}
+.kIntro #campus-title span::after,.accessStudio .kHello span::after,.directoryMast h1::after,.tagBanner h1::after{
+  content:"";position:absolute;left:5%;width:86%;height:.18em;bottom:-.12em;
+  mask:url('/images/konnekt-swoop.svg') center / 100% 100% no-repeat;
+  background:color-mix(in srgb,var(--accent) 44%,var(--brand-ice));rotate:-1deg;
+}
+.kIntro #campus-title{margin-bottom:.16em}
+.kHero .kExplore,.kLanding .storyVisit,.kLanding .kMore,.directory a.pickLink,.loginLayout .auth .actions button,
+.kLanding .kEmpty a{position:relative}
+.kHero .kExplore::before,.kLanding .storyVisit::before,.kLanding .kMore::before,.directory a.pickLink::before,
+.loginLayout .auth .actions button::before,.shopPrint.monogram::before,.memberBanner .profileSeal:not(:has(img))::before{
+  content:"";display:block;position:absolute;inset:4px auto auto 5px;pointer-events:none;
+  background:url('/images/konnekt-shine.svg') center / contain no-repeat;width:19px;height:17px;opacity:.88
+}
+.kLanding .storyVisit::before,.directory a.pickLink::before,.loginLayout .auth .actions button::before{
+  width:13px;height:12px;inset:2px auto auto 2px
+}
+.memberBanner .profileSeal:not(:has(img))::before{width:36%;height:36%;inset:9% auto auto 11%}
+.shopPrint.monogram::before{width:min(27%,36px);height:auto;aspect-ratio:1}
+
 .kHero .kExplore{
   padding:15px 24px;gap:16px;font-weight:640;
   box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 18%,transparent);
@@ -95,6 +117,7 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
 .campusRibbon div,.campusRibbon span,.campusRibbon b{display:flex;align-items:center;width:max-content}
 .campusRibbon b{gap:32px;padding:12px 32px 12px 0;font:660 .72rem/1.2 var(--ui);text-transform:uppercase;letter-spacing:.15em}
 .campusRibbon b svg{font-size:11px}
+.campusRibbon b{color:var(--brand-ink)}
 @media(max-width:740px){
   .kScene{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 5%;padding:38px 4% 30px}
   .kIntro{display:contents}
@@ -104,8 +127,9 @@ html[data-theme=light] :is(.noticeItem,.orderDesk,.inboxActions,.profileEditor) 
   .kBag,.kCamera,.kHero .kExplore{grid-row:3;justify-self:center;margin:0}
   .kBag{grid-column:1;max-width:134px}
   .kCamera{grid-column:3;max-width:153px}
-  .kHero .kExplore{grid-column:2;font-size:clamp(13px,3.5vw,16px);padding:12px clamp(10px,3.1vw,20px);gap:6px;white-space:nowrap}
-  .orbitField{inset:auto 0 -3%;height:61%}
+  .kHero .kExplore{grid-column:2;font-size:clamp(13px,3.5vw,16px);padding:12px clamp(13px,4vw,20px);gap:6px;white-space:nowrap}
+  .orbitField{inset:auto 0 0;height:39%;opacity:.42}
+  .kHero .kExplore::before{width:14px;height:12px;inset:4px auto auto 6px}
   .campusRibbon b{padding:10px 18px 10px 0;gap:18px;font-size:10px}
   .kSticker{min-height:48px;filter:drop-shadow(0 9px 8px #134dc92b)}
 }

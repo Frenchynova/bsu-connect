@@ -63,11 +63,7 @@ export function MyInterests() {
         </button>;
       }) : data.following.length ? data.following.map(name =>
         <a key={name} href={interestUrl(name)+'&from=profile'}>{tagName(name)}</a>) :
-        <>
-          <p>Explore a topic, then follow it to keep it here.</p>
-          {data.categories.slice(0,3).map(name =>
-            <a key={name} href={interestUrl(name)+'&from=profile'}>{tagName(name)}</a>)}
-        </>}
+        <p>Follow a topic to find its listings here.</p>}
     </div>}
     {editing && <small role="status">{busy ? 'Saving…' : 'Changes save automatically. Only you can see this list.'}</small>}
   </section>;

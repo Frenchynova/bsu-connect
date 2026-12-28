@@ -25,6 +25,7 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
     const theme=dark?'dark':'light';
     document.documentElement.dataset.theme=theme;
     document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+    document.querySelector('link[rel="icon"]').href='/images/konnekt-'+(dark?'light':'dark')+'.png';
     try{localStorage.setItem('konnekt-theme',theme);}catch{}
   },[dark]);
   useEffect(()=>{
@@ -48,7 +49,7 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
       <Icon name={icon}/>{title}<i aria-hidden="true"/></button>;
   }
   return <header className="kHeader" data-setup={setup}><div className="kBar">
-    <a className="kHome" href="/" aria-label="Konnekt home"><img src="/images/konnekt-mark.svg" alt="" width="40" height="40" fetchPriority="high"/><span>Konnekt</span></a>
+    <a className="kHome" href="/" aria-label="Konnekt home"><img src={'/images/konnekt-'+(dark?'light':'dark')+'.png'} alt="Konnekt" fetchPriority="high"/></a>
     {!setup && <nav aria-label="Main navigation">{links.map(([name,icon,href])=>
       <a key={name} href={href} aria-current={active===name?'page':undefined} onClick={()=>soundCue('page')}><Icon name={icon}/>{name}</a>)}</nav>}
     <div className="kTools">

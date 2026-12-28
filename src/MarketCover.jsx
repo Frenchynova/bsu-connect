@@ -86,7 +86,7 @@ export default function MarketCover({bookmarks,catalog,error,Cover,onSceneReady,
       {Boolean(items?.length) && <a className="kMore" href={allLink(topic)}>{topic==='Services'?'Browse all services':topic?'More in '+topic:'Explore shops'} <Icon name="right"/></a>}
     </section>
 
-    <footer className="kFoot kLoop"><a className="kHome" href="/" aria-label="Back to Konnekt home"><span className="kWord"/>Konnekt</a>
+    <footer className="kFoot kLoop"><a className="kHome" href="/" aria-label="Back to Konnekt home"><span className="kWord"/><svg viewBox="0 0 90 14" fill="none" aria-hidden="true"><path d="M4 9Q43 0 86 5L30 11" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/></svg></a>
       <a href="/?section=shopping&new=1">List a business <Icon/></a>
       <a href="/?section=services&new=1">Offer a service <Icon/></a>
       <a href="/?interest=All">Explore interests <Icon/></a>

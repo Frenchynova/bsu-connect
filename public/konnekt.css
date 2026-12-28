@@ -11,7 +11,8 @@
   --field:var(--k-surface);--panel:var(--k-soft);--linen:var(--k-soft);--kraft:var(--k-tint);
   --espresso:var(--accent);--rust:var(--accent-deep);--red:var(--accent);
   --line:var(--rule);--silver:var(--rule);--stone:var(--rule);
-  --k-logo:url('/images/konnekt-mark.svg');--k-hero:var(--k-soft);--k-hero-ink:var(--ink);
+  --brand-ink:#22668b;--brand-ice:#bfe3f7;
+  --k-logo:url('/images/konnekt-dark.png');--k-hero:var(--k-soft);--k-hero-ink:var(--ink);
   --gutter:clamp(16px,4vw,64px);
   --section-gap:clamp(32px,4.3vw,64px);
   --card-gap:clamp(14px,1.8vw,26px);
@@ -19,6 +20,8 @@
 }
 html[data-theme=dark]{
   color-scheme:dark;
+  --brand-ink:#bfe3f7;--brand-ice:#214569;
+  --k-logo:url('/images/konnekt-light.png');
   --paper:#091427;--ink:#f0f6ff;--k-surface:#11213b;--k-tint:#274675;--k-soft:#193259;
   --accent:#8bb9ff;--accent-deep:#b8d5ff;--k-on-accent:#0b1e42;--muted-ink:#b9cbe7;
   --slate:#afc1db;--rule:#334c70;--brass:#809bc2;--k-shadow:#020a1750;
@@ -29,20 +32,16 @@ body :is(input,select,textarea){accent-color:var(--accent)}
 body button,body a.google{color:var(--k-on-accent)}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline-offset:4px}
 #root:empty:before{background:var(--k-logo) center / 86px no-repeat,var(--paper)}
-.siteArrival{background:var(--paper)}
-.siteArrival .arrivalLockup img{width:clamp(76px,9vw,124px);height:auto;animation:kIn .46s var(--ease-out) both}
+.siteArrival{background:#10254a}
+.siteArrival .arrivalLockup img{width:clamp(125px,18vw,230px);height:auto;animation:kIn .46s var(--ease-out) both}
 .kWord,.archMark{display:inline-block;background:var(--k-logo) center/contain no-repeat;width:70px;height:68px}
 @keyframes kIn{from{transform:translateY(7px);opacity:.25}to{transform:none;opacity:1}}
 body #root .kHeader{
   width:100%;max-width:none;margin:0;position:relative;z-index:15;border-bottom:1px solid var(--rule);background:var(--k-surface);padding:0 var(--gutter);
 }
 .kBar{width:100%;max-width:1320px;min-height:76px;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;margin:auto}
-.kBar .kHome,.kLanding .kFoot .kHome{
-  justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  font:780 1.77rem/1 var(--ui);letter-spacing:-.056em;text-decoration:none;color:var(--ink);min-height:44px
-}
-.kHome img,.kHome .kWord{width:36px;height:36px}
-@media(max-width:740px){.kBar .kHome span{display:none}.kHome img{width:30px;height:30px}}
+.kBar .kHome{justify-self:start;display:grid;place-items:center;width:64px;height:64px}
+.kHome img{width:100%;height:100%;object-fit:contain}
 .kBar nav{display:flex;gap:clamp(22px,3.9vw,65px);flex-wrap:nowrap;margin:0;align-items:center;justify-content:center;width:auto}
 .kBar nav a{
   display:inline-flex;gap:.45em;align-items:center;justify-content:center;

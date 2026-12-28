@@ -26,17 +26,6 @@
   border-color:#e2eeff;
   box-shadow:0 2px 0 #45649c,4px 18px 30px #10254a40;
 }
-.loginLayout .accessPassBrand {
-  inset:22px auto auto 17px;
-  width:auto;
-  height:auto;
-  transform:none;
-  gap:4px;
-  font:750 12px var(--ui);
-  color:#10254a;
-  letter-spacing:-.035em;
-}
-.loginLayout .accessPassBrand img {width:16px;height:16px}
 .loginLayout .accessPassStamp {background:#e2eeff}
 .loginLayout .accessPassType strong {font-weight:650}
 .loginLayout .accessPassType small {color:#c9ddff}
@@ -48,7 +37,7 @@
   transform:none;
 }
 .accessStudio .kHello span {
-  color:var(--accent-deep);
+  color:var(--brand-ink);
   -webkit-text-stroke:0;
   text-shadow:none;
 }
@@ -102,9 +91,7 @@
 .memberPage .interestTop button {background:var(--k-soft);color:var(--accent-deep);min-height:44px}
 .memberPage .interestChips :is(a,button) {background:var(--k-soft);min-height:44px}
 .memberPage .interestChips button[aria-pressed=true] {background:var(--k-soft);color:var(--accent-deep)}
-.memberPage .interestChips p{width:100%;margin-bottom:5px;line-height:1.5}
-.memberPage .interestChips:has(p) a{border-color:var(--rule);background:var(--k-surface);color:var(--accent-deep);padding-inline:12px}
-.memberPage .interestChips:has(p) a:hover{background:var(--k-soft)}
+.memberPage .interestChips p{line-height:1.5}
 .memberPage .myInterests small {line-height:1.45}
 .memberPage .memberOrders {align-items:center}
 .memberPage .memberTools {padding-block:8px}

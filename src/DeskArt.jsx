@@ -10,7 +10,7 @@ export function CoffeeBreak(){
     <path d="M67 34h47v30q0 17-18 17H84q-17 0-17-16Z" fill="#fafdff" stroke="none"/>
     <ellipse cx="94" cy="34" rx="29" ry="6" fill="#d8f1ff"/>
     <ellipse cx="94" cy="35" rx="24" ry="3.4" fill="#22668b" stroke="none"/>
-    <path d="M87 51v17m14-17L87 64m6-5 9 10" stroke="#2563eb" strokeWidth="4"/>
+    <image href="/images/konnekt-dark.png" x="79" y="44" width="30" height="30"/>
     {[83,95,106].map((x,i)=><g key={x} transform={'translate('+x+' 26)'}>
       <path className="steam" d="M0 1c8-9-9-10-2-21" stroke="var(--accent)" strokeWidth="2.6" style={{animationDelay:(i*-.86)+'s'}}/>
     </g>)}

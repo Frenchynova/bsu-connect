@@ -13,11 +13,15 @@ main .directory[data-services] .directoryBanner,.directory .tagBanner{
 }
 .directory .directoryBanner{padding:10px clamp(16px,2.5vw,36px) clamp(16px,2vw,28px)}
 .directoryMast #seller-index,.directory .tagBanner h1{
+  position:relative;width:fit-content;max-width:100%;margin-bottom:.15em;
   font-size:clamp(38px,6vw,78px);font-weight:750;line-height:1.05;letter-spacing:-.055em;
 }
 .directoryMast .directoryScenery{width:min(43%,clamp(170px,20vw,260px));height:auto}
 html[data-motion=on] .directoryScenery .marketTote{transform-origin:181px 129px}
 .directory .directoryTools{margin-top:8px}
+.directoryMast #seller-index::after,.directory .tagBanner h1::after{
+  background:var(--brand-ink);width:66%;left:1%;height:.14em;opacity:.8;bottom:-.14em
+}
 .directory .directoryTools :is(.directorySearch,.refineButton,.directorySort){
   border:1px solid var(--rule);border-radius:13px;box-shadow:0 2px 9px var(--k-shadow);
 }

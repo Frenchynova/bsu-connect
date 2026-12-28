@@ -11,8 +11,8 @@ export function Bag(){
   return <svg viewBox="0 0 320 336" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id="bag-face" x1="0" x2=".97" y2="1">
-        <stop stopColor="#8bbcff"/><stop offset=".3" stopColor="#4389ff"/>
-        <stop offset=".72" stopColor="#1659eb"/><stop offset="1" stopColor="#103cc5"/>
+        <stop stopColor="#8ad9ff"/><stop offset=".3" stopColor="#499bef"/>
+        <stop offset=".72" stopColor="#1659eb"/><stop offset="1" stopColor="#164773"/>
       </linearGradient>
       <Finish id="bag-edge" colors={['#1852d5','#072880','#1243b2']}/>
       <Finish id="cord" colors={['#76a7ea','#fff','#d9eaff','#fff','#88b4f2']}/>
@@ -31,12 +31,11 @@ export function Bag(){
     <path d="M66 111L262 92L300 281M66 111L63 315" stroke="#aaceff" strokeWidth="1.8"/>
     <path d="M65 302L296 269" stroke="#0e43cf" opacity=".45"/>
     <path d="M65 304L297 271" stroke="#629cff" opacity=".52"/>
-    <g transform="matrix(1 -.12 .048 1 133 173)" fill="#fff">
-      <path d="M2 7Q2 0 10 0H24V73H11Q2 73 2 63Z"/>
-      <path d="M4 50L47 3Q50 0 55 0H76L24 59L17 70Z"/>
-      <path d="M33 39L48 24L79 73H56Q52 73 49 69Z"/>
-      <path d="M2 51L24 19V28L2 53ZM33 39L48 24L52 30L36 44Z" fill="#a5c7ff"/>
+    <g stroke="#fff" strokeLinecap="round" strokeWidth="5" opacity=".93">
+      <path d="M84 123q-8 0-8 9l-1 38M286 250l2 13q1 9-9 10l-28 4"/>
+      <path d="M75 182h.2M241 279h.2" strokeWidth="6"/>
     </g>
+    <image href="/images/konnekt-light.png" width="128" height="128" transform="matrix(1 -.12 .048 1 108 145)"/>
     {[[100,131],[211,116]].map(([x,y])=><g key={x}>
       <circle cx={x} cy={y} r="11" fill="#0e429a"/><circle cx={x} cy={y} r="9" fill="url(#ring)"/>
       <circle cx={x} cy={y} r="6" fill="#122d6b"/>
@@ -84,7 +83,8 @@ export function Camera(){
       {Array.from({length:10},(_,i)=><path key={i} d={'M'+(266+i*5)+' 78v17'} stroke="#9db8df" strokeWidth="2"/>)}
       <circle cx="54" cy="87" r="9" fill="#13305a" stroke="#fff" strokeWidth="2"/>
       <circle className="inkBlink" cx="53" cy="85" r="4.7" fill="#679dff"/>
-      <text x="70" y="89" fill="#103265" fontFamily="Bricolage, sans-serif" fontSize="10" fontWeight="750" letterSpacing="-.25">Konnekt</text>
+      <path d="M70 84h28m-28 5h20" stroke="#6a84aa" strokeWidth="2"/>
+      <path d="M27 177v18q0 13 15 13M53 208h.1M331 122v38m0 12v.2" stroke="white" strokeWidth="4" strokeLinecap="round"/>
       <path d="M132 63L150 24Q153 16 163 16H215Q225 16 229 25L246 63" fill="url(#alloy)" stroke="url(#rim)" strokeWidth="2"/>
       <rect x="158" y="27" width="61" height="27" rx="7" fill="#183769"/>
       <rect x="162" y="31" width="53" height="19" rx="5" fill="#091629"/>
@@ -106,7 +106,7 @@ export function Camera(){
       <circle r="35" fill="#092152" stroke="#32559b" strokeWidth="1.4"/>
       <circle r="27" fill="#040f29" stroke="#0d2e6d" strokeWidth="4"/>
       <path d="M-52 17A55 55 0 0 1 22-50C-22-44-36-15-52 17Z" fill="#afd8ff" opacity=".75"/>
-      <path d="M-9 57Q34 53 49 16Q43 59-9 57Z" fill="#80bcff"/>
+      <path d="M18 52Q42 44 48 24M10 54h.3" stroke="white" strokeLinecap="round" strokeWidth="4"/>
       <ellipse className="lensShine" cx="-23" cy="-27" rx="13" ry="6" fill="white" opacity=".8"/>
       <circle cx="16" cy="20" r="6" fill="#2563eb" opacity=".76"/>
     </g>
@@ -115,14 +115,9 @@ export function Camera(){
 
 export function Orbits(){
   return <svg aria-hidden="true" className="orbitField" viewBox="0 0 1440 500" preserveAspectRatio="none" fill="none">
-    <g stroke="currentColor" strokeWidth="1.2" opacity=".35">
-      <path d="M-60 455Q420 530 966 310T1510 42"/>
-      <path d="M-40 83Q550 515 1490 452"/>
-      <path d="M-92 408Q508 600 1530 102" opacity=".5"/>
-    </g>
-    <g fill="currentColor">
-      <circle cx="91" cy="467" r="5"/><circle cx="1087" cy="260" r="5"/>
-      <circle cx="986" cy="436" r="4"/><circle cx="1376" cy="98" r="4"/>
+    <g stroke="currentColor" strokeLinecap="round">
+      <path strokeWidth="2.5" d="M-48 270C78 159 97 470 379 377C486 340 385 270 373 334C355 431 509 411 608 367M842 182C952 157 1050 54 1030 114C1016 154 942 92 1082 67C1259 36 1242 389 1500 247"/>
+      <path strokeWidth="6" d="M76 118l-18-13m40-5-7-26M1323 412l4 23m17-32 19 15"/>
     </g>
   </svg>;
 }

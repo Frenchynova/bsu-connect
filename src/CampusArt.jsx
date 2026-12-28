@@ -65,6 +65,8 @@ function CampusPrint({badge=false}){
     </g>
     <path d="M-160 273Q72 216 289 239Q601 268 929 224T1440 259V340H-160Z" fill="#164196"/>
     <path d="M-160 237Q127 214 414 257T890 247Q1179 198 1440 257V340H-160Z" fill="#10254a"/>
+    <path d="M379 217q-46-14-75-13m-15-1h-.2M909 215q43-11 99-9m14 1h.2"
+      fill="none" stroke="white" opacity=".88" strokeWidth="4" strokeLinecap="round"/>
     <path d="M-160 247Q124 225 413 267T889 257Q1179 208 1440 267" stroke="#477de2" fill="none"/>
   </svg>;
 }
