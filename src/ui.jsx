@@ -6,6 +6,7 @@ export async function api(path, body, signal) {
     signal, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   const result = await response.json().catch(()=>({}));
+  if(path==='auth/login' && response.status===403 && result.appealOnly)return result;
   if (response.status===401 && !path.startsWith('auth/')) {
     window.dispatchEvent(new Event('session-expired'));
     throw new Error('Session expired. Sign in again, then retry.');

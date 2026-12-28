@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
+import {registerAppeals} from './appeals.js';
 import {registerDashboard} from './dashboard.js';
 import {adminSession, reviewerKey, verifiedReviewer, registerAdminActions, reportTargets} from './moderation.js';
 import { openStore } from './store.js';
@@ -59,7 +60,10 @@ app.use('/api', async (req, res, next) => {
     const session = await store.get('sessions', req.sessionKey);
     if (session && new Date(session.expires) > new Date()) {
       const account = await store.get('users',session.handle);
-      if (account && !account.banned && campusMember(account,access.domain) && (account.passwordVersion || 0) === (session.passwordVersion || 0)) {
+      const current=account && campusMember(account,access.domain) && (account.passwordVersion || 0) === (session.passwordVersion || 0);
+      // A restricted session never sets req.user and cannot be upgraded after an unban.
+      if (current && session.appealOnly && account.banned) req.appealUser=session.handle;
+      if (current && !session.appealOnly && !account.banned) {
         req.user = session.handle;
         req.account = account;
         req.admin = adminSession(account,session,adminKey,demo);
@@ -95,13 +99,13 @@ function needsProfile(account) {
 }
 const {googleEnabled}=access;
 const google = new OAuth2Client(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET, access.redirectUri);
-async function startSession(res, handle, remember=true, passwordVersion=0, admin=false) {
+async function startSession(res, handle, remember=true, passwordVersion=0, admin=false, appealOnly=false) {
   const token = randomBytes(32).toString('hex');
-  const maxAge = sessionDays * 86400000;
-  await store.add('sessions', { _id: tokenHash(token), handle, passwordVersion, ...(admin && {adminKey}), expires: new Date(Date.now() + maxAge) });
+  const maxAge = appealOnly ? 30 * 60000 : sessionDays * 86400000;
+  await store.add('sessions', { _id: tokenHash(token), handle, passwordVersion, ...(appealOnly && {appealOnly:true}), ...(admin && {adminKey}), expires: new Date(Date.now() + maxAge) });
   res.cookie('bsu_session', token, remember ? {...cookie,maxAge} : cookie);
 }
-app.get('/api/me', (req, res) => res.json({ user: req.user || null, ...(req.admin && {admin:true}), ...(req.account && {identity:passSummary(req.account)}), googleEnabled, demo, needsProfile: needsProfile(req.account), ...(access.domain ? {campusOnly:true} : {}) }));
+app.get('/api/me', (req, res) => res.json({ user: req.user || null, ...(req.appealUser && {appealOnly:true}), ...(req.admin && {admin:true}), ...(req.account && {identity:passSummary(req.account)}), googleEnabled, demo, needsProfile: needsProfile(req.account), ...(access.domain ? {campusOnly:true} : {}) }));
 const stateCookie = { httpOnly: true, sameSite: 'lax', path: '/api/google', secure: access.secure };
 app.get('/api/google/start', (req, res) => {
   if (!googleEnabled) fail(503, 'Google sign-in requires project credentials.');
@@ -131,8 +135,11 @@ app.get('/api/google/callback', async (req, res) => {
       catch (err) { if (err.code !== 11000) throw err; }
     }
     const account=await store.get('users',handle);
-    if(account.banned)return res.redirect('/login?google=banned');
     if(access.domain)await store.update('users',handle,{campusDomain:access.domain});
+    if(account.banned){
+      await startSession(res,handle,false,account.passwordVersion||0,false,true);
+      return res.redirect('/account?view=appeals');
+    }
     await startSession(res, handle, true, account.passwordVersion || 0, verifiedReviewer(claims,adminKey));
     res.redirect('/?signed-in');
   } catch { res.redirect('/login?google=retry'); }
@@ -201,7 +208,10 @@ app.post('/api/auth/:action', async (req, res) => {
     try { await store.add('users', { _id: handle, salt, hash: hash.toString('hex'), profileComplete: false, sharePass: false }); }
     catch (err) { if (err.code === 11000) fail(409, 'That username is taken.'); throw err; }
   } else if (!user || !timingSafeEqual(hash, Buffer.from(user.hash, 'hex'))) fail(401, 'Incorrect username or password.');
-  if (user?.banned) fail(403, 'This account has been banned.');
+  if (user?.banned) {
+    await startSession(res,handle,false,user.passwordVersion||0,false,true);
+    return privateResponse(res).status(403).json({error:'This account has been banned.',appealOnly:true});
+  }
   await startSession(res, handle, req.body.remember === 'on', user?.passwordVersion || 0);
   res.json({ user: handle, needsProfile: action === 'register' || needsProfile(user) });
 });
@@ -1316,6 +1326,7 @@ app.post('/api/reports', async (req, res) => {
   res.json({ ok: true });
 });
 
+registerAppeals(app,{store,signed,field,fail,now,privateResponse,passDisplay});
 registerDashboard(app,{store,signed,field,fail,now,privateResponse,passDisplay,hiddenPasses});
 registerAdminActions(app,{store,signed,field,fail,now,privateResponse});
 app.get('/api/reports', async (req, res) => {
@@ -1358,16 +1369,17 @@ app.post('/api/reports/:id/resolve', async (req, res) => {
   if (typeof archive !== 'boolean' || (archive && !report.product)) fail(400, 'Choose a valid review action.');
   if (revision !== undefined && revision !== (report.revision ?? 0)) fail(409,'Refresh this report.');
   if (report.status !== 'Open') fail(409, 'This report has already been reviewed.');
-  if (archive === true) {
-    const item=await store.get('products',report.product);
-    if(item && !await store.revise('products',item,{availability:'Archived',moderated:true,previousStock:availability(item),stockChanged:now()})){
-      fail(409,'Product changed. Refresh before archiving.');
-    }
-    if(item)await store.clearCover(item.shop,item._id);
-  }
   const action = archive ? 'archive' : 'dismiss';
   const reason = req.body.reason ? field(req.body.reason,200,'review reason') : '';
-  const decisions = [...(report.decisions || []),{actor,action,reason,at:now(),reportedReason:report.reason}];
+  const decision={actor,action,reason,at:now(),reportedReason:report.reason};
+  if (archive) {
+    const item=await store.get('products',report.product);
+    if (!item || item.shop!==report.shop || availability(item)==='Archived') fail(409,'Listing changed. Refresh before archiving.');
+    if (!reason) decision.reason='A moderator archived this listing after reviewing a report. You can request another review.';
+    await store.moderateListing(item,{availability:'Archived',moderated:true,previousStock:availability(item),stockChanged:decision.at},decision,report);
+    return res.json({ok:true});
+  }
+  const decisions = [...(report.decisions || []),decision];
   if (!await store.revise('reports', report, {status:'Resolved',resolution:action,decisions})) fail(409,'Refresh this report.');
   res.json({ ok: true });
 });

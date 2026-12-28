@@ -30,7 +30,7 @@ function BellSticker(){
 }
 
 export default function Notifications({user,admin=false,soundCue}){
-  const type=admin?'all':'orders';
+  const type='all';
   const [open,setOpen]=useState(false);
   const [page,setPage]=useState(null);
   const [total,setTotal]=useState(0);
@@ -39,6 +39,7 @@ export default function Notifications({user,admin=false,soundCue}){
   const [error,setError]=useState('');
   const last=useRef(null),request=useRef(null),sheet=useRef(null),list=useRef(null);
   const expanded=useRef(false);
+  const hasAppeals=page?.counts?.appeals!==undefined;
 
   useLayoutEffect(()=>{
     if(!open)return;
@@ -147,7 +148,7 @@ export default function Notifications({user,admin=false,soundCue}){
       onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}>
       <div className="noticeBody">
         <div className="noticeHeader">
-          <BellSticker/><h2 id="notice-title">{admin?'Notifications':'Order updates'}</h2>
+          <BellSticker/><h2 id="notice-title">{admin || hasAppeals?'Notifications':'Order updates'}</h2>
           <button type="button" aria-label="Close notifications" onClick={close}><Icon name="close"/></button>
         </div>
         <div className="noticeTools">
@@ -159,27 +160,28 @@ export default function Notifications({user,admin=false,soundCue}){
         <div className="noticeScroll" ref={list}>
           {error && <p role="alert">{error}</p>}
           {page && !page.events.length && !error && <div className="noticeEmpty">
-            <MailFlight/><h3>No updates yet</h3><p>{admin?'Orders and open reports will appear here.':'New requests and order decisions will appear here.'}</p>
+            <MailFlight/><h3>No updates yet</h3><p>{admin?'Orders, reports and appeals will appear here.':'Order and account updates will appear here.'}</p>
           </div>}
           {page?.events.map(row=><article key={row.id} className="noticeItem" data-unread={!row.read}>
             <a href={row.href} onClick={e=>follow(e,row)}>
-              <i aria-hidden="true">{row.type==='reports'?
-                <Icon name="flag"/>:<Icon name="orders"/>}</i>
+              <i aria-hidden="true"><Icon name={row.type==='reports'?'flag':row.type==='appeals'?'inbox':'orders'}/></i>
               <span>
                 <small>{displayText(row.title)}{!row.read && <span className="srOnly"> · Unread</span>}</small>
-                <strong>{displayText(row.text)}</strong>
+                <strong style={row.type==='appeals'?{display:'-webkit-box',WebkitLineClamp:4,WebkitBoxOrient:'vertical',overflow:'hidden'}:undefined}>{displayText(row.text)}</strong>
+                {row.type==='appeals' && <small>View details</small>}
               </span>
               <time dateTime={row.at} title={new Date(row.at).toLocaleString()}>{age(row.at,page.asOf)}</time>
             </a>
-            {!row.read && <button type="button" title="Mark as read" aria-label={'Mark as read · '+displayText(row.text)}
+            {!row.read && <button type="button" title="Mark as read" aria-label={'Mark as read · '+displayText(row.type==='appeals'?row.title:row.text)}
               disabled={saving} onClick={()=>mark(row)}><Icon name="check"/></button>}
           </article>)}
           {page?.nextCursor && <button className="noticeMore" type="button" disabled={loading || saving}
             onClick={()=>load(page.nextCursor)}>{loading?'Loading…':'Older notifications'}</button>}
         </div>
-        {admin?<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',flex:'none'}}>
+        {admin || hasAppeals?<div style={{display:'grid',gridAutoFlow:'column',gridAutoColumns:'minmax(0,1fr)',flex:'none'}}>
           <a className="noticeOrders" href="/account?view=orders">My orders</a>
-          <a className="noticeOrders" href="/account?view=reports">Reports</a>
+          {admin && <a className="noticeOrders" href="/account?view=reports">Reports</a>}
+          <a className="noticeOrders" href={admin?'/account?view=review-appeals':'/account?view=appeals'}>Appeals</a>
         </div>:<a className="noticeOrders" href="/account?view=orders">View my orders <Icon name="right"/></a>}
       </div>
     </dialog>,document.body)}

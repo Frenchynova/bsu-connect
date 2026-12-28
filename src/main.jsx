@@ -10,6 +10,7 @@ import {useSiteSound} from './SiteSound';
 const Market=lazy(()=>import('./Market'));
 const Orders=lazy(()=>import('./Orders'));
 const Dashboard=lazy(()=>import('./Dashboard'));
+const Appeals=lazy(()=>import('./Appeals'));
 const Reports=lazy(()=>import('./Reports'));
 const Account=lazy(()=>import('./Account'));
 const Pass=lazy(()=>import('./Pass'));
@@ -71,6 +72,7 @@ function App(){
     location.replace('/welcome?next='+encodeURIComponent(returnAddress(destination)));
   }
   function finishAuth(account){
+    if(account.appealOnly){location.replace('/account?view=appeals');return;}
     if(account.needsProfile)openSetup(next);
     else finishLogin();
   }
@@ -78,6 +80,13 @@ function App(){
     api('me').then(s=>{
       const current=path+location.search+location.hash;
       const oauthReturn=location.search==='?signed-in';
+      if(s.appealOnly){
+        sessionStorage.removeItem('bsu-next');
+        if(path!=='/account' || query.get('view')!=='appeals'){
+          location.replace('/account?view=appeals');return;
+        }
+        setSession(s);return;
+      }
       if(!s.user && (path==='/account' || setup || pass)){
         signIn(setup?returnAddress(next):current);
         return;
@@ -94,13 +103,12 @@ function App(){
   },[]);
   async function logout(){try{await api('auth/logout',{});sessionStorage.removeItem('bsu-next');sessionStorage.removeItem('recovery-prompt');location.replace('/login');}catch(e){setError(e.message);}}
   return <><a className="skipLink" href="#content">Skip to content</a><Header {...{session,setup,login,logout,path,soundCue,soundOn,setSound,reduced,motion,setMotion}}/>
-    <main data-page={setup?"setup":login?"access":pass?"pass":path==="/account"?"account":"market"} id="content" tabIndex={-1}>{!setup && session?.user && recoveryPrompt && <aside className="setupPrompt"><a href="/account#recover">Save a recovery code <Icon name="right"/></a><button aria-label="Dismiss setup reminder" onClick={()=>{sessionStorage.removeItem('recovery-prompt');setPrompt(false);}}>×</button></aside>}{error && <p role="alert">{error}</p>}<Suspense fallback={<RouteLoading/>}>{!session ? error ? <button type="button" onClick={()=>location.reload()}>Retry connection</button> : <RouteLoading label="Loading Konnekt…"/> : setup ?
+    <main data-page={setup?"setup":login?"access":pass?"pass":path==="/account"?"account":"market"} id="content" tabIndex={-1}>{!setup && session?.user && recoveryPrompt && <aside className="setupPrompt"><a href="/account#recover">Save a recovery code <Icon name="right"/></a><button aria-label="Dismiss setup reminder" onClick={()=>{sessionStorage.removeItem('recovery-prompt');setPrompt(false);}}>×</button></aside>}{error && <p role="alert">{error}</p>}<Suspense fallback={<RouteLoading/>}>{!session ? error ? <button type="button" onClick={()=>location.reload()}>Retry connection</button> : <RouteLoading label="Loading Konnekt…"/> : session.appealOnly ? <Appeals restricted/> : setup ?
     session.user?<ProfileSetup user={session.user} finish={finishLogin}/>:<button type="button" onClick={()=>signIn(returnAddress(next))}>Sign in again</button>
     : session.expired ? <button type="button" onClick={()=>signIn(location.pathname+location.search+location.hash)}>Sign in again</button>
     : login ?
     <section className="loginLayout"><div className="loginIntro"><Pass/></div>
     <div className="loginForm">{query.get('google')==='retry' && <p role="alert">Google sign-in was interrupted. Try again.</p>}
-      {query.get('google')==='banned' && <p role="alert">This account has been banned.</p>}
       {query.get('google')==='campus' && <p role="alert">Choose your campus Google account to continue.</p>}
       <Auth mode={path==='/register'?'register':'login'} setMode={m=>location.assign((m==='register'?'/register':'/login')+'?next='+encodeURIComponent(next))}
         onUser={finishAuth} campusOnly={session.campusOnly}
@@ -108,6 +116,8 @@ function App(){
       {session.demo && <p className="muted">Practice accounts reset when the demo stops.</p>}</div></section>
     :pass ? (session.user?<SharedPass viewer={session.user} handle={path.slice('/pass/'.length) || session.user}/>:<button type="button" onClick={()=>signIn(path)}>Sign in again</button>)
     :path==='/account' && session.user ? (
+      query.get('view')==='appeals' ? <Appeals/> :
+      query.get('view')==='review-appeals' && session.admin ? <Appeals admin/> :
       query.get('view')==='admin' && session.admin ? <Dashboard/> :
       query.get('view')==='reports' && session.admin ? <Reports/> :
       query.get('view')==='orders' ? <Orders/> : <Account admin={session.admin} user={session.user} logout={logout}/>

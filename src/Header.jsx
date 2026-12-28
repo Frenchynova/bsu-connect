@@ -48,6 +48,10 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
     return <button type="button" role="switch" aria-checked={value} disabled={disabled} onClick={()=>set(!value)}>
       <Icon name={icon}/>{title}<i aria-hidden="true"/></button>;
   }
+  if(session?.appealOnly)return <header className="appealHead">
+    <img src={'/images/konnekt-'+(dark?'light':'dark')+'.png'} width="50" alt="Konnekt"/>
+    <button type="button" className="back" onClick={logout}>Sign out</button>
+  </header>;
   return <header className="kHeader" data-setup={setup}><div className="kBar">
     <a className="kHome" href="/" aria-label="Konnekt home"><img src={'/images/konnekt-'+(dark?'light':'dark')+'.png'} alt="Konnekt" fetchPriority="high"/></a>
     {!setup && <nav aria-label="Main navigation">{links.map(([name,icon,href])=>

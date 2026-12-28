@@ -1,6 +1,7 @@
 import { MongoClient } from 'mongodb';
 import { randomUUID } from 'node:crypto';
 import { browseCatalog, indexCatalog } from './catalog.js';
+import {appealStore} from './appeals.js';
 import { inboxStore } from './inboxStore.js';
 
 export async function openStore(demo) {
@@ -15,6 +16,10 @@ export async function openStore(demo) {
     // TTL cleanup can lag, so server.js also checks expiry on every request (MongoDB, n.d.-f).
     await db.collection('sessions').createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
     await db.collection('outings').createIndex({ group: 1 });
+    await db.collection('appeals').createIndex({user:1,created:-1});
+    await db.collection('appeals').createIndex({status:1,appealedAt:-1});
+    await db.collection('appealAssets').createIndex({expires:1},{expireAfterSeconds:0});
+    await db.collection('appealAssets').createIndex({caseId:1});
     await db.collection('adminActions').createIndex({at:-1});
     await db.collection('reports').createIndex({status:1,created:-1});
     await db.collection('activityReads').createIndex({ user: 1 });
@@ -97,7 +102,10 @@ export async function openStore(demo) {
     const revision = target.revision ?? (db ? {$exists:false} : undefined);
     return {...where,revision};
   }
+  const appeals=appealStore({rows,changeWhere,removeWhere,cascade});
   return {
+    submitAppeal:appeals.submitAppeal,
+    decideAppeal:appeals.decideAppeal,
     ...inboxStore(db, table),
     async readOrdersThrough(user,at) {
       // An older phone may be showing an earlier page. Advance only the order read time.
@@ -113,24 +121,32 @@ export async function openStore(demo) {
         const passwordVersion = (account.passwordVersion || 0) + 1;
         if (!await this.revise('users',account,{banned,passwordVersion},options)) conflict();
         await removeWhere('sessions',{handle:account._id},options);
+        await appeals.notify(this,account._id,decision,account,options);
         if (!report) await this.add('adminActions',decision,options);
       });
     },
-    moderateListing(item, changes, decision) {
+    moderateListing(item, changes, decision, report) {
       return cascade(async options => {
+        const [shop]=await rows('listings',{_id:item.shop},{owner:1},options);
+        if (!shop) conflict();
+        if (report) await recordDecision(this,{report,decision,owner:shop.owner},options);
         if (!await this.revise('products',item,changes,options)) conflict();
+        await appeals.notify(this,shop.owner,decision,item,options);
         if (changes.moderated) await clearCover(item.shop,item._id,options);
-        await this.add('adminActions',decision,options);
+        if (!report) await this.add('adminActions',decision,options);
       });
     },
     deleteProduct(shop, product, review) {
       return cascade(async options => {
-        if (review?.report) {
-          const [item] = await rows('products',{_id:product,shop},{_id:1},options);
-          if (!item) conflict();
-          await recordDecision(this,review,options);
+        let item,business;
+        if (review) {
+          [item] = await rows('products',{_id:product,shop},undefined,options);
+          [business] = await rows('listings',{_id:shop},{owner:1},options);
+          if (!item || !business?.owner) conflict();
+          if (review.report) await recordDecision(this,review,options);
         }
         if (!await removeWhere('products', deletionFilter({_id:product,shop},review), options)) return review ? conflict() : false;
+        if (review) await appeals.notify(this,business.owner,review.decision,item,options,[['products',item]]);
         if (review) await changeWhere('orders',{product,active:true},{
           status:'cancelled',active:false,cancelledBy:'listing-removed',updated:review.decision.at,
         },options);
@@ -142,13 +158,21 @@ export async function openStore(demo) {
     },
     deleteBusiness(shop, owner, review) {
       return cascade(async options => {
+        const [business]=review ? await rows('listings',{_id:shop,owner},undefined,options) : [];
+        if (review && !business) conflict();
         if (review?.report) await recordDecision(this,review,options);
         if (!await removeWhere('listings', deletionFilter({_id:shop,owner},review), options)) return review ? conflict() : false;
         await changeWhere('reports',{shop,status:'Open'},{status:'Resolved',resolution:'Business removed',owner},options);
         await changeWhere('orders',{shop,active:true},{
           status:'cancelled',active:false,cancelledBy:'shop-removed',updated:new Date().toISOString(),
         },options);
-        const products = await rows('products',{shop},{_id:1},options);
+        const products = await rows('products',{shop},review?undefined:{_id:1},options);
+        if (review) {
+          const [canvas]=await rows('canvases',{_id:'shop:'+shop},undefined,options);
+          const copies=[['listings',business],...products.map(item=>['products',item])];
+          if (canvas) copies.push(['canvases',canvas]);
+          await appeals.notify(this,owner,review.decision,business,options,copies);
+        }
         await removeWhere('products',{shop},options);
         await removeWhere('canvases',{_id:'shop:'+shop},options);
         await detachProducts(products.map(item=>item._id),options);

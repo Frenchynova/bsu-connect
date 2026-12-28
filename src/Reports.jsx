@@ -28,8 +28,8 @@ function Report({report,onReviewed}){
     actions.push(target.banned?'unban':'ban');
   }
   const descriptions={
-    deleteProduct:'Permanently remove “'+name+'” and its photo. Active requests for this listing will be cancelled.',
-    deleteBusiness:'Permanently remove “'+shopName+'”, all its listings, photos and custom design. This cancels all active requests.',
+    deleteProduct:'Remove “'+name+'” and its photo. Active requests for this listing will be cancelled.',
+    deleteBusiness:'Remove “'+shopName+'”, all its listings, photos and custom design. This cancels all active requests.',
     ban:'Sign '+owner+' out on every device and block sign-in. Their campus pass will be unavailable. Listings stay up until you remove them separately.',
     unban:'Allow '+owner+' to sign in again. Deleted listings will stay deleted.',
     hide:'Make this campus pass private until the hold is lifted.',
@@ -65,7 +65,11 @@ function Report({report,onReviewed}){
     {choice?<Form title={labels[choice]} submit={'Confirm · '+labels[choice]} pending="Applying…"
       cancel={()=>choose('')} onSave={submit}>
       <p>{descriptions[choice]}</p>
-      <label><span className="fieldCaption">Review reason</span><textarea name="reason" required maxLength={200} rows={3}/></label>
+      {['deleteProduct','deleteBusiness','archive','ban','unban'].includes(choice) && <small>
+        The member sees this reason. Leave out private details and the reporter’s identity.
+        {choice.startsWith('delete') && ' They have 30 days to appeal. Cancelled orders stay cancelled.'}
+   </small>}
+   <label><span className="fieldCaption">Review reason</span><textarea name="reason" required maxLength={200} rows={3}/></label>
     </Form>:<div className="caseActions">
       {actions.map(action=><button type="button" key={action} className="plain"
         data-danger={action.startsWith('delete') || action==='ban'} onClick={()=>choose(action)}>{labels[action]}</button>)}

@@ -29,14 +29,15 @@ const byNewest = (a,b)=>(b.created||'').localeCompare(a.created||'') || a.id.loc
 // must never be copied into dashboard rows, even in the in-memory demo.
 async function directory(store,section,actor,display){
   const history=section==='history';
-  const [users,shops,products,reports,events]=await Promise.all([
+  const [users,shops,products,reports,appeals,events]=await Promise.all([
     history ? store.count('users') : store.find('users',{},userFields),
     history ? store.count('listings') : store.find('listings',{},shopFields),
     history || section==='users' ? store.count('products') : store.find('products',{},section==='businesses'?{shop:1}:productFields),
     store.count('reports',{status:'Open'}),
+    store.count('appeals',{status:'pending'}),
     history ? store.find('adminActions',{}, {name:1,section:1,at:1,actor:1,action:1,reason:1,subject:1}) : null,
   ]);
-  const counts={users:users.length??users,businesses:shops.length??shops,listings:products.length??products,reports};
+  const counts={users:users.length??users,businesses:shops.length??shops,listings:products.length??products,reports,appeals};
   if(history){
     const rows=events.map(row=>({id:row._id,name:row.name,action:row.action,section:row.section,subject:row.subject,
       created:row.at,reason:row.reason,actor:row.actor===actor?'You':row.actor})).sort(byNewest);

@@ -14,6 +14,7 @@ const labels={
   archive:'Archive listing',restore:'Restore listing',
 };
 const past={
+  accepted:'Appeal approved',declined:'Appeal declined',
   ban:'Account banned',unban:'Account unbanned',deleteBusiness:'Business deleted',
   deleteProduct:'Listing deleted',archive:'Listing archived',restore:'Listing restored',
 };
@@ -76,8 +77,8 @@ function Manage({tab,row,close,done}){
   const descriptions={
     ban:'This signs the member out on all devices and hides their campus pass. Their businesses and listings stay visible until you remove them separately.',
     unban:'The member can sign back in. This does not restore deleted listings.',
-    deleteBusiness:'All listings, photos and shop customisations will be removed. Active orders will be cancelled. This is permanent.',
-    deleteProduct:'This listing, its photo and saved copies will be removed. Active requests will be cancelled. This is permanent.',
+    deleteBusiness:'All listings, photos and customisations will be removed. Active orders will be cancelled. The owner can appeal within 30 days.',
+    deleteProduct:'The listing and photo will be removed. Active requests will be cancelled. The owner can appeal within 30 days.',
     archive:'Hide this listing and prevent seller edits until an administrator restores it. Existing orders stay in place.',
     restore:'Return this listing to the market with its stock marked “'+row.restoreTo+'”. The seller can edit it again.',
   };
@@ -112,9 +113,10 @@ function Manage({tab,row,close,done}){
       {action?<form onSubmit={submit}>
         <p>{descriptions[action]}</p>
         <label><span className="fieldCaption">Review reason</span>
+          <small>The affected member sees this. Leave out private details.</small>
           <textarea name="reason" rows="3" maxLength={200} required disabled={busy}/>
         </label>
-        {remove && <label className="deskAck"><input type="checkbox" required disabled={busy}/><span className="fieldCaption">I understand this is permanent.</span></label>}
+        {remove && <label className="deskAck"><input type="checkbox" required disabled={busy}/><span className="fieldCaption">I understand cancelled orders cannot be reopened.</span></label>}
         {error && <p role="alert">{error}</p>}
         <div className="deskConfirm">
           <button className="deskLight" type="button" disabled={busy} onClick={()=>{choose('');setError('');}}>Cancel</button>
@@ -201,6 +203,7 @@ export default function Dashboard(){
     </div>
     <div className="deskTools">
       <a href="/account?view=reports"><Icon name="flag"/>Reports {counts?.reports>0 && <b>{counts.reports} open</b>}</a>
+      <a href="/account?view=review-appeals"><Icon name="inbox"/>Appeals {counts?.appeals>0 && <b>{counts.appeals}</b>}</a>
       <button onClick={()=>switchTab(tab==='history'?'users':'history')} aria-pressed={tab==='history'}><Icon name="calendar"/>Action log</button>
     </div>
     <section className="deskPanel" tabIndex={-1} ref={panel} aria-label={config.title}>

@@ -70,13 +70,21 @@ Register the deployed HTTPS origin followed by `/api/google/callback` for hosted
 
 ## Admin dashboard
 
-Open **Profile and settings → Admin dashboard** as the administrator, or use the local demo account **maker**. The directory includes users, businesses and listings even if nobody has reported them. Choose **Manage** to see related entries, ban or unban a user, archive or restore a listing, or permanently delete a listing or business. The admin cannot ban their own account. Seller archives remain under the seller’s control.
+Open **Profile and settings → Admin dashboard** as the administrator, or use the local demo account **maker**. The directory includes users, businesses and listings even if nobody has reported them. Choose **Manage** to see related entries, ban or unban a user, archive or restore a listing, or remove a listing or business. The admin cannot ban their own account. Seller archives remain under the seller’s control.
 
 Dashboard changes require a reason. **Action log** shows those decisions. The separate **Reports** queue retains decisions made during report reviews. Search works on display names and usernames without revealing sign-in email addresses, credentials or private campus passes.
 
 ## Reviewing reports
 
-Signed-in students can report a listing, business or shared campus pass. The administrator receives an in-app alert in the bell. Open **Profile and settings → Reports** for the queue. Reading an alert leaves the report active. Decisions require a reason and confirmation. A ban signs the account out everywhere and hides its pass. Existing listings remain available until separately removed. **Reviewed** keeps the history and lets the administrator lift a ban. Removing a listing or business is permanent and cancels its active orders.
+Signed-in students can report a listing, business or shared campus pass. The administrator receives an in-app alert in the bell. Open **Admin dashboard → Reports** for the queue. Reading an alert leaves the report active. Decisions require a reason and confirmation. A ban signs the account out everywhere and hides its pass. Existing listings remain available until separately removed. **Reviewed** keeps the history and lets the administrator lift a ban. Removing a listing or business cancels its active orders.
+
+## Decisions and appeals
+
+**Profile → Decisions & appeals** contains the member’s own notices and replies. The bell links directly to each decision. New admin bans, listing archives and removals notify the affected member or primary business owner, including when the action follows a report. Write the reason for the member. The app keeps the original report and the reporter’s identity out of the notice.
+
+Banned members can verify their usual credentials, including Google, to open a restricted 30-minute appeal session. This cannot access their normal account. After approval they must sign in again. Admins receive appeal alerts and review them under **Admin dashboard → Appeals**. A review requires a reply and the member can see the outcome. A new appeal can be filed once per decision.
+
+For an admin removal, the market stops showing the listing or business immediately. Recovery records in MongoDB expire after 30 days unless the owner appeals in time. A pending appeal keeps the recovery records until a decision. Approval restores the original records and photos, and rejection discards the copies. Cancelled orders and removed bookmarks stay closed. If both a shop and a separate product were removed, restore the shop first. Seller deletions are unchanged. Bans and admin archives have no 30-day limit.
 
 The live site requests email during Google sign-in to check administrator access. Sign out and continue with Google once to create a new session. The server checks the verified Gmail address against a deployment-specific digest. It does not save the address. Other deployments default to no administrator. A server operator can set ADMIN_GOOGLE_EMAIL_SHA256 to the SHA-256 hex digest of a trimmed, lowercase Gmail address, or set it to off to disable the role. Restart the service after changing it. MODERATOR_HANDLES grants limited review access only.
 

@@ -259,6 +259,7 @@ export default function Account({user,logout,admin}){
         {data.shops.length>0 && <a href="/account?view=orders&tab=received"><Icon name="bag"/> Incoming orders
           {data.pendingOrders>0 && <b>{data.pendingOrders} pending</b>}
         </a>}
+        <a href="/account?view=appeals"><Icon name="inbox"/> Decisions &amp; appeals</a>
         <CopyUsername user={user}/>
       </div>
     </div>

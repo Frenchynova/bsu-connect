@@ -4,6 +4,8 @@ import {compareActivity} from './inboxStore.js';
 const pageSize=15;
 const orderLabel={pending:'New request',approved:'Order approved',completed:'Order completed',
   declined:'Order declined',cancelled:'Order cancelled'};
+const actionLabel={ban:'Account banned',deleteBusiness:'Business removed',deleteProduct:'Listing removed',archive:'Listing archived'};
+const outcomeLabel={accepted:'Appeal accepted',declined:'Appeal declined',reversed:'Decision reversed'};
 const validTime=t=>typeof t==='string' && Number.isFinite(Date.parse(t)) && new Date(t).toISOString()===t;
 
 // Recheck shop membership on every read. Each decision has a distinct read key.
@@ -41,12 +43,37 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
     });
   }
 
-  async function personal(account,summary,includeReports){
+  async function appeals(user,admin,summary){
+    // Decisions and outcomes belong only to the affected account. Reviewers
+    // get a separate, minimal alert for a pending appeal.
+    const [own,pending]=await Promise.all([
+      store.find('appeals',{user},{created:1,status:1,reviewedAt:1,...(!summary && {name:1,action:1,reason:1,response:1})}),
+      admin?store.find('appeals',{status:'pending'},{appealedAt:1,...(!summary && {name:1,action:1})}):[],
+    ]);
+    const rows=[];
+    function add(row,event,at,title,detail){
+      if(!at)return;
+      const view=event==='review'?'review-appeals':'appeals';
+      rows.push({id:'appeal:'+row._id+':'+event,type:'appeals',at,
+        ...(!summary && {title,text:[row.name,detail].filter(Boolean).join(' · '),
+          href:'/account?view='+view+'#case-'+encodeURIComponent(row._id)})});
+    }
+    for(const row of own){
+      add(row,'decision',row.created,actionLabel[row.action] || 'Account update',row.reason);
+      if(outcomeLabel[row.status])add(row,'outcome',row.reviewedAt,outcomeLabel[row.status],row.response);
+    }
+    for(const row of pending)add(row,'review',row.appealedAt,'New appeal',actionLabel[row.action]);
+    return rows;
+  }
+
+  async function personal(account,summary,admin,all){
     const { _id:user, notificationsSeen='', orderNotificationsSeen='' }=account;
     const seen=orderNotificationsSeen>notificationsSeen?orderNotificationsSeen:notificationsSeen;
-    const [sales,flags]=await Promise.all([orders(user,summary),includeReports?reports(summary):[]]);
-    const rows=sales.concat(flags);
-    // Neither the legacy read time nor the orders watermark can mark a report read.
+    const [sales,flags,decisions]=await Promise.all([
+      orders(user,summary),admin && all?reports(summary):[],all?appeals(user,admin,summary):[],
+    ]);
+    const rows=sales.concat(flags,decisions);
+    // The orders watermark must not mark a report or moderation notice read.
     for(const row of rows)row.read=row.type==='orders' && row.at<=seen;
     const keys=rows.filter(row=>!row.read).map(row=>user+':'+row.id);
     const receipts=keys.length?await store.find('notificationReads',{_id:{$in:keys}},{_id:1}):[];
@@ -72,8 +99,9 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
     }
     const countOnly=summary==='1';
     const includeReports=req.admin && type==='all';
-    const rows=await personal(req.account,countOnly,includeReports);
+    const rows=await personal(req.account,countOnly,req.admin,type==='all');
     const counts={orders:0,...(includeReports && {reports:0})};
+    if(rows.some(row=>row.type==='appeals'))counts.appeals=0;
     let unreadCount=0,latest='';
     for(const row of rows){
       if(row.read)continue;
@@ -94,9 +122,9 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
     if(through!==undefined){
       // Use the timestamp of the displayed feed, so newer alerts stay unread.
       if(!validTime(through) || through>now() || ids!==undefined || !['orders','all'].includes(type))fail(400,'Refresh notifications.');
-      if(req.admin && type==='all'){
-        const rows=await reports(true);
-        await markRead(user,rows.filter(row=>row.at<=through));
+      if(type==='all'){
+        const [flags,decisions]=await Promise.all([req.admin?reports(true):[],appeals(user,req.admin,true)]);
+        await markRead(user,flags.concat(decisions).filter(row=>row.at<=through));
       }
       await store.readOrdersThrough(user,through);
       return privateResponse(res).json({through});
@@ -105,7 +133,8 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
         ids.some(id=>typeof id!=='string' || !id || id.length>100))fail(400,'Select up to 50 notifications.');
     const sales=ids.some(id=>id.startsWith('order:'))?await orders(user,true):[];
     const flags=req.admin && ids.some(id=>id.startsWith('report:'))?await reports(true):[];
-    const visible=sales.concat(flags).filter(row=>ids.includes(row.id));
+    const decisions=ids.some(id=>id.startsWith('appeal:'))?await appeals(user,req.admin,true):[];
+    const visible=sales.concat(flags,decisions).filter(row=>ids.includes(row.id));
     await markRead(user,visible);
     privateResponse(res).json({readIds:visible.map(row=>row.id)});
   });
