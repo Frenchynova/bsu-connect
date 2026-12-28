@@ -53,7 +53,7 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
     {!setup && <nav aria-label="Main navigation">{links.map(([name,icon,href])=>
       <a key={name} href={href} aria-current={active===name?'page':undefined} onClick={()=>soundCue('page')}><Icon name={icon}/>{name}</a>)}</nav>}
     <div className="kTools">
-    {session?.user && !setup && <Notifications key={session.user} user={session.user} soundCue={soundCue}/>}
+    {session?.user && !setup && <Notifications admin={session.admin} key={session.user} user={session.user} soundCue={soundCue}/>}
     <details ref={menu} className="kAccount">
       <summary aria-label="Profile and settings" title="Profile and settings">
         <span>{photo?<img src={photo} alt="" onError={()=>setPhoto(null)}/>:account?Array.from(displayText(label))[0]?.toUpperCase():<Icon name="user"/>}</span>
@@ -66,6 +66,7 @@ export default function Header({session,login,setup,logout,path,soundCue,soundOn
           <a href="/account#profile-shops"><Icon name="bag"/>My businesses</a>
           <a href="/account#profile-services"><Icon name="services"/>My services</a>
           <a href="/account?view=orders"><Icon name="orders"/>My orders</a>
+          {session.admin && <a href="/account?view=reports"><Icon name="flag"/>Reports</a>}
           <a href="/account#recover"><Icon name="settings"/>Settings</a>
 
         </>:!login && !setup && <><a href="/login"><Icon name="user"/>Sign in</a>

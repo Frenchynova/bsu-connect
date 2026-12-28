@@ -81,7 +81,7 @@ export function InterestPage({category, user, signIn, catalog, failed, loadMore,
   if (!catalog) return failed ? null : <p role="status">Finding listings…</p>;
   if (!known) return <section className="marketEmpty"><Loupe/><h1>Interest unavailable</h1><a href="/">Browse all listings</a></section>;
   return <div className="tagPage directory">
-    <a className="tagBack" href={profile ? '/account#profile-interests' : link}><Icon name="left"/>
+    <a className="tagBack" href={profile ? '/account#profile-interests' : link}>
       {profile ? 'Profile' : category === 'Services' ? 'Services' : 'Market'}</a>
     <div className="tagBanner">
       <h1 id="seller-index" tabIndex={-1}>{all ? "Interests" : tagName(category)}</h1>

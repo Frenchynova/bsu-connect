@@ -7,9 +7,9 @@ import Icon from './Icon';
 import ShopTeam from './ShopTeam';
 import React, { useEffect, useState } from 'react';
 import {Finds,LoadMore,ProductPage} from './Finds';
-import {api} from './ui';
+import {api,Form,Field} from './ui';
 import {BusinessForm,ProductForm} from './SellerFields';
-import {Awning} from './ShopArt';
+import {Awning,ShopSign} from './ShopArt';
 import {SellerOrdersLink} from './Orders';
 import MarketCover from './MarketCover';
 import {useQuickSave} from './ListingGrid';
@@ -17,6 +17,23 @@ import Spotlight from './Spotlight';
 import PageCanvas from './PageCanvas';
 import ConfirmDelete from './ConfirmDelete';
 import {ShopEditor,ShopLink,ShopShelf,StockTools} from './Shop';
+
+function ReportShop({shop,user,signIn}) {
+  const [state,setState]=useState('');
+  return <div className="reportShop">
+    {state==='sent' ? <p role="status">Business reported for review.</p> :
+      state==='editing' ? <Form title={'Report '+shop.name} submit="Send report" cancel={()=>setState('')}
+        onSave={async ({reason})=>{
+          await api('reports',{shop:shop.id,reason});
+          setState('sent');
+        }}>
+        <Field label="Reason" name="reason" maxLength={200}/>
+      </Form> :
+      <button className="back" type="button" onClick={()=>user?setState('editing'):signIn(location.pathname+location.search)}>
+        <Icon name="flag"/>Report business
+      </button>}
+  </div>;
+}
 
 function Cover({ shop }) {
   const [failed,setFailed]=useState([]);
@@ -26,7 +43,7 @@ function Cover({ shop }) {
   if(source)return <img className="cover" src={source} loading="lazy" alt="" onError={()=>setFailed(urls=>[...urls,source])}/>;
   const swatch = [...shop.name].reduce((sum,letter)=>sum+letter.codePointAt(0),0) % 4;
   const initials = displayText(shop.name,'Shop').trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('');
-  return <span className={'monogram shopPrint swatch'+swatch} aria-hidden="true"><b>{initials}</b></span>;
+  return <span className={'monogram shopPrint swatch'+swatch} aria-hidden="true"><ShopSign/><b>{initials}</b></span>;
 }
 function readMarketRoute(){
   const params=new URLSearchParams(location.search);
@@ -399,13 +416,13 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
   const providers=hasSellers && <section className="providerList" aria-labelledby="market-shops">
           <div className="directoryHeading">
             <h2 id="market-shops">{services?'Providers':'Shops'}</h2>
-            {shopsFirst?<a href="#market-products">Products <Icon name="down"/></a>:<a href="#seller-index">Back to search <Icon name="up"/></a>}
+            {shopsFirst?<a href="#market-products">Products</a>:<a href="#seller-index">Back to search</a>}
           </div>
           <div className="providerGrid">{catalog.sellers.items.map(s=>
             <a {...shopLink(s.id,'seller-'+s.id)} key={s.id} className="providerRow" data-reveal="">
               <span className="providerPhoto" style={{viewTransitionName:'shop-'+s.id}}><Cover shop={s}/></span>
               <span>{!services && <small>{s.category}</small>}<strong>{displayText(s.name)}</strong>
-                <span>{displayText(s.description)}</span></span><Icon/>
+                <span>{displayText(s.description)}</span></span>
             </a>)}</div>
           {catalog.sellers.next && <LoadMore shelf="sellers" label={services?'providers':'shops'} pagination={pagination} onLoad={()=>loadMore('sellers')}/>}
         </section>;
@@ -424,11 +441,11 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
     : requested ? detail
       ? <ProductPage p={detail} shop={shop} user={user} signIn={signIn} reload={loadDetail} onReturn={returnToGrid} marketHref={address()+'#seller-index'} shopHref={address(shop.id)}
           tools={productTools(detail,true)}/>
-      : <section className="marketEmpty"><Loupe/><h1>Product unavailable</h1><p>This product may have been archived by the seller.</p><a className="marketPrimary" href={shop?address(shop.id):address()+'#seller-index'}>{shop?'Return to shop':'Browse marketplace'} <Icon/></a></section>
+      : <section className="marketEmpty"><Loupe/><h1>Product unavailable</h1><p>This product may have been archived by the seller.</p><a className="marketPrimary" href={shop?address(shop.id):address()+'#seller-index'}>{shop?'Return to shop':'Browse marketplace'}</a></section>
     : shop ? <>
       <nav className="shopPath" aria-label="Shop navigation">
-        <button id="shop-back" className="back" onClick={()=>select(null)}><Icon name="left"/>{route.interest?tagName(route.interest):(filters.section?services:service)?' Services':' Market'}</button>
-        {owner?<a href="#shop-canvas">Customise shop</a>:<a href="#shop-products">{service?'Services':'Products'} <Icon name="down"/></a>}
+        <button id="shop-back" className="back" onClick={()=>select(null)}>{route.interest?tagName(route.interest):(filters.section?services:service)?'Services':'Market'}</button>
+        {owner?<a href="#shop-canvas">Customise shop</a>:<a href="#shop-products">{service?'Services':'Products'}</a>}
         <ShopLink id={shop.id}/>
       </nav>
       <PageCanvas key={shop.id} kind="shop" id={shop.id} editable={owner} title={shop.name}>
@@ -444,7 +461,7 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
             <ShopTeam key={shop.id} shop={shop} user={user} reload={loadDetail}/>
             {shop.story && <details className="shopStory"><summary>Our story</summary><p>{displayText(shop.story)}</p></details>}
             {!owner && shop.contact && <div className="shopActions">
-              <a className="marketPrimary" href={shop.contact} target="_blank" rel="noopener noreferrer">Contact seller <Icon/></a>
+              <a className="marketPrimary" href={shop.contact} target="_blank" rel="noopener noreferrer">Contact seller</a>
             </div>}
           </div>
           <div className="shopHeroPhoto" style={{viewTransitionName:'shop-'+shop.id}}><Cover key={shelfVersion} shop={shop}/><Awning/></div>
@@ -452,19 +469,21 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
         <React.Fragment>
           <ShopShelf key={shelfVersion} products={shopProducts} shop={shop} owner={owner} address={address}
             tools={productTools} busy={busy} save={bookmark} add={()=>setForm('newProduct')} back={()=>select(null)}/>
+          {!owner && <ReportShop key={shop.id} shop={shop} user={user} signIn={signIn}/>}
           {owner && <div className="shopFooter">
-            <a href="/account#profile-shops"><Icon name="left"/> My businesses</a>
-            {shop.contact && <a href={shop.contact} target="_blank" rel="noopener noreferrer">Check contact link <Icon/></a>}
+            <a href={service?'/account#profile-services':'/account#profile-shops'}>{service?'My services':'My businesses'}</a>
+            {shop.contact && <a href={shop.contact} target="_blank" rel="noopener noreferrer">Check contact link</a>}
             {user===shop.owner && <ConfirmDelete kind="business" name={shop.name} disabled={busy} remove={()=>removeProductOrShop()}/>}
           </div>}
         </React.Fragment>
       </PageCanvas>
-    </> : !isBrowsing ? <section className="marketEmpty"><Loupe/><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace <Icon/></a></section> : route.interest ?
+    </> : !isBrowsing ? <section className="marketEmpty"><Loupe/><h1>Shop unavailable</h1><a className="marketPrimary" href={address()+'#seller-index'}>Browse marketplace</a></section> : route.interest ?
       <InterestPage {...grid} category={route.interest} user={user} signIn={signIn} catalog={catalog} failed={Boolean(error)}/>
     : landing ? <MarketCover bookmarks={bookmarks} catalog={catalog} error={error} Cover={Cover} onSceneReady={onSceneReady} soundCue={soundCue}/> :
       <div className="directory" data-services={services}>
       {categories && <DirectoryHead services={services} filters={{...filters,category}} categories={categories}
         change={changeFilters} changeSearch={changeSearch} catalog={catalog} error={error} empty={emptyDirectory}/>}
+      {showStories && <Spotlight key={stories.map(s=>s.id).join(',')} stories={stories} Cover={Cover} shopLink={shopLink}/>}
       {emptyDirectory ? <FirstListing services={services} listBusiness={listBusiness}/> : categories && <>
         {shopsFirst && providers}
         {shopsFirst && <Picks items={catalog?.picks}/>}
@@ -476,9 +495,8 @@ export default function Market({user,signIn,onSceneReady,soundCue}) {
       {!narrowing && Boolean(catalog?.pickups.length) && <section className="weekStrip"><h2>This week on campus</h2>{catalog.pickups.map(p=>
         <div className="pickupRow" key={p._id}>
           <a href={address(p.shop,p._id)}>{p.pickupDate} · {displayText(p.name)}</a>
-          <a className="businessName" {...shopLink(p.shop,'pickup-'+p._id)}>{displayText(p.sellerName)} <Icon/></a>
+          <a className="businessName" {...shopLink(p.shop,'pickup-'+p._id)}>{displayText(p.sellerName)}</a>
         </div>)}</section>}
-      {showStories && <Spotlight key={stories.map(s=>s.id).join(',')} stories={stories} Cover={Cover} shopLink={shopLink}/>}
       {catalog?.demo && <p className="muted">Temporary demo · Entries reset when the server stops.</p>}
       {!categories && !error && <p role="status">Loading marketplace…</p>}
     </div>}

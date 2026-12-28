@@ -9,6 +9,7 @@ import {useSiteSound} from './SiteSound';
 
 const Market=lazy(()=>import('./Market'));
 const Orders=lazy(()=>import('./Orders'));
+const Reports=lazy(()=>import('./Reports'));
 const Account=lazy(()=>import('./Account'));
 const Pass=lazy(()=>import('./Pass'));
 const ProfileSetup=lazy(()=>import('./ProfileSetup'));
@@ -98,13 +99,14 @@ function App(){
     : login ?
     <section className="loginLayout"><div className="loginIntro"><Pass/></div>
     <div className="loginForm">{query.get('google')==='retry' && <p role="alert">Google sign-in was interrupted. Try again.</p>}
+      {query.get('google')==='banned' && <p role="alert">This account has been banned.</p>}
       {query.get('google')==='campus' && <p role="alert">Choose your campus Google account to continue.</p>}
       <Auth mode={path==='/register'?'register':'login'} setMode={m=>location.assign((m==='register'?'/register':'/login')+'?next='+encodeURIComponent(next))}
         onUser={finishAuth} campusOnly={session.campusOnly}
         google={session.googleEnabled && <a className="google" href="/api/google/start" onClick={()=>sessionStorage.setItem('bsu-next',next)}>Continue with Google</a>}/>
       {session.demo && <p className="muted">Practice accounts reset when the demo stops.</p>}</div></section>
     :pass ? (session.user?<SharedPass viewer={session.user} handle={path.slice('/pass/'.length) || session.user}/>:<button type="button" onClick={()=>signIn(path)}>Sign in again</button>)
-    :path==='/account' && session.user ? query.get('view')==='orders'?<Orders/>:<Account user={session.user} logout={logout}/>
+    :path==='/account' && session.user ? query.get('view')==='reports' && session.admin ? <Reports/> : query.get('view')==='orders'?<Orders/>:<Account admin={session.admin} user={session.user} logout={logout}/>
     :<Market user={session.user} signIn={signIn} onSceneReady={setSceneReady} soundCue={soundCue}/>}</Suspense></main>
     {showArrival && <Arrival ready={sceneReady}/>}</>;
 }

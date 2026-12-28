@@ -1,0 +1,11 @@
+/* Keep the mark with its label, including when the caption wraps. Native
+   required controls already announce the requirement to assistive technology. */
+label:has(> :required) > .fieldCaption::after,
+.quantityRow:has(#order-quantity:required) label[for="order-quantity"]::after {
+  content:"\00a0*";
+  content:"\00a0*" / "";
+  font-weight:750;
+  color:var(--accent-deep);
+}
+.shopEditor .panel .requiredHint{margin:0 0 14px}
+.requiredHint b{color:var(--accent-deep)}

@@ -66,7 +66,7 @@ function TeamDialog({shop,user,people,hidden,reload,close}){
         </li>)}
       </ul>
       {hidden>0 && <p>{hidden} {hidden===1?'additional co-owner':'additional co-owners'}{user?' with a private campus pass.':'.'}</p>}
-      {!user && <a className="teamSignIn" href={'/login?next='+encodeURIComponent('/?shop='+shop.id)}>Sign in to see shared campus passes <Icon/></a>}
+      {!user && <a className="teamSignIn" href={'/login?next='+encodeURIComponent('/?shop='+shop.id)}>Sign in to see shared campus passes</a>}
       {owner && (people.length<6?<form onSubmit={e=>{
         e.preventDefault();
         const value=handle.trim().replace(/^@/,'').toLowerCase();
@@ -74,7 +74,7 @@ function TeamDialog({shop,user,people,hidden,reload,close}){
         if(people.some(member=>member.handle===value)){setError('This student is already on the team.');return;}
         review({action:'add',handle:value});
       }}>
-        <label>Co-owner username<input type="text" value={handle} onChange={e=>{setHandle(e.target.value);setError('');}}
+        <label><span className="fieldCaption">Co-owner username</span><input type="text" value={handle} onChange={e=>{setHandle(e.target.value);setError('');}}
           autoCapitalize="none" autoComplete="off" spellCheck={false} maxLength={27} required placeholder="@username"/></label>
         <small>Ask them to copy their username from Profile under My businesses.</small>
         <button className="teamPrimary" type="submit">Add co-owner</button>

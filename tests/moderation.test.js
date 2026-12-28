@@ -243,3 +243,129 @@ test('archiving a reported product revokes old image links for every nonowner', 
   assert.deepEqual(ownerImage.body, publicImage.body);
   assertPrivate(ownerImage);
 });
+
+async function reportedShop(t) {
+  const { request, login } = await startDemo(t);
+  const [admin, owner] = await Promise.all([login('maker'), login('friend')]);
+  const registration = await request('/api/auth/register', '', {
+    handle: 'visitor', password: 'moderation-test-account',
+  });
+  assert.equal(registration.code, 200);
+  const visitor = registration.cookie;
+  const business = await request('/api/listings', owner, {
+    name: 'Print workshop', category: 'Art & design', description: 'Student prints',
+  });
+  assert.equal(business.code, 201);
+  const shop = business.body.id;
+  async function print(name) {
+    const item = await request('/api/listings/' + shop + '/products', owner, {
+      name, kind: 'Free', description: 'An A4 print', photo: await photo(), alt: name,
+    });
+    assert.equal(item.code, 201);
+    return item.body._id;
+  }
+  const product = await print('First edition');
+  const targets = [{ shop, reason: 'Misleading shop details' }, { product, reason: 'Wrong image' }];
+  for (const target of targets) {
+    assert.equal((await request('/api/reports', owner, target)).code, 400);
+    assert.equal((await request('/api/reports', visitor, target)).code, 200);
+    assert.equal((await request('/api/reports', visitor, { ...target, reason: 'Duplicate' })).code, 200);
+  }
+  const queue = await request('/api/reports', admin);
+  assert.equal(queue.code, 200);
+  assert.equal(queue.body.length, 2);
+  const shopReport = queue.body.find(row => row.shop === shop && !row.product);
+  const productReport = queue.body.find(row => row.product === product);
+  assert.equal(shopReport?.reason, targets[0].reason);
+  assert.equal(productReport?.reason, targets[1].reason);
+
+  async function review(report, action, actor = admin, expected = 200) {
+    const history = await request('/api/reports?history=1', admin);
+    assert.equal(history.code, 200);
+    const current = history.body.find(row => row._id === report._id);
+    assert.ok(current, 'Report still available for ' + action);
+    const result = await request('/api/reports/' + encodeURIComponent(current._id) + '/action', actor, {
+      action, reason: 'Verified by campus moderator', revision: current.revision ?? 0,
+      owner: 'visitor', // The target must come from the report, even with a conflicting request body.
+    });
+    assert.equal(result.code, expected, action + ': ' + (result.body.error || result.code));
+  }
+  return { request, login, admin, owner, visitor, shop, product, print, shopReport, productReport, review };
+}
+
+test('duplicate reports alert only moderators once per target and support reading one or all', async t => {
+  const { request, admin, owner, visitor } = await reportedShop(t);
+  async function feed(cookie) {
+    const response = await request('/api/notifications?type=all', cookie);
+    assert.equal(response.code, 200);
+    return response.body;
+  }
+  const alerts = page => page.events.filter(event => event.type === 'reports');
+  const inbox = await feed(admin);
+  assert.equal(inbox.counts.reports, 2);
+  const [first, second] = alerts(inbox);
+  assert.equal(alerts(inbox).length, 2);
+  assert.notEqual(first.id, second.id);
+  assert.ok(alerts(inbox).every(event => !event.read));
+  const read = (user, data) => request('/api/notifications/read', user, data);
+  for (const user of [owner, visitor]) {
+    const personal = await feed(user);
+    assert.equal(personal.counts.reports ?? 0, 0);
+    assert.deepEqual(alerts(personal), []);
+    assert.equal((await request('/api/reports?history=1', user)).code, 403);
+    assert.deepEqual((await read(user, { ids: [first.id] })).body.readIds, []);
+  }
+  assert.equal((await read(admin, { through: inbox.asOf, type: 'orders' })).code, 200);
+  assert.equal((await feed(admin)).counts.reports, 2, 'Clearing order alerts leaves reports unread');
+  assert.deepEqual((await read(admin, { ids: [first.id] })).body.readIds, [first.id]);
+  const partial = await feed(admin);
+  assert.equal(partial.counts.reports, 1);
+  assert.equal(alerts(partial).find(event => event.id === first.id).read, true);
+  assert.equal(alerts(partial).find(event => event.id === second.id).read, false);
+  assert.equal((await read(admin, { through: partial.asOf, type: 'all' })).code, 200);
+  const cleared = await feed(admin);
+  assert.equal(cleared.counts.reports, 0);
+  assert.ok(alerts(cleared).every(event => event.read));
+  assert.equal((await request('/api/reports', admin)).body.length, 2, 'Reading leaves reports open');
+});
+
+test('a ban revokes every session for the reported seller and an unban requires a fresh login', async t => {
+  const { request, login, owner, visitor, shopReport, review } = await reportedShop(t);
+  const otherDevice = await login('friend');
+  const session = async cookie => (await request('/api/notifications', cookie)).code;
+  await review(shopReport, 'ban', visitor, 403);
+  assert.equal(await session(owner), 200);
+  await review(shopReport, 'ban');
+  for (const cookie of [owner, otherDevice]) assert.ok([401, 403].includes(await session(cookie)));
+  assert.equal(await session(visitor), 200, 'A forged owner must not redirect a ban to the reporter');
+  const blocked = await request('/api/auth/login', '', { handle: 'friend', password: 'CampusDemo24!' });
+  assert.ok([401, 403].includes(blocked.code));
+  await review(shopReport, 'unban', visitor, 403);
+  await review(shopReport, 'unban');
+  for (const cookie of [owner, otherDevice]) assert.equal(await session(cookie), 401);
+  assert.equal(await session(await login('friend')), 200);
+});
+
+test('a moderator can delete one reported product and still remove the business after banning its seller', async t => {
+  const { request, visitor, shop, product, print, shopReport, productReport, review } = await reportedShop(t);
+  const other = await print('Second edition');
+  const details = async id => (await request('/api/listings/detail?' + new URLSearchParams({shop, product:id}), visitor)).body;
+  const image = async id => (await request('/api/products/' + id + '/image', visitor)).code;
+  await review(productReport, 'deleteProduct', visitor, 403);
+  await review(shopReport, 'deleteBusiness', visitor, 403);
+  assert.equal(await image(product), 200);
+  assert.equal(await image(other), 200);
+  await review(productReport, 'deleteProduct');
+  assert.equal((await details(product)).product, null);
+  assert.equal(await image(product), 404);
+  const remaining = await details(other);
+  assert.equal(remaining.business.id, shop);
+  assert.equal(remaining.product._id, other);
+  assert.equal(await image(other), 200);
+  await review(shopReport, 'ban');
+  await review(shopReport, 'deleteBusiness');
+  const removed = await details(other);
+  assert.equal(removed.business, null);
+  assert.equal(removed.product, null);
+  assert.equal(await image(other), 404);
+});

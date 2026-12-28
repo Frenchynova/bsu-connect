@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
+import {adminSession, reviewerKey, verifiedReviewer, registerAdminActions, reportTargets} from './moderation.js';
 import { openStore } from './store.js';
 import { registerInvitations } from './invitations.js';
 import { registerNotifications } from './notifications.js';
@@ -20,6 +21,7 @@ const hashPassword = promisify(scrypt);
 const app = express();
 const demo = process.argv.includes('--demo');
 const access=authSettings(process.env,demo);
+const adminKey=reviewerKey(access,process.env);
 app.disable('x-powered-by');
 const proxyHops=Number(process.env.TRUST_PROXY_HOPS || 0);
 if(access.publicOrigin && Number.isInteger(proxyHops) && proxyHops>0)app.set('trust proxy',proxyHops);
@@ -56,9 +58,10 @@ app.use('/api', async (req, res, next) => {
     const session = await store.get('sessions', req.sessionKey);
     if (session && new Date(session.expires) > new Date()) {
       const account = await store.get('users',session.handle);
-      if (account && campusMember(account,access.domain) && (account.passwordVersion || 0) === (session.passwordVersion || 0)) {
+      if (account && !account.banned && campusMember(account,access.domain) && (account.passwordVersion || 0) === (session.passwordVersion || 0)) {
         req.user = session.handle;
         req.account = account;
+        req.admin = adminSession(account,session,adminKey,demo);
       }
     }
   }
@@ -91,13 +94,13 @@ function needsProfile(account) {
 }
 const {googleEnabled}=access;
 const google = new OAuth2Client(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET, access.redirectUri);
-async function startSession(res, handle, remember=true, passwordVersion=0) {
+async function startSession(res, handle, remember=true, passwordVersion=0, admin=false) {
   const token = randomBytes(32).toString('hex');
   const maxAge = sessionDays * 86400000;
-  await store.add('sessions', { _id: tokenHash(token), handle, passwordVersion, expires: new Date(Date.now() + maxAge) });
+  await store.add('sessions', { _id: tokenHash(token), handle, passwordVersion, ...(admin && {adminKey}), expires: new Date(Date.now() + maxAge) });
   res.cookie('bsu_session', token, remember ? {...cookie,maxAge} : cookie);
 }
-app.get('/api/me', (req, res) => res.json({ user: req.user || null, ...(req.account && {identity:passSummary(req.account)}), googleEnabled, demo, needsProfile: needsProfile(req.account), ...(access.domain ? {campusOnly:true} : {}) }));
+app.get('/api/me', (req, res) => res.json({ user: req.user || null, ...(req.admin && {admin:true}), ...(req.account && {identity:passSummary(req.account)}), googleEnabled, demo, needsProfile: needsProfile(req.account), ...(access.domain ? {campusOnly:true} : {}) }));
 const stateCookie = { httpOnly: true, sameSite: 'lax', path: '/api/google', secure: access.secure };
 app.get('/api/google/start', (req, res) => {
   if (!googleEnabled) fail(503, 'Google sign-in requires project credentials.');
@@ -105,7 +108,7 @@ app.get('/api/google/start', (req, res) => {
   const state = randomBytes(32).toString('hex');
   res.cookie('bsu_oauth', state, { ...stateCookie, maxAge: 600000 });
   res.redirect(google.generateAuthUrl({
-    scope:access.domain?['openid','email']:['openid'],state,prompt:'select_account',
+    scope:access.domain || adminKey?['openid','email']:['openid'],state,prompt:'select_account',
     ...(access.domain?{hd:access.domain}:{})
   }));
 });
@@ -126,8 +129,10 @@ app.get('/api/google/callback', async (req, res) => {
       try { await store.add('users', { _id: handle, provider: 'google', profileComplete: false, sharePass: false }); }
       catch (err) { if (err.code !== 11000) throw err; }
     }
+    const account=await store.get('users',handle);
+    if(account.banned)return res.redirect('/login?google=banned');
     if(access.domain)await store.update('users',handle,{campusDomain:access.domain});
-    await startSession(res, handle);
+    await startSession(res, handle, true, account.passwordVersion || 0, verifiedReviewer(claims,adminKey));
     res.redirect('/?signed-in');
   } catch { res.redirect('/login?google=retry'); }
 });
@@ -195,6 +200,7 @@ app.post('/api/auth/:action', async (req, res) => {
     try { await store.add('users', { _id: handle, salt, hash: hash.toString('hex'), profileComplete: false, sharePass: false }); }
     catch (err) { if (err.code === 11000) fail(409, 'That username is taken.'); throw err; }
   } else if (!user || !timingSafeEqual(hash, Buffer.from(user.hash, 'hex'))) fail(401, 'Incorrect username or password.');
+  if (user?.banned) fail(403, 'This account has been banned.');
   await startSession(res, handle, req.body.remember === 'on', user?.passwordVersion || 0);
   res.json({ user: handle, needsProfile: action === 'register' || needsProfile(user) });
 });
@@ -997,7 +1003,7 @@ function passSummary(account) {
 }
 
 function canReadPass(account, viewer) {
-  return Boolean(account && viewer && (account._id === viewer || (account.sharePass === true && !account.passHidden)));
+  return Boolean(account && !account.banned && viewer && (account._id === viewer || (account.sharePass === true && !account.passHidden)));
 }
 
 function visiblePassSummary(account, viewer) {
@@ -1019,7 +1025,7 @@ async function passAccounts(handles) {
   if (!handles.length) return new Map();
   const unique = [...new Set(handles)];
   const [accounts, hidden] = await Promise.all([
-    store.find('users', { _id: { $in: unique } }, { display: 1, sharePass: 1, avatar: 1, avatarVersion: 1 }),
+    store.find('users', { _id: { $in: unique } }, { display: 1, banned: 1, sharePass: 1, avatar: 1, avatarVersion: 1 }),
     hiddenPasses(unique),
   ]);
   return new Map(accounts.map(account => [account._id, { ...account, passHidden: hidden.has(account._id) }]));
@@ -1279,24 +1285,45 @@ async function filePassReport(user, handle, reason) {
 app.post('/api/reports', async (req, res) => {
   privateResponse(res);
   const user = signed(req);
-  const { pass, product, reason: input } = req.body || {};
-  if (pass !== undefined && product !== undefined) fail(400, 'Choose one report target.');
+  const { pass, product, shop:shopId, reason: input } = req.body || {};
+  if ([pass,product,shopId].filter(value=>value!==undefined).length!==1) fail(400, 'Choose one report target.');
   const reason = field(input, 200, 'reason');
   if (pass !== undefined) {
     await filePassReport(user, field(pass, 26, 'campus pass'), reason);
   } else {
     const item = typeof product === 'string' && await store.get('products', product);
-    if (!item) fail(404, 'Product unavailable.');
-    await store.put('reports', item._id + ':' + user, {
-      product: item._id, shop: item.shop, user, name: item.name, reason, status: 'Open', created: now(),
-    });
+    if (product !== undefined && (!item || availability(item)==='Archived')) fail(404, 'Listing unavailable.');
+    const id = item ? item.shop : shopId;
+    const shop = typeof id === 'string' && await store.get('listings', id);
+    if (!shop) fail(404,'Business unavailable.');
+    if (canManage(shop,user)) fail(400,'You can only report another seller.');
+    const reportId = (item ? item._id : 'shop:' + shop._id) + ':' + user;
+    const fields = {
+      kind: item ? 'product' : 'shop', ...(item && {product:item._id}),
+      shop:shop._id, owner:shop.owner, shopName:shop.name, name:item ? item.name : shop.name,
+      user, reason, status:'Open', created:now(), resolution:null,
+    };
+    try { await store.add('reports',{_id:reportId,...fields}); }
+    catch (error) {
+      if (error.code !== 11000) throw error;
+      const existing = await store.get('reports',reportId);
+      if (existing.status !== 'Open' && !await store.revise('reports',existing,fields)) {
+        fail(409,'This report changed. Please try again.');
+      }
+    }
   }
   res.json({ ok: true });
 });
 
+registerAdminActions(app,{store,signed,field,fail,now,privateResponse});
 app.get('/api/reports', async (req, res) => {
   privateResponse(res);
-  if (!moderator(signed(req))) fail(403, 'Moderator access required.');
+  const actor = signed(req);
+  if (req.admin) {
+    const reports = await store.find('reports', req.query.history === '1' ? {} : {status:'Open'});
+    return res.json(await reportTargets(store,reports.sort(newest),actor,passDisplay));
+  }
+  if (!moderator(actor)) fail(403, 'Moderator access required.');
   const [open, passReports] = await Promise.all([
     store.find('reports', { status: 'Open' }),
     req.query.history === '1' ? store.find('reports', { kind: 'pass' }) : null,
@@ -1308,7 +1335,7 @@ app.get('/api/reports', async (req, res) => {
 app.post('/api/reports/:id/resolve', async (req, res) => {
   privateResponse(res);
   const actor = signed(req);
-  if (!moderator(actor)) fail(403, 'Moderator access required.');
+  if (!req.admin && !moderator(actor)) fail(403, 'Moderator access required.');
   const report = await store.get('reports', req.params.id);
   if (!report) fail(404, 'Report unavailable.');
 
@@ -1325,7 +1352,9 @@ app.post('/api/reports/:id/resolve', async (req, res) => {
     return res.json({ ok: true, report: { ...report, status, decisions, revision: (report.revision ?? 0) + 1 } });
   }
 
-  const { archive } = req.body || {};
+  const { archive, revision } = req.body || {};
+  if (typeof archive !== 'boolean' || (archive && !report.product)) fail(400, 'Choose a valid review action.');
+  if (revision !== undefined && revision !== (report.revision ?? 0)) fail(409,'Refresh this report.');
   if (report.status !== 'Open') fail(409, 'This report has already been reviewed.');
   if (archive === true) {
     const item=await store.get('products',report.product);
@@ -1334,7 +1363,10 @@ app.post('/api/reports/:id/resolve', async (req, res) => {
     }
     if(item)await store.clearCover(item.shop,item._id);
   }
-  await store.update('reports', report._id, { status: 'Resolved' });
+  const action = archive ? 'archive' : 'dismiss';
+  const reason = req.body.reason ? field(req.body.reason,200,'review reason') : '';
+  const decisions = [...(report.decisions || []),{actor,action,reason,at:now(),reportedReason:report.reason}];
+  if (!await store.revise('reports', report, {status:'Resolved',resolution:action,decisions})) fail(409,'Refresh this report.');
   res.json({ ok: true });
 });
 app.use('/api', (err, req, res, next) => {

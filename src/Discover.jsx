@@ -1,5 +1,4 @@
 import React, {useState} from 'react';
-import Icon from './Icon';
 import {displayText} from './displayText';
 import {InstantPrint} from './MarketStickers';
 import {interestUrl, tagName} from './Interests';
@@ -30,9 +29,9 @@ export function Picks({items}) {
       <a className="pickLink" href={link}>View listing</a>
     </div>
     {items.length > 1 && <div className="pickNav">
-      <button type="button" aria-label="Previous interest" onClick={() => move(-1)}><Icon name="left"/></button>
+      <button type="button" aria-label="Back one interest" onClick={() => move(-1)}>Back</button>
       <span>{index % items.length+1} / {items.length}</span>
-      <button type="button" aria-label="Next interest" onClick={() => move(1)}><Icon name="right"/></button>
+      <button type="button" aria-label="Next interest" onClick={() => move(1)}>Next</button>
     </div>}
   </section>;
 }

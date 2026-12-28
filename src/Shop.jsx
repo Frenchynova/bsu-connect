@@ -67,7 +67,7 @@ export function StockTools({shopId,product:p,service,featured,edit,manage,remove
       <button type="button" className="plain editItem" disabled={busy} onClick={()=>edit(p._id)}><Icon name="edit"/>Edit<span className={full?'':'srOnly'}> {service?'service':'product'}</span></button>
     </>}
     {!full && <button type="button" className="itemMore" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
-      {expanded?'Less':'More'}<Icon name="chevron"/><span className="srOnly"> options for {p.name}</span>
+      {expanded?'Less':'More'}<span className="srOnly"> options for {p.name}</span>
     </button>}
     {(full || expanded) && <div className="stockExtras">{extras}</div>}
   </div>;
@@ -128,7 +128,7 @@ export function ShopShelf({products,shop,owner,address,tools,save,busy,add,back}
       {service?<Sketchbook/>:<Trolley/>}
       <h3>{owner?'Your shelf is ready':'No '+term+'s listed yet'}</h3>
       {owner?<button className="marketPrimary" type="button" onClick={add}>Add your first {term}</button>
-        :<button type="button" className="plain" onClick={back}>Return to marketplace <Icon/></button>}
+        :<button type="button" className="plain" onClick={back}>Return to marketplace</button>}
     </div>}
   </section>;
 }

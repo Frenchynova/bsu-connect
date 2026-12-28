@@ -29,7 +29,8 @@ function BellSticker(){
   </svg>;
 }
 
-export default function Notifications({user,soundCue}){
+export default function Notifications({user,admin=false,soundCue}){
+  const type=admin?'all':'orders';
   const [open,setOpen]=useState(false);
   const [page,setPage]=useState(null);
   const [total,setTotal]=useState(0);
@@ -54,7 +55,7 @@ export default function Notifications({user,soundCue}){
     request.current=controller;
     if(!quiet)setLoading(true);
     const summary=!open || (quiet && (expanded.current || list.current?.scrollTop>0));
-    const query=new URLSearchParams({type:'orders'});
+    const query=new URLSearchParams({type});
     if(summary)query.set('summary','1');
     if(before)query.set('before',before);
     try{
@@ -69,7 +70,8 @@ export default function Notifications({user,soundCue}){
       if(summary)return;
       if(before){
         expanded.current=true;
-        setPage(current=>({...next,events:[...new Map([...current.events,...next.events].map(row=>[row.id,row])).values()]}));
+        // Loading older events must not move the read cutoff past unseen new ones.
+        setPage(current=>({...next,asOf:current.asOf,events:[...new Map([...current.events,...next.events].map(row=>[row.id,row])).values()]}));
       }else{
         expanded.current=false;
         setPage(next);
@@ -77,7 +79,7 @@ export default function Notifications({user,soundCue}){
     }catch(e){
       if(!signal.aborted)setError(e.message);
     }finally{if(!signal.aborted)setLoading(false);}
-  },[open,user,soundCue]);
+  },[open,user,soundCue,type]);
 
   useEffect(()=>{
     setPage(null);
@@ -112,7 +114,7 @@ export default function Notifications({user,soundCue}){
     setError('');
     request.current?.abort();
     try{
-      const body=row?{ids:[row.id]}:{through:page.asOf};
+      const body=row?{ids:[row.id]}:{through:page.asOf,type};
       const result=await api('notifications/read',{...body,user});
       const matched=event=>result.through?event.at<=result.through:result.readIds.includes(event.id);
       setPage(current=>current && {...current,events:current.events.map(e=>matched(e)?{...e,read:true}:e)});
@@ -145,7 +147,7 @@ export default function Notifications({user,soundCue}){
       onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}>
       <div className="noticeBody">
         <div className="noticeHeader">
-          <BellSticker/><h2 id="notice-title">Order updates</h2>
+          <BellSticker/><h2 id="notice-title">{admin?'Notifications':'Order updates'}</h2>
           <button type="button" aria-label="Close notifications" onClick={close}><Icon name="close"/></button>
         </div>
         <div className="noticeTools">
@@ -157,11 +159,12 @@ export default function Notifications({user,soundCue}){
         <div className="noticeScroll" ref={list}>
           {error && <p role="alert">{error}</p>}
           {page && !page.events.length && !error && <div className="noticeEmpty">
-            <MailFlight/><h3>No updates yet</h3><p>New requests and order decisions will appear here.</p>
+            <MailFlight/><h3>No updates yet</h3><p>{admin?'Orders and open reports will appear here.':'New requests and order decisions will appear here.'}</p>
           </div>}
           {page?.events.map(row=><article key={row.id} className="noticeItem" data-unread={!row.read}>
             <a href={row.href} onClick={e=>follow(e,row)}>
-              <i aria-hidden="true"><Icon name="orders"/></i>
+              <i aria-hidden="true">{row.type==='reports'?
+                <Icon name="flag"/>:<Icon name="orders"/>}</i>
               <span>
                 <small>{displayText(row.title)}{!row.read && <span className="srOnly"> · Unread</span>}</small>
                 <strong>{displayText(row.text)}</strong>
@@ -174,7 +177,10 @@ export default function Notifications({user,soundCue}){
           {page?.nextCursor && <button className="noticeMore" type="button" disabled={loading || saving}
             onClick={()=>load(page.nextCursor)}>{loading?'Loading…':'Older notifications'}</button>}
         </div>
-        <a className="noticeOrders" href="/account?view=orders">View my orders <Icon name="right"/></a>
+        {admin?<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',flex:'none'}}>
+          <a className="noticeOrders" href="/account?view=orders">My orders</a>
+          <a className="noticeOrders" href="/account?view=reports">Reports</a>
+        </div>:<a className="noticeOrders" href="/account?view=orders">View my orders <Icon name="right"/></a>}
       </div>
     </dialog>,document.body)}
   </>;

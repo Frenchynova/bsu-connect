@@ -35,8 +35,8 @@ export default function ConfirmDelete({kind,name,remove,disabled}){
       onCancel={event=>{if(busy)event.preventDefault();}} onClose={()=>trigger.current?.focus({preventScroll:true})}>
       <h2 id={id}>Delete {kind}?</h2>
       <p id={id+'-impact'}><strong>{name}</strong>{consequences[kind]}</p>
-      {kind!=='product' && <label><input type="checkbox" checked={checked} disabled={busy}
-        onChange={event=>setChecked(event.target.checked)}/>I understand this is permanent.</label>}
+      {kind!=='product' && <label><input type="checkbox" required checked={checked} disabled={busy}
+        onChange={event=>setChecked(event.target.checked)}/><span className="fieldCaption">I understand this is permanent.</span></label>}
       {error && <p role="alert">{error}</p>}
       <div>
         <button ref={cancel} type="button" disabled={busy} onClick={()=>dialog.current.close()}>Cancel</button>

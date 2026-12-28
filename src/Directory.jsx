@@ -71,7 +71,7 @@ function Refine({filters,change,services,categories,catalog,error,count}){
         <div className="refineFooter">
           <small role="status">{summary}</small>
           <button type="button" disabled={!count} onClick={()=>change(unfiltered)}>Reset</button>
-          <button type="button" className="seeResults" onClick={close}>Show results <Icon name="right"/></button>
+          <button type="button" className="seeResults" onClick={close}>Show results</button>
         </div>
       </div>
     </dialog>
@@ -101,11 +101,10 @@ export function DirectoryHead({services,filters,categories,change,changeSearch,c
         <Search services={services} search={search} changeSearch={changeSearch}/>
         <Refine {...{filters,change,services,categories,catalog,error}} count={chips.length}/>
         <label className="directorySort">
-          <Icon name="sort"/>
+          <span aria-hidden="true">Sort</span>
           <select aria-label="Sort by" value={sort} onChange={e=>change({sort:e.target.value})}>
             {Object.entries(sorts).map(([value,text])=><option key={value} value={value}>{text}</option>)}
           </select>
-          <Icon name="chevron"/>
         </label>
       </div>}
     </div>
@@ -159,7 +158,7 @@ export function FirstListing({services,listBusiness}){
     <div>
       <small>{services?'No services listed yet':'No shops listed yet'}</small>
       <h2>{services?'Share a skill on campus.':'Open the first campus shop.'}</h2>
-      <button className="marketPrimary" onClick={listBusiness}>{services?'Offer a service':'List a business'} <Icon/></button>
+      <button className="marketPrimary" onClick={listBusiness}>{services?'Offer a service':'List a business'}</button>
     </div>
     <div className="ideaCard">
       <h3>Listing ideas</h3>

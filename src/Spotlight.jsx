@@ -94,11 +94,11 @@ export default function Spotlight({stories,shopLink,Cover,weekly=false}){
       <h2>{weekly?"Featured shop of the week":"Maker spotlight"}</h2>
       {count>1 && <div className="storyControls">
         <span>{index+1} / {count}</span>
-        <button type="button" aria-label="Previous story" onClick={()=>move(-1)}><Icon name="left"/></button>
+        <button type="button" aria-label={weekly?"Previous story":"Back one story"} onClick={()=>move(-1)}>{weekly?<Icon name="left"/>:'Back'}</button>
         {motion && <button type="button" aria-label={paused?'Resume stories':'Pause stories'} onClick={togglePlayback}>
           <Icon name={paused?'play':'pause'}/>
         </button>}
-        <button type="button" aria-label="Next story" onClick={()=>move(1)}><Icon name="right"/></button>
+        <button type="button" aria-label="Next story" onClick={()=>move(1)}>{weekly?<Icon name="right"/>:'Next'}</button>
       </div>}
     </div>
     <div className="storySpread" aria-live={rotating?'off':'polite'} aria-atomic="true"
@@ -107,7 +107,7 @@ export default function Spotlight({stories,shopLink,Cover,weekly=false}){
       <a className="storyPhoto" tabIndex={-1} aria-label={'Visit '+shop.name} {...shopLink(shop.id,'story-photo')}><Cover key={shop.id} shop={shop}/></a>
       <div key={shop.id} className="storyWords">
         <small>{shop.category}</small>
-        <h3><a {...shopLink(shop.id)}>{displayText(shop.name)} <Icon/></a></h3>
+        <h3><a {...shopLink(shop.id)}>{displayText(shop.name)}</a></h3>
         <blockquote>{displayText(shop.story)}</blockquote>
         {weekly && <a className="storyVisit" {...shopLink(shop.id,'visit-shop')}>Visit shop <Icon name="right"/></a>}
       </div>

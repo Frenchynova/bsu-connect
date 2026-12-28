@@ -2,6 +2,7 @@ import React from 'react';
 
 // Inline shapes keep navigation consistent across mobile emoji fonts.
 const paths = {
+  flag:'M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0',
   bell:'M5 10a7 7 0 0 1 14 0v3l2.2 3.4q.6 1.1-.9 1.1H3.7q-1.5 0-.9-1.1L5 13ZM10 21q2 1.8 4 0M12 3V1.8',
   inbox:'M3 4h18v16H3zM3 6l9 7 9-7',
   bookmark:'M5 4q0-2 2-2h10q2 0 2 2v18l-7-5-7 5Z',

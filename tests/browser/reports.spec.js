@@ -1,0 +1,47 @@
+import {test,expect} from '@playwright/test';
+
+test('on a small phone a business report opens from the admin bell and requires confirmation',async ({page,baseURL})=>{
+  expect(new URL(baseURL).hostname).toBe('127.0.0.1');
+  expect((await (await page.request.get('/api/me')).json()).demo).toBe(true);
+  await page.setViewportSize({width:320,height:720});
+  const post=async (path,data)=>{
+    const res=await page.request.post('/api/'+path,{data});
+    expect(res.ok(),path).toBeTruthy();
+    return res.json();
+  };
+  const login=handle=>post('auth/login',{handle,password:'CampusDemo24!'});
+  const name='Campus print desk '+Date.now().toString(36);
+  await login('friend');
+  const {id}=await post('listings',{name,category:'Art & design',description:'Hand printed tote bags'});
+  await post('auth/register',{handle:'report_'+Date.now().toString(36),password:'SampleReporter24!'});
+  await post('profile/skip',{});
+  await page.goto('/?shop='+id);
+  const button=(name)=>page.getByRole('button',{name,exact:true});
+  const fits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await button('Report business').click();
+  await page.getByLabel('Reason',{exact:true}).fill('Wrong shop details');
+  await fits();
+  await button('Send report').click();
+  await expect(page.getByText('Business reported for review.')).toBeVisible();
+  await login('maker');
+  await page.goto('/account');
+  await page.locator('.notifyBell').click();
+  await page.locator('.noticeItem a').filter({hasText:name}).click();
+  const card=page.locator('.caseCard').filter({hasText:name});
+  await expect(card).toBeVisible();
+  await expect(card).toBeFocused();
+  await fits();
+  await card.getByRole('button',{name:'Delete business'}).click();
+  const confirm=card.getByRole('button',{name:/Confirm .*Delete business/});
+  await expect(confirm).toBeVisible();
+  await fits();
+  await confirm.click();
+  await expect(card.getByLabel('Review reason')).toHaveJSProperty('required',true);
+  await card.getByLabel('Review reason').fill('Verified test report');
+  await confirm.click();
+  await expect(page.getByText('Business deleted.')).toBeVisible();
+  await button('Reviewed').click();
+  await expect(card).toBeVisible();
+  await expect(card.getByRole('button',{name:'Delete business'})).toHaveCount(0);
+  await fits();
+});

@@ -27,11 +27,52 @@ main[data-page=market] .detail.seller.shopHero h1{
   border-radius:16px;
 }
 .detail.seller .shopHeroPhoto :is(.cover,.shopPrint){border-radius:inherit}
+.shopHeroPhoto .kAwning{filter:drop-shadow(0 4px 2px #0a37612e)}
+/* Fit the lettering to the painted sign, independently of the viewport width. */
+.shopHeroPhoto .shopPrint{container-type:size}
+.shopPrint .shopSign{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.shopHeroPhoto .shopPrint .shopSign+b{
+  position:relative;
+  color:#154e7b;
+  margin-top:10cqh;
+  font:780 31cqh/1 var(--display);
+  letter-spacing:-.055em;
+  transform:rotate(-1.5deg);
+}
 .shopIntro>p,.productDetails>p:not(.productFacts){line-height:1.55;max-width:60ch}
 .shopIntro .shopTeam{margin:14px 0 8px;gap:8px 12px}
 .shopIntro .shopStory summary,.shopIntro .shopTeam .studentPassLink,.shopIntro .shopGlints{font-weight:600}
+.shopIntro .shopStory summary{display:flex;align-items:center;justify-content:space-between;list-style:none}
+.shopIntro .shopStory summary::-webkit-details-marker{display:none}
+.shopIntro .shopStory summary::after{
+  content:"";
+  width:14px;height:14px;
+  background:linear-gradient(currentColor,currentColor) center/14px 2px no-repeat,
+    linear-gradient(currentColor,currentColor) center/2px 14px no-repeat;
+}
+.shopIntro .shopStory[open] summary::after{background-size:14px 2px,0 0}
 .shopIntro .shopActions{gap:10px}
 main .shopPath :is(a,button),main[data-page=market] .marketPath a{font-weight:550}
+main .shopPath :is(a,#shop-back),main .marketPath #product-return,.productDetails .allShopItems{
+  color:var(--accent-deep);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;
+}
+
+/* Borrow the little curved highlight and dot from the hand-lettered logo. */
+.marketProductActions>.orderPrimary,.shopIntro .shopActions .marketPrimary{position:relative}
+.marketProductActions>.orderPrimary::before,.shopIntro .shopActions .marketPrimary::before{
+  content:"";position:absolute;top:5px;left:7px;
+  width:19px;height:17px;pointer-events:none;
+  background:url(/images/konnekt-shine.svg) center/contain no-repeat;
+}
+.shopIntro h1::after,.shopEditor .editorBar h2::after,.orderBanner h1::after{
+  content:"";display:block;
+  width:3.25em;height:.24em;margin-top:.13em;
+  background:currentColor;
+  mask:url(/images/konnekt-swoop.svg) left/100% 100% no-repeat;
+  opacity:.78;
+}
+.canvasPage:not([data-tinted]):is([data-theme=plain],:not([data-theme])) .shopIntro h1::after,
+.shopEditor .editorBar h2::after,.orderBanner h1::after{background:var(--accent)}
 
 /* Product grids use larger gutters between rows than between related items. */
 main[data-page=market] .shelfTop h2{
@@ -44,6 +85,14 @@ main[data-page=market] .shelfTop h2{
 .shopShelf .shelfTop{margin-bottom:clamp(16px,1.7vw,24px)}
 .shopShelf .shopFilter{gap:12px;margin-bottom:20px}
 .shopShelf .shopGrid[data-owner=false]{gap:clamp(24px,2.6vw,36px) clamp(14px,1.8vw,26px)}
+.shopShelf .shopGrid[data-owner=false] article{
+  background:var(--k-surface);
+  border:1px solid color-mix(in srgb,var(--rule) 72%,transparent);
+  border-radius:20px;
+  padding:5px;
+}
+.shopShelf .shopGrid[data-owner=false] .itemInfo{padding:12px 8px 10px}
+.shopShelf .shopGrid[data-owner=false] .saveItem{top:12px;right:12px}
 .shopShelf .shopGrid .itemInfo h3{font-weight:650;line-height:1.22;letter-spacing:-.02em}
 .shopShelf .shopGrid .itemInfo strong{font-weight:620}
 .shopShelf .shopGrid[data-owner=false] .itemInfo strong{padding:0;color:var(--accent-deep);background:none}
@@ -68,6 +117,12 @@ main[data-page=market] .productVisual :is(.inspectPhoto,.missingPhoto){
   background:var(--k-surface);
   border:1px solid var(--rule);
   border-radius:20px;
+  box-shadow:0 4px 0 var(--k-soft),0 10px 22px -9px var(--k-shadow);
+}
+main[data-page=market] .productVisual .missingPhoto{
+  background:radial-gradient(ellipse closest-side,var(--k-surface) 40%,transparent 140%),
+    radial-gradient(var(--rule) 1px,transparent 1.25px) center/14px 14px,var(--k-soft);
+  color:var(--ink);
 }
 main[data-page=market] .productVisual .inspectPhoto{padding:clamp(10px,1.3vw,18px)}
 main[data-page=market] .productVisual .inspectPhoto img{box-shadow:none;border-radius:12px}
@@ -84,6 +139,10 @@ main[data-page=market] .productDetails>h1{
 }
 .productDetails .productFacts{gap:8px 14px;margin-bottom:16px}
 .productDetails .productFacts strong{color:var(--accent-deep);font-variant-numeric:tabular-nums}
+.productDetails .productFacts .marketStock{display:inline-flex;align-items:center;gap:6px}
+.productDetails .productFacts .marketStock[data-stock=Available]::before{
+  content:"";width:8px;height:8px;background:var(--accent);border-radius:50%;
+}
 .productDetails details.pickupInfo{background:var(--k-soft);border-radius:14px;margin:18px 0}
 .productDetails details.pickupInfo[open]{padding-bottom:14px}
 .productDetails .pickupInfo summary,.productDetails .allShopItems{font-weight:600}
@@ -124,6 +183,7 @@ main[data-page] .orderDesk .orderSummary h2{font-weight:660;line-height:1.2;lett
     gap:14px clamp(22px,3.5vw,48px);
   }
   .shopShelf .shopGrid article:only-child .itemInfo{padding-top:0}
+  .shopShelf .shopGrid[data-owner=false] article:only-child .itemInfo{padding:16px 58px 16px 0}
   .shopShelf .shopGrid article:only-child .itemPhoto{aspect-ratio:1.45}
   .shopShelf .shopGrid[data-owner=true] article:only-child{
     grid-template-columns:minmax(0,28%) minmax(0,1fr);
@@ -134,10 +194,12 @@ main[data-page] .orderDesk .orderSummary h2{font-weight:660;line-height:1.2;lett
 }
 @media(max-width:760px){
   main[data-page=market] .detail.seller.shopHero{padding:16px;gap:20px;border-radius:18px}
+  .shopHeroPhoto .kAwning{height:26%;top:-6%}
   main[data-page=market] .detail.seller.shopHero h1{font-size:clamp(30px,8vw,44px);margin:8px 0 10px}
   .shopIntro .shopActions .marketPrimary{margin:0}
   .shopShelf .shopGrid[data-owner=false] article:only-child .itemPhoto{aspect-ratio:1.5}
-  .shopShelf .shopGrid[data-owner=true]{gap:16px}
+  .shopShelf .shopGrid[data-owner=true]{gap:18px}
+  .shopShelf .shopGrid[data-owner=false]{gap:18px 12px}
   main[data-page=market] .productDetails>h1{font-size:clamp(30px,7.3vw,42px);margin-bottom:12px}
   .productDetails .productFacts{margin-bottom:12px}
   .orderDesk .orderToolbar{margin:16px 0 10px;gap:10px}
@@ -145,12 +207,12 @@ main[data-page] .orderDesk .orderSummary h2{font-weight:660;line-height:1.2;lett
 }
 @media(max-width:440px){
   .shopShelf .shopFilter{gap:9px;margin-bottom:16px}
-  .shopShelf .shopGrid[data-owner=false] article .itemInfo{padding:0}
+  .shopShelf .shopGrid[data-owner=false] article .itemInfo{padding:9px 5px 8px}
   .shopShelf .shopGrid[data-owner=false] .itemInfo h3{margin:2px 0 5px}
   .manageProduct .manageProductTop h2{max-width:none}
   .manageProduct .stockTools{grid-template-columns:minmax(0,1fr) auto}
 }
-@media(max-width:375px){
+@media(max-width:390px){
   main .stockTools:not([data-full=true]){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .stockTools .stockChoice{grid-column:1/-1}
   .manageProduct .stockTools{grid-template-columns:minmax(0,1fr)}

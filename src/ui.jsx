@@ -95,7 +95,9 @@ export function Form({ title, submit, onSave, children, cancel, draftKey, second
   </fieldset></form>;
 }
 export function Field({ label, name, maxLength, ...props }) {
-  return <label>{label}<input required name={name} maxLength={maxLength} {...props}/></label>;
+  return <label><span className="fieldCaption">{label}</span>
+    <input required name={name} maxLength={maxLength} {...props}/>
+  </label>;
 }
 export function Auth({ onUser, mode, setMode, google, campusOnly }) {
   const [showPassword,setShowPassword]=useState(false);

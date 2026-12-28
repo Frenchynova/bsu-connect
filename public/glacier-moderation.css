@@ -1,0 +1,37 @@
+/* Reports keep the same paper, ink and large tap targets as the campus pass. */
+.reportShop {max-width:38rem;margin:20px auto 0;min-width:0;overflow-wrap:anywhere}
+.reportShop .back,.reviewEntry {display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:auto}
+.reportShop .back {color:var(--muted);font-size:.92rem}
+.reportShop .panel,.reviewDesk .panel {position:static;width:100%;max-width:100%;min-width:0;margin:16px 0;text-align:left}
+.reportShop fieldset,.reviewDesk fieldset {min-inline-size:0}
+.reviewEntry {color:var(--accent-deep);font-weight:650;width:100%}
+.reviewDesk {width:min(100%,780px);margin:clamp(16px,3vw,44px) auto 48px;overflow-wrap:anywhere}
+.reviewTitle,.caseCard header {display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.reviewDesk .reviewTitle h1 {font:760 clamp(2.5rem,6vw,4.6rem)/1.04 var(--k-display);letter-spacing:-.055em;margin:8px 0 16px}
+.reviewTitle h1::after {content:"";display:block;width:90%;height:7px;background:var(--accent);border-radius:100% 18% 90% 24%;transform:rotate(-2deg)}
+.reviewDesk .reviewTitle button {width:46px;height:46px;padding:0;display:grid;place-items:center}
+.reviewDesk :is(a,summary) {display:inline-flex;align-items:center;min-height:44px;color:var(--accent-deep);font-weight:630;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.caseTabs,.caseActions,.caseLinks {display:flex;flex-wrap:wrap;gap:8px}
+.caseLinks {gap:0 20px}
+.caseTabs {margin:12px 0 24px}
+.reviewDesk button {min-height:44px;padding:9px 16px;border-radius:24px;font-size:.95rem}
+.caseTabs button[aria-pressed=false],.reviewDesk .plain {background:var(--k-surface);color:var(--ink);border:1px solid var(--rule)}
+.caseTabs button[aria-pressed=true] {background:var(--ink);color:var(--k-surface)}
+.caseCard {padding:clamp(16px,3.5vw,30px);margin:16px 0;border:1px solid var(--rule);border-radius:20px;background:var(--k-surface);scroll-margin:100px 0 110px;min-width:0}
+.caseCard:focus,.caseCard:target {outline:2px solid var(--accent);outline-offset:2px}
+.caseCard header {color:var(--accent-deep);font-size:.88rem}
+.reviewDesk .caseCard h2 {font:720 clamp(1.45rem,3vw,2rem)/1.15 var(--k-display);letter-spacing:-.035em;margin:18px 0 4px}
+.caseCard p {margin:4px 0 10px}
+.caseCard blockquote {border-left:3px solid var(--accent);padding:12px 16px;background:var(--k-soft);border-radius:0 10px 10px 0;margin:16px 0 2px;white-space:pre-wrap;font:inherit}
+.caseCard details p {padding:10px 0;border-top:1px solid var(--rule)}
+.caseActions:not(:empty) {margin-top:12px;padding-top:16px;border-top:1px dashed var(--rule)}
+.caseActions .plain[data-danger=true] {color:#a42d37;border-color:#db999f}
+[data-theme=dark] .caseActions .plain[data-danger=true] {color:#ffbdc3;border-color:#b16570}
+.reviewDesk button:is(:hover,:focus-visible),.reportShop button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:550px){
+  .reviewDesk .caseActions button {flex:1 1 125px;padding:9px 8px;font-size:.875rem;white-space:normal}
+  .caseCard header {gap:4px}
+  .caseCard .panel {padding:12px}
+  .caseCard .actions {display:grid;grid-template-columns:minmax(0,1fr)}
+  .caseCard .actions button {white-space:normal}
+}

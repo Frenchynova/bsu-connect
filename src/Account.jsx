@@ -144,7 +144,7 @@ function SavedListings({items,onRemove}){
 function Businesses({services=false,shops}){
   const section=services?'services':'shopping';
   return <section className="memberPanel memberBusiness" id={services?'profile-services':'profile-shops'} tabIndex={-1}>
-    <h2>{services?'My services':'My businesses'}</h2>
+    <h2><Icon name={services?'services':'bag'}/>{services?'My services':'My businesses'}</h2>
     {shops.map(shop=><a className="memberEntry" key={shop.id} href={'/?shop='+encodeURIComponent(shop.id)}>
       <span>{displayText(shop.name)}</span>
       <small>{shop.isCoOwner?'Co-owner':'Owner'}</small>
@@ -153,7 +153,7 @@ function Businesses({services=false,shops}){
   </section>;
 }
 
-export default function Account({user,logout}){
+export default function Account({user,logout,admin}){
   const [identity,setIdentity]=useState(null);
   const [data,setData]=useState(null),[error,setError]=useState('');
   const [editing,setEditing]=useState(()=>new URLSearchParams(location.search).get('edit')==='pass');
@@ -220,7 +220,7 @@ export default function Account({user,logout}){
         <ProfileCoverImage src={identity.coverUrl}/>
         <ProfileAvatar name={name} src={identity.avatarUrl}/>
         <div className="memberPassLinks">
-          <a href={passAddress(user)}>View pass</a>
+          <a href={passAddress(user)}><Icon name="user"/> View pass</a>
           {shareable && <button className="back" type="button" aria-label="Copy link to campus pass" onClick={async()=>{
             try{await navigator.clipboard.writeText(link);setCopyFallback(false);setNotice('Pass link copied.');}
             catch{setCopyFallback(true);setNotice('Select the pass link to copy it.');}
@@ -234,7 +234,7 @@ export default function Account({user,logout}){
         </div>
         <p className="memberCourse">{displayText([google?'':('@'+user),identity.course,identity.interest].filter(Boolean).join(' · '))}</p>
         {identity.bio && <p className="profileBio">{displayText(identity.bio)}</p>}
-        <small><Icon name="spark"/> Campus pass · {shareable?'Shared':identity.passHidden?'Sharing paused':'Only me'}</small>
+        <small className="passVisibility"><Icon name="spark"/> Campus pass · {shareable?'Shared':identity.passHidden?'Sharing paused':'Only me'}</small>
         {copyFallback && shareable && <input aria-label="Pass link" readOnly value={link} onFocus={e=>e.target.select()}/>}
         {notice && <p role="status">{notice}</p>}
         <nav className="memberStats" aria-label="Profile shortcuts">
@@ -262,7 +262,7 @@ export default function Account({user,logout}){
         <CopyUsername user={user}/>
       </div>
     </div>
-    {identity.moderator && <details className="memberPanel memberTools">
+    {admin ? <a className="memberPanel reviewEntry" href="/account?view=reports"><Icon name="flag"/> Review reports</a> : identity.moderator && <details className="memberPanel memberTools">
       <summary>Moderation <Icon name="chevron"/></summary>
       <ModerationQueue/>
     </details>}

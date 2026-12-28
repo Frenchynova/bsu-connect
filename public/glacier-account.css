@@ -77,14 +77,40 @@
   --member-gap:clamp(16px,2vw,24px);
   --member-avatar:clamp(84px,11vw,134px);
 }
-.memberPanel,.memberIntro .myInterests,.memberBanner .passCoverImage,.memberPage .savedEmpty {border-radius:18px}
+.memberPanel,.memberPage .savedEmpty {border-radius:18px}
+.memberIntro {
+  gap:0;
+  border:1px solid var(--rule);
+  border-radius:20px;
+  background:var(--k-surface);
+  padding-bottom:var(--member-pad);
+}
+.memberIntro .memberBanner {margin-bottom:14px}
+.memberIntro .memberBanner .passCoverImage {border:0;border-radius:19px 19px 0 0}
+.memberIntro .memberBanner .profileSeal {border-color:var(--k-surface)}
+.memberIntro :is(.memberIdentity,.myInterests) {
+  padding:0 var(--member-pad);
+  border:0;
+  border-radius:0;
+  background:none;
+}
+.memberIntro .myInterests {border-left:1px dashed var(--rule)}
+.memberIntro .memberPassLinks {
+  padding-inline:calc(var(--member-avatar) + var(--member-pad) + 8px) var(--member-pad);
+  flex-wrap:wrap;
+  gap:0 14px;
+}
 .memberPage .memberBusiness,.memberPage #profile-services {background:var(--k-surface)}
+.memberPage .memberBusiness h2 {display:flex;align-items:center;gap:10px}
+.memberPage .memberBusiness h2 .clipIcon {flex:none;width:1em;height:1em;color:var(--accent)}
 .memberPage .memberIdentity {gap:11px}
 .memberPage .memberIdentity .memberRow {gap:10px;margin:0}
+.memberIdentity .passVisibility {display:flex;align-items:center;gap:6px}
+.memberIdentity .passVisibility .clipIcon {flex:none;color:var(--accent)}
 .memberIdentity .memberStats {border-top-style:solid;padding-top:14px}
 .memberStats a {gap:4px;color:var(--muted-ink)}
+.memberStats a:is(:hover,:focus-visible) {color:var(--accent-deep);background:var(--k-soft)}
 .memberStats b {font-weight:700}
-.memberPassLinks {flex-wrap:wrap;row-gap:0}
 .memberPage :is(.back,.memberPassLinks a,.memberOrders a,summary,.memberRow button,.interestTop button) {font-weight:620}
 .memberPage .memberEntry {border-top-style:solid}
 .memberPage .memberEntry span {font-weight:600}
@@ -100,6 +126,7 @@
 #saved-grid .savedRow .businessName {display:inline-flex;align-items:center}
 .memberPage .savedEmpty {margin-top:18px}
 .memberPage .savedEmpty p {line-height:1.45}
+.memberPage .savedEmpty a+a {margin-left:18px}
 .memberPage .keepsakes {width:clamp(74px,11vw,136px)}
 .profileSetup .profileSetupIntro h1,.profileSetup .profileSetupIntro h1 em,
 main[data-page] .profileStudio .panel legend,.profileStudio .profilePreview.hasPassCover strong,
@@ -109,7 +136,42 @@ main[data-page] .memberCard .studentType h1,main[data-page=account] .memberPage 
   line-height:1.1;
 }
 main[data-page=account] .memberPage h2 {font-size:clamp(24px,2.3vw,32px)}
-main[data-page=account] .memberPage .memberIdentity h1 {font-size:clamp(30px,3.6vw,46px);flex-basis:max-content}
+main[data-page=account] .memberPage .memberIdentity h1 {font-size:clamp(30px,3.6vw,46px);flex:0 1 max-content}
+#member-name,#shared-pass-name {position:relative;width:fit-content;max-width:100%}
+#member-name::after,#shared-pass-name::after {
+  content:"";
+  position:absolute;
+  bottom:-.12em;
+  left:0;
+  height:.15em;
+  width:min(88%,3em);
+  background:var(--accent);
+  mask:url('/images/konnekt-swoop.svg') center/100% 100% no-repeat;
+  rotate:-2deg;
+  opacity:.65;
+}
+.studentPassLink>span.linkedStudent:last-child {
+  font-size:inherit;
+  text-decoration:underline;
+  text-decoration-color:var(--rule);
+  text-underline-offset:3px;
+}
+.studentPassLink:is(:hover,:focus-visible)>span.linkedStudent:last-child {text-decoration-color:currentColor}
+.sharedPassShell .passSignature {width:clamp(56px,7vw,74px);aspect-ratio:1;background:var(--k-logo) center/contain no-repeat;align-self:center}
+.sharedPassShell .profileSeal:not(:has(img))::before {
+  content:"";
+  position:absolute;
+  inset:9% auto auto 11%;
+  width:36%;
+  height:36%;
+  background:url('/images/konnekt-shine.svg') center/contain no-repeat;
+  pointer-events:none;
+}
+.sharedPassShell .studentType {min-width:0;max-width:100%}
+.sharedPassShell .studentType p {margin-top:14px}
+.sharedPassShell .profileLinks {display:flex;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--rule)}
+.sharedPassShell .profileLinks :is(a,button) {display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.sharedPassShell .sharedPassBio h2 {font-weight:700;letter-spacing:-.035em}
 .memberBanner .profileSeal:not(:has(img)),main .memberCard .profileSeal:not(:has(img)),
 .profileStudio .profilePreview .profileSeal:not(:has(img)) {font-weight:650;padding-top:0}
 .profileStudio {margin-inline:auto}
@@ -118,6 +180,9 @@ main[data-page=account] .memberPage .memberIdentity h1 {font-size:clamp(30px,3.6
 .profileStudio .kPhotoPicker span {font-weight:600;border-radius:12px}
 
 @media(max-width:800px) {
+  .sharedPassShell .passSignature {display:none}
+  .sharedPassShell #shared-pass-name {margin-inline:auto}
+  .sharedPassShell .profileLinks {justify-content:center}
   .loginLayout .loginIntro {height:clamp(176px,44vw,232px)}
   .accessStudio .kHello {inset:12% 45% auto 4%;font-size:min(10cqw,23cqh)}
   .accessStudio:not(:has(.accessCaption button)) .kHello {top:50%;transform:translateY(-50%)}
@@ -126,6 +191,14 @@ main[data-page=account] .memberPage .memberIdentity h1 {font-size:clamp(30px,3.6
   .kPassSky::before {left:74%;top:48%;width:80%}
   .loginLayout .loginForm {padding:clamp(24px,5vw,38px) 0 26px}
   .loginLayout .loginForm .auth h1 {margin-bottom:18px;font-size:clamp(33px,8.7vw,43px)}
+}
+@media(max-width:760px) {
+  .memberIntro .myInterests {
+    margin:var(--member-pad) var(--member-pad) 0;
+    padding:14px 0 0;
+    border-left:0;
+    border-top:1px dashed var(--rule);
+  }
 }
 @media(max-width:740px) {
   main[data-page=account]:has(.memberPage) {padding-block:4px 28px}
@@ -142,4 +215,24 @@ main[data-page=account] .memberPage .memberIdentity h1 {font-size:clamp(30px,3.6
   #saved-grid .savedRow {font-size:.875rem}
   #saved-grid .savedRow .businessName {font-size:.8rem;line-height:1.35;min-height:42px}
   .loginLayout .auth .panel .authOptions :is(label,button) {font-size:clamp(13px,3.6vw,14px)}
+}
+@media(max-width:389px) {
+  .memberIntro .memberPassLinks {column-gap:10px;padding-right:10px}
+  .memberIntro .memberPassLinks:has(button) .clipIcon {display:none}
+}
+
+/* Keep titles readable and the unsave button clear of the photo on phones. */
+@container (max-width:510px) {
+  #saved-grid {grid-template-columns:minmax(0,1fr);gap:16px}
+  #saved-finds #saved-grid .savedRow {
+    --thumb:clamp(76px,25cqi,106px);
+    padding:0 48px 0 calc(var(--thumb) + 12px);
+    min-height:var(--thumb);
+    justify-content:center;
+  }
+  #saved-grid .savedProduct {position:static;font-size:1rem}
+  #saved-grid .savedPicture {position:absolute;inset:0 auto auto 0;width:var(--thumb)}
+  #saved-grid .savedProduct:focus-visible .savedPicture {outline:2px solid var(--accent);outline-offset:2px}
+  #saved-grid .savedRow button {width:44px;height:44px;right:0;top:0}
+  #saved-grid .savedRow .businessName {min-height:44px;font-size:.875rem}
 }

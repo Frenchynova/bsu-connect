@@ -45,6 +45,8 @@ export function Keepsakes(){
       </g>
     </g>
     <path d="M45 80q-1-8 7-8H176q8 0 6 8l-10 37q-1 7-8 7H63q-7 0-8-7Z" fill="#2563eb"/>
+    <path d="M53 92q-4-14 5-14h16m8 0h.1M169 105q-2 13-8 13h-13m-8 0h-.1"
+      stroke="white" strokeWidth="3.5"/>
     <path d="M103 86H123V111L113 104L103 111Z" fill="white" stroke="none"/>
   </svg>;
 }

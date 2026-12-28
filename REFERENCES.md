@@ -15,6 +15,7 @@ The following sources were consulted while checking the implementation and instr
 - Fontsource (n.d.-a) *Bricolage Grotesque*. Available at: https://fontsource.org/fonts/bricolage-grotesque (Accessed: 27 December 2026).
 - Fontsource (n.d.-b) *Modak*. Available at: https://fontsource.org/fonts/modak (Accessed: 27 December 2026).
 - Fontsource (n.d.-c) *Young Serif*. Available at: https://fontsource.org/fonts/young-serif (Accessed: 27 December 2026).
+- Google (n.d.) *Verify the Google ID token on your server side*. Available at: https://developers.google.com/identity/gsi/web/guides/verify-google-id-token (Accessed: 28 December 2026).
 - Google (2026a) *OpenID Connect*. Available at: https://developers.google.com/identity/openid-connect/openid-connect (Accessed: 27 December 2026).
 - Google (2026b) *Using OAuth 2.0 for Web Server Applications*. Available at: https://developers.google.com/identity/protocols/oauth2/web-server (Accessed: 27 December 2026).
 - Microsoft (n.d.) *Browsers – Playwright*. Available at: https://playwright.dev/docs/browsers (Accessed: 27 December 2026).
@@ -26,6 +27,7 @@ The following sources were consulted while checking the implementation and instr
 - MongoDB (n.d.-f) *TTL Indexes*. Available at: https://www.mongodb.com/docs/manual/core/index-ttl/ (Accessed: 27 December 2026).
 - Node.js (n.d.) *Crypto – Node.js v24*. Available at: https://nodejs.org/docs/latest-v24.x/api/crypto.html (Accessed: 27 December 2026).
 - OpenAI (2026) *ChatGPT and Codex [generative AI tools used in this project]*. Available at: https://chatgpt.com/overview/ and https://openai.com/codex/ (Accessed: 27 December 2026).
+- OWASP (n.d.) *Authorization Cheat Sheet*. Available at: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html (Accessed: 28 December 2026).
 - React (n.d.) *useEffect*. Available at: https://react.dev/reference/react/useEffect (Accessed: 27 December 2026).
 - Render (n.d.-a) *Blueprint YAML Reference*. Available at: https://render.com/docs/blueprint-spec (Accessed: 27 December 2026).
 - Render (n.d.-b) *Outbound IP Addresses*. Available at: https://render.com/docs/outbound-ip-addresses (Accessed: 27 December 2026).

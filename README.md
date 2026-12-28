@@ -62,11 +62,17 @@ Register the deployed HTTPS origin followed by `/api/google/callback` for hosted
 ## Feature guide
 
 - **Market and Services.** Browse without signing in. Search products or businesses, filter results and open the business via its name. Sellers can change stock, archive a listing temporarily or delete it. Requests need seller approval and do not reserve stock.
-- **Shop team.** The owner can grant up to five co-owners access by username. They can manage listings, orders and the shop canvas. Only the owner can change team membership or delete the business. A co-owner can leave.
+- **Shop team.** The owner can grant up to five co-owners access by username. They can manage listings, orders and the shop canvas. Only the owner can change team membership or delete the business from the seller tools. A co-owner can leave.
 - **Profile.** Edit a campus pass, choose whether to share it, manage businesses and revisit saved listings. For password accounts, generate a one-time recovery code in **Settings** and store it privately. Google users recover access through Google.
 - **Canvas.** Under **Customise shop**, try a template, compare three typefaces using the actual shop name and change the background colour to tint the header. Advanced mode adds stickers and section layout. Drag a sticker, tap a destination or use the arrow keys. Preview changes before saving. Interest tags are private. The profile separates saved listings, shops and services.
 - **Notifications.** The bell shows order requests and status changes. Open a notification to visit its order or mark all as read.
-- **Access and preferences.** Profile and settings contains Dark mode, Sound and Motion. System reduced motion takes precedence. The demo moderator is `maker`. To enable review for selected persistent accounts, list exact usernames separated by commas in `MODERATOR_HANDLES`.
+- **Access and preferences.** Profile and settings contains Dark mode, Sound and Motion. System reduced motion takes precedence. The demo administrator is `maker`. To enable review for selected persistent accounts, list exact usernames separated by commas in `MODERATOR_HANDLES`.
+
+## Reviewing reports
+
+Signed-in students can report a listing, business or shared campus pass. The administrator receives an in-app alert in the bell. Open **Profile and settings → Reports** for the queue. Reading an alert leaves the report active. Decisions require a reason and confirmation. A ban signs the account out everywhere and hides its pass. Existing listings remain available until separately removed. **Reviewed** keeps the history and lets the administrator lift a ban. Removing a listing or business is permanent and cancels its active orders.
+
+The live site requests email during Google sign-in to check administrator access. Sign out and continue with Google once to create a new session. The server checks the verified Gmail address against a deployment-specific digest. It does not save the address. Other deployments default to no administrator. A server operator can set ADMIN_GOOGLE_EMAIL_SHA256 to the SHA-256 hex digest of a trimmed, lowercase Gmail address, or set it to off to disable the role. Restart the service after changing it. MODERATOR_HANDLES grants limited review access only.
 
 ## Code map
 

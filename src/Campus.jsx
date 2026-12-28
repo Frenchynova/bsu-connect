@@ -50,7 +50,7 @@ export function GroupInvite({group,refresh}){
   <summary>Invite friends</summary>
   <p>{active?(expiry?'Active until '+campusDate.format(new Date(expiry))+' GST.':'This invitation is active.'):expiry && Date.parse(expiry)<=Date.now()?'This invitation has expired.':'There is no active invitation.'}</p>
   {active && <form className="sendInvite" onSubmit={send}>
-   <label>Invite by username
+   <label><span className="fieldCaption">Invite by username</span>
     <input name="handle" required placeholder="@username" autoCapitalize="none" spellCheck={false}
      autoComplete="off" maxLength={27} disabled={sending || busy}
      onChange={()=>{setSent('');setSendError('');}}/>
@@ -116,7 +116,7 @@ function PassReportDecision({report,resolve}){
      await resolve(report,{action,reason,revision:report.revision??0},reviewActions[action].notice);
      setAction('');
     }}>
-   <label>Review reason<textarea name="reason" required maxLength={200} rows={3}/></label>
+   <label><span className="fieldCaption">Review reason</span><textarea name="reason" required maxLength={200} rows={3}/></label>
   </Form>}
  </article>;
 }
@@ -131,11 +131,11 @@ function ProductReportDecision({report,resolve}){
   finally{setBusy(false);}
  }
  return <article>
-  <h3>Product · {report.name}</h3>
+  <h3>{report.kind==='shop'?'Business':'Product'} · {report.name}</h3>
   <p>{report.reason}</p>
   <div className="groupTools">
    <button type="button" className="plain" disabled={busy} onClick={()=>review(false)}>Dismiss report</button>
-   <button type="button" className="dangerAction" disabled={busy} onClick={()=>review(true)}>Archive product</button>
+   {report.product && <button type="button" className="dangerAction" disabled={busy} onClick={()=>review(true)}>Archive product</button>}
   </div>
   {error && <p role="alert">{error}</p>}
  </article>;

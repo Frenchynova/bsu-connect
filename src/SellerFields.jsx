@@ -14,8 +14,10 @@ function draft(key){
 
 export function BusinessForm({shop,categories,save,cancel,user,services}){
   const draftKey='business:'+user+':'+(shop?.id || 'new');
+  const [saved]=useState(()=>draft(draftKey));
+  const [publishing,setPublishing]=useState(()=>Object.keys(saved).length?saved.feature==='on':!!shop?.story);
   const photos=shop?.products.filter(p=>p.hasPhoto && p.availability!=='Archived' && !p.moderated) || [];
-  const [cover,setCover]=useState(()=>draft(draftKey).cover ?? (shop?.coverProduct?'product:'+shop.coverProduct:shop?.cover || ''));
+  const [cover,setCover]=useState(()=>saved.cover ?? (shop?.coverProduct?'product:'+shop.coverProduct:shop?.cover || ''));
   const selected=photos.find(p=>cover==='product:'+p._id);
   const latest=photos.find(p=>p._id===shop?.latestPhoto) || photos[0];
   const preset=covers.find(([file])=>file===cover);
@@ -28,9 +30,16 @@ export function BusinessForm({shop,categories,save,cancel,user,services}){
       if(fields.feature && !fields.story.trim())throw Error('Write a story or turn off publishing.');
       return save(fields);
     }}>
+    <small className="requiredHint"><b>*</b> Required fields</small>
     <Field label="Business name" name="name" maxLength={70} defaultValue={shop?.name}/>
-    <label>Category<select name="category" defaultValue={shop?.category || (services?'Services':undefined)}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
-    <label>Products or services<textarea required name="description" maxLength={240} defaultValue={shop?.description}/></label>
+    <label><span className="fieldCaption">Category</span>
+      <select name="category" required defaultValue={shop?.category || (services?'Services':undefined)}>
+        {categories.map(c=><option key={c}>{c}</option>)}
+      </select>
+    </label>
+    <label><span className="fieldCaption">Products or services</span>
+      <textarea required name="description" maxLength={240} defaultValue={shop?.description}/>
+    </label>
     <Field label="Public contact link (optional)" name="contact" type="url" required={false} placeholder="https://…" maxLength={500} defaultValue={shop?.contact || ''}/>
     <div className="editorCover">
       {preview && <img src={preview} alt="Shop cover preview"/>}
@@ -42,8 +51,11 @@ export function BusinessForm({shop,categories,save,cancel,user,services}){
       </select></label>
       {photos.length>0 && <small>Featuring a product pins it first in your shop.</small>}
     </div>
-    <label>Your story (optional)<textarea name="story" maxLength={240} defaultValue={shop?.story} placeholder="How did your business start?"/></label>
-    <label className="publishStory"><input type="checkbox" name="feature" defaultChecked={!!shop?.story} aria-describedby={storyHelp}/>Publish on my shop and in the spotlight</label>
+    <label><span className="fieldCaption">Your story{!publishing && ' (optional)'}</span>
+      <textarea name="story" required={publishing} maxLength={240} defaultValue={shop?.story} placeholder="How did your business start?"/>
+    </label>
+    <label className="publishStory"><input type="checkbox" name="feature" checked={publishing}
+      onChange={e=>setPublishing(e.target.checked)} aria-describedby={storyHelp}/>Publish on my shop and in the spotlight</label>
     <small id={storyHelp}>Only published stories are saved. Uncheck to remove your story when you save.</small>
   </Form>;
 }
@@ -90,20 +102,21 @@ export function ProductForm({item,save,cancel,shopId,user,service}){
       if(error || reading)throw Error(error || 'Please wait for the photo.');
       return save({...fields,revision:item?.revision ?? 0,photo:removed?null:photo});
     }}>
+    <small className="requiredHint"><b>*</b> Required fields</small>
     <Field label={type+' name'} name="name" maxLength={70} defaultValue={item?.name}/>
-    <label>Availability<select name="availability" defaultValue={item?.availability || 'Available'}>
+    <label><span className="fieldCaption">Availability</span><select name="availability" required defaultValue={item?.availability || 'Available'}>
       <option>Available</option><option>Sold out</option><option>Archived</option>
     </select></label>
     <small>Archive to hide this listing. Choose Available to list it again.</small>
     <div className="editorPrice">
-      <label>Pricing<select name={kind==='Legacy'?undefined:'kind'} value={kind} onChange={e=>setKind(e.target.value)}>
+      <label><span className="fieldCaption">Pricing</span><select required name={kind==='Legacy'?undefined:'kind'} value={kind} onChange={e=>setKind(e.target.value)}>
         {kind==='Legacy' && <option>Legacy</option>}<option>Fixed</option><option>From</option><option>Free</option>
       </select></label>
       {kind==='Legacy'?<Field label="Price" name="price" maxLength={30} defaultValue={item.price}/>:
-        <label hidden={kind==='Free'}>Price (AED)<input name="amount" inputMode="decimal" type="number" step=".01" min="0" max="1000000"
+        <label hidden={kind==='Free'}><span className="fieldCaption">Price (AED)</span><input name="amount" inputMode="decimal" type="number" step=".01" min="0" max="1000000"
           placeholder="0.00" disabled={kind==='Free'} required={kind!=='Free'} defaultValue={item?.amount}/></label>}
     </div>
-    <label>Description<textarea required name="description" maxLength={240} defaultValue={item?.description}/></label>
+    <label><span className="fieldCaption">Description</span><textarea required name="description" maxLength={240} defaultValue={item?.description}/></label>
     <div className="editorPhoto">
       <label htmlFor={photoId}>{type} photo (optional, up to 3 MB)</label>
       <div className="editorImageRow">

@@ -20,6 +20,21 @@ function Smile({x,y,size=1}){
   </g>;
 }
 
+// Keep the paper plane within the part of the skyline visible on a phone.
+function PaperPlane(){
+  return <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M-55 14C10 86 81 11 135 59S263 106 313 53C350 15 398 28 397 49C396 74 353 61 377 35C396 13 441 61 485 52"
+      stroke="#22668b" strokeWidth="2.5" strokeDasharray="5 8" opacity=".78"/>
+    <g transform="translate(485 16) rotate(-6 42 30)" stroke="#164196" strokeWidth="2.5">
+      <path d="M3 25L81 4 51 61 33 40 20 51 22 33Z" fill="#fff"/>
+      <path d="M22 33L81 4 30 36 20 51Z" fill="#8ab9ff"/>
+      <path d="M20 51L30 36 36 42Z" fill="#164196"/>
+      <path d="M30 36L81 4 51 61Z" fill="#2563eb"/>
+      <path d="M52 51L61 34m3-6v-.1" stroke="#fff" strokeWidth="3.5"/>
+    </g>
+  </g>;
+}
+
 // The pass and the default cover use the same clock tower. A tighter crop
 // keeps the arches legible on the small moving card.
 function CampusPrint({badge=false}){
@@ -65,6 +80,7 @@ function CampusPrint({badge=false}){
     </g>
     <path d="M-160 273Q72 216 289 239Q601 268 929 224T1440 259V340H-160Z" fill="#164196"/>
     <path d="M-160 237Q127 214 414 257T890 247Q1179 198 1440 257V340H-160Z" fill="#10254a"/>
+    {!badge && <PaperPlane/>}
     <path d="M379 217q-46-14-75-13m-15-1h-.2M909 215q43-11 99-9m14 1h.2"
       fill="none" stroke="white" opacity=".88" strokeWidth="4" strokeLinecap="round"/>
     <path d="M-160 247Q124 225 413 267T889 257Q1179 208 1440 267" stroke="#477de2" fill="none"/>

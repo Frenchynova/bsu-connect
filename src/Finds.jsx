@@ -61,7 +61,7 @@ export function ProductPage({p,shop,user,signIn,reload,onReturn,marketHref,shopH
   const shareUrl=new URL(productUrl(p),location.origin).href;
   return <>
     <nav className="marketPath" aria-label="Product location">
-      <a id="product-return" href={marketHref} onClick={onReturn}><Icon name="left"/> Marketplace</a><span aria-hidden="true">/</span><a href={shopHref}>{displayText(shop.name)}</a>
+      <a id="product-return" href={marketHref} onClick={onReturn}>Marketplace</a><span aria-hidden="true">/</span><a href={shopHref}>{displayText(shop.name)}</a>
     </nav>
     <section className="productSpread" data-owner={owner}>
       <div ref={visual} className="productVisual">{p.hasPhoto?<ProductPhoto product={p}/>:<MissingPhoto name={p.name}/>}</div>
@@ -90,7 +90,7 @@ export function ProductPage({p,shop,user,signIn,reload,onReturn,marketHref,shopH
         </section>}
         {(!owner || p.saved) && <div className="buttonRail marketProductActions">
           {!owner && p.availability==='Available' && <OrderButton product={p} shop={shop} user={user} signIn={signIn}/>}
-          {!archived && !owner && shop.contact && <a className="plain contactShop" href={shop.contact} target="_blank" rel="noreferrer">Contact seller <Icon/></a>}
+          {!archived && !owner && shop.contact && <a className="plain contactShop" href={shop.contact} target="_blank" rel="noreferrer">Contact seller</a>}
 
         </div>}
         <div className="marketUtility">
@@ -102,7 +102,7 @@ export function ProductPage({p,shop,user,signIn,reload,onReturn,marketHref,shopH
         </label>}
         {mode==='report' && <Form title="Report this listing" submit="Send report" cancel={()=>setMode('')} onSave={async f=>{await api('reports',{...f,product:p._id});setMode('');setMessage('Report submitted for review.');}}><Field label="Reason" name="reason" maxLength={200}/></Form>}
         {message && <p role="status">{message}</p>}
-        <a className="allShopItems" href={shopHref+'#shop-products'}>{owner?(service?'All my services':'All my products'):'More from '+displayText(shop.name)} <Icon name="right"/></a>
+        <a className="allShopItems" href={shopHref+'#shop-products'}>{owner?(service?'All my services':'All my products'):'More from '+displayText(shop.name)}</a>
       </div>
     </section>
   </>;
@@ -121,8 +121,8 @@ export function Finds({bookmarks,openItem,page,failed,filters,href,shopLink,pagi
     <div className="directoryHeading">
       <h2 id="market-products">{services?'Offers':label}</h2>
       <nav aria-label="Market sections">
-        {hasSellers && <a href="#market-shops">{services?'Providers':'Shops'} <Icon name={shopsFirst?'up':'down'}/></a>}
-        {spotlight && <a href="#maker-spotlight">Spotlight <Icon name="down"/></a>}
+        {hasSellers && <a href="#market-shops">{services?'Providers':'Shops'}</a>}
+        {spotlight && <a href="#maker-spotlight">Spotlight</a>}
       </nav>
     </div>
     <div role="status" className="srOnly">{page?label+' shown: '+page.items.length:!failed?'Searching…':''}</div>

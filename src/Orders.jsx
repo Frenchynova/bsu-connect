@@ -128,12 +128,12 @@ export function OrderButton({product,shop,user,signIn}){
     if(available)setOpen(true);
   },[user,product._id,available]);
   if(!available)return null;
-  if(!open && sent?.product===product._id)return <a className="orderPrimary" href={orderLink(sent.id)}>View my orders <Icon name="right"/></a>;
+  if(!open && sent?.product===product._id)return <a className="orderPrimary" href={orderLink(sent.id)}>View my orders</a>;
   return <>
     <button type="button" className="orderPrimary" aria-haspopup="dialog" onClick={()=>{
       if(user)setOpen(true);
       else signIn('/?shop='+encodeURIComponent(shop.id)+'&product='+encodeURIComponent(product._id)+'&order=1');
-    }}>{shop.category==='Services'?'Request service':'Request order'} <Icon name="right"/></button>
+    }}>{shop.category==='Services'?'Request service':'Request order'}</button>
     {open && <OrderForm key={product._id} product={product} shop={shop} close={()=>setOpen(false)} onSent={id=>setSent({id,product:product._id})}/>}
   </>;
 }
@@ -143,7 +143,7 @@ function OrderRow({order:o,incoming,choose,busy}){
   const productUrl=shopUrl+'&product='+encodeURIComponent(o.product);
   const allowed=Object.keys(actions).filter(key=>o['can'+key[0].toUpperCase()+key.slice(1)]);
   const total=totalPrice(o.price,o.quantity);
-  const cancelled={buyer:'by buyer',seller:'by seller','shop-removed':'after shop closed'}[o.cancelledBy];
+  const cancelled={buyer:'by buyer',seller:'by seller','shop-removed':'after shop closed','listing-removed':'after listing removal'}[o.cancelledBy];
   return <article className="orderRow" data-state={o.status} id={'order-'+o.id} tabIndex={-1}>
     <div className="orderMeta">
       <strong data-status={o.status}>{states[o.status]}{cancelled?' '+cancelled:''}</strong>
