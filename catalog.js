@@ -195,7 +195,7 @@ async function mongoCatalog(db, options) {
     return [...numeric, ...legacy];
   }
 
-  // Only a single eligible item may supply the missing terms for a shop.
+  // For “blue print”, a blue mug and a red print in the same shop shouldn’t count as one matching item.
   const matchingItem = { 'matchingProducts.0': { $exists: true } };
   const sellerSearch = terms.length || options.needsItem ? [
     { $lookup: {
@@ -229,7 +229,7 @@ async function mongoCatalog(db, options) {
         ...(sectionMatch.category ? [{ $match: { 'seller.category': sectionMatch.category } }] : []),
         { $limit: 6 },
       ]),
-      // Rank available listings by completed units only. Never send order details to the catalogue.
+      // A request only counts towards bestsellers once the seller completes the order.
       options.showPicks ? execute(products, [
         { $match: { availability: { $nin: ['Sold out', 'Archived'] } } },
         { $unset: 'photo' },

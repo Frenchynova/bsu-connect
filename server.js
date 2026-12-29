@@ -16,8 +16,8 @@ import { availability, categories } from './catalog.js';
 import { OAuth2Client } from 'google-auth-library';
 import sharp from 'sharp';
 
-// AI tools generated and revised parts of this server (OpenAI, 2026).
-// See REFERENCES.md for the disclosure and the sources cited in this code.
+// ChatGPT and Codex generated and revised parts of this server (OpenAI, 2026).
+// REFERENCES.md links the code to its sources and describes how the project used AI.
 // Each password gets its own random 16-byte salt before scrypt (Node.js, n.d.).
 const hashPassword = promisify(scrypt);
 const app = express();
@@ -45,7 +45,7 @@ const newest = (a, b) => (b.created || '').localeCompare(a.created || '');
 const tokenHash = value => createHash('sha256').update(value).digest('hex');
 const sessionDays = 7;
 const cookie = { httpOnly: true, sameSite: 'strict', path: '/', secure: access.secure };
-// Resolve the session before individual routes check shop or group permissions (Express, n.d.).
+// Load the session here so each route can check what this student may do (Express, n.d.).
 app.use('/api', async (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   if(req.method!=='GET' && req.headers.origin){
@@ -61,7 +61,7 @@ app.use('/api', async (req, res, next) => {
     if (session && new Date(session.expires) > new Date()) {
       const account = await store.get('users',session.handle);
       const current=account && campusMember(account,access.domain) && (account.passwordVersion || 0) === (session.passwordVersion || 0);
-      // A restricted session never sets req.user and cannot be upgraded after an unban.
+      // A ban appeal uses a restricted session. Lifting the ban still requires a fresh sign-in.
       if (current && session.appealOnly && account.banned) req.appealUser=session.handle;
       if (current && !session.appealOnly && !account.banned) {
         req.user = session.handle;
@@ -285,7 +285,7 @@ app.get('/api/listings/detail', async (req, res) => {
   if(owner) business.pendingOrders = pending;
   privateResponse(res).json({ categories, demo, business, product: visible.find(p=>p._id === productId) || null });
 });
-// Interest tags are private shortcuts, independent of the public bio and campus pass.
+// Following a topic adds a private shortcut. It leaves the student’s public bio unchanged.
 function interestList(account) {
   return categories.filter(name => account?.followedInterests?.includes(name));
 }
@@ -329,7 +329,7 @@ app.get('/api/listings/catalog', async (req, res) => {
   }
   privateResponse(res).json(payload);
 });
-// Sellers and administrators share the public storefront rules, never the permissions.
+// Sellers and admins validate the same shop fields. Each route checks access separately.
 async function businessFields(input, shopId) {
   const { name, category, description } = input || {};
   if (!categories.includes(category)) fail(400, 'Choose a listed category.');
@@ -479,13 +479,13 @@ app.post(['/api/listings/:id/products','/api/listings/:id/products/:product/edit
     try {
       const image = sharp(bytes, { limitInputPixels: 25000000 });
       if ((await image.metadata()).format !== match[1]) throw Error();
-      // Apply phone orientation before the WebP export drops EXIF metadata (sharp, n.d.).
+      // Rotate phone photos before WebP export strips the orientation tag (sharp, n.d.).
       fields.photo = (await image.rotate().resize({width:1100,height:1100,fit:'inside',withoutEnlargement:true}).webp({quality:82}).toBuffer()).toString('base64');
     } catch { fail(400,'Choose a readable JPEG, PNG or WebP photo under 25 megapixels.'); }
     fields.hasPhoto = true;
   }
   if (fields.hasPhoto ?? previous?.hasPhoto) fields.alt = field(req.body.alt,180,'photo description');
-  // Image processing can finish after the owner has revoked a teammate's access.
+  // The owner could have removed this co-owner while the server resized the photo.
   if (shop.owner !== req.user) await managedBusiness(req);
   if (previous) {
     if (!await store.revise('products',previous,fields)) fail(409,'Product changed. Refresh and retry.');
@@ -525,7 +525,7 @@ app.post('/api/products/:id/bookmark', async (req,res) => {
   res.json({saved:req.body.saved});
 });
 
-// Order terms are snapshots. Access, contact links and availability follow the current shop.
+// Keep the price the buyer saw, but check the shop’s current team and stock before allowing changes.
 function orderAvailability(shop, item) {
   if (!shop?.owner || !item || item.shop !== shop._id) return 'Unavailable';
   return item.moderated ? 'Archived' : availability(item);
@@ -585,7 +585,7 @@ app.post('/api/listings/:id/products/:product/orders', async (req,res) => {
   if (!order) fail(409,'You already have an open request for this item. Check your orders.');
   const [view] = await orderViews([order],buyer);
   if (view.availability!=='Available') {
-    // A simultaneous deletion may have missed an order that was still being inserted.
+    // A seller could have deleted the listing between the stock check and saving this order.
     await store.changeOrder(order,{status:'cancelled',cancelledBy:'shop-removed',updated:now()});
     fail(409,'This listing is no longer available.');
   }

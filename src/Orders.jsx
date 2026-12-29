@@ -26,7 +26,7 @@ export function SellerOrdersLink({shop,product}){
   </a>;
 }
 
-// Order prices are saved at the time of the request. Never use a later catalogue price.
+// Multiply in whole fils to avoid rounding errors. A price starting with “From” stays an estimate.
 function totalPrice(price,quantity){
   const match=/^(From )?AED (\d+)\.(\d{2})$/.exec(price);
   if(!match || quantity<1 || quantity>99 || !Number.isInteger(quantity))return '';
@@ -194,7 +194,7 @@ export default function Orders(){
   }
   useEffect(()=>{void load();},[]);
   useEffect(()=>{
-    // Recheck when a phone returns to the app. Leave open confirmation sheets untouched.
+    // Refresh orders when the student returns to the tab, unless a decision is still open or saving.
     if(busy || pending || !data)return;
     function resume(){if(!document.hidden)void load();}
     document.addEventListener('visibilitychange',resume);

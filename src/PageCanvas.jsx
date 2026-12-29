@@ -36,7 +36,7 @@ function ShopFonts({title,font='default',savedFont,choose}){
   </div>;
 }
 
-// A drag or slider gesture is a single edit. Immutable snapshots share image data.
+// Undo should reverse the entire drag in one step, even after many pointer moves.
 function history(state,action){
   const {past,draft,future}=state;
   switch(action.type){
@@ -102,7 +102,7 @@ function CanvasSurface({canvas,edit,selected,onSelect,onMove,help,disabled,title
     onMove(sticker.id,{x:percentage(sticker.x+direction[0]*step),y:percentage(sticker.y+direction[1]*step)});
   }
 
-  // A tap on the canvas can place a selected sticker without a drag gesture (W3C, 2026).
+  // After selecting a sticker, a student can tap its destination instead of dragging it (W3C, 2026).
   return <div ref={stage} className="canvasSurface" data-editing={edit||undefined} data-placing={Boolean(edit && selected && !disabled)||undefined}
     style={{backgroundColor:canvas.color||undefined}} aria-hidden={edit?undefined:true}
     onPointerDown={event=>{
@@ -414,7 +414,7 @@ export default function PageCanvas({kind,id,editable=false,title='Konnekt',child
     {error && <div role="alert"><p>{error}</p>{!canvas && <button type="button" className="plain" onClick={()=>setAttempt(attempt+1)}>Retry</button>}</div>}
     {notice && <p className="canvasNotice" role="status">{notice}</p>}
   </section>;
-  // Keep all sections mounted while moving the canvas so unsaved forms survive.
+  // Moving the canvas should leave any unsaved text in the other forms intact.
   const content=[
     <React.Fragment key="intro">{header}</React.Fragment>,
     <React.Fragment key="details">{sections}</React.Fragment>,

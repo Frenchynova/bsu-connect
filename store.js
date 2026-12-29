@@ -13,7 +13,7 @@ export async function openStore(demo) {
     const topology = await db.command({ hello: 1 });
     transactional = Boolean(topology.setName || topology.msg === 'isdbgrid');
     await indexCatalog(db);
-    // TTL cleanup can lag, so server.js also checks expiry on every request (MongoDB, n.d.-f).
+    // Check expiry on each request because MongoDB may still hold expired sessions (MongoDB, n.d.-f).
     await db.collection('sessions').createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
     await db.collection('outings').createIndex({ group: 1 });
     await db.collection('appeals').createIndex({user:1,created:-1});
@@ -109,7 +109,7 @@ export async function openStore(demo) {
     decideAppeal:appeals.decideAppeal,
     ...inboxStore(db, table),
     async readOrdersThrough(user,at) {
-      // An older phone may be showing an earlier page. Advance only the order read time.
+      // Keep the newest read time so an older tab cannot make orders look unread again.
       if(db)return db.collection('users').updateOne({_id:user},{$max:{orderNotificationsSeen:at}});
       const account=table('users').get(user);
       if(!account.orderNotificationsSeen || at>account.orderNotificationsSeen)account.orderNotificationsSeen=at;
@@ -118,14 +118,14 @@ export async function openStore(demo) {
     editBusiness(shop, fields, entry) {
       return cascade(async options => {
         if (!await this.revise('listings',shop,fields,options)) conflict();
-        // The history entry also supplies the business owner's private notice.
+        // The owner’s notification uses this same log entry to show what changed and why.
         await this.add('adminActions',entry,options);
       });
     },
     reviewAccount(report, decision, account, banned) {
       return cascade(async options => {
         if (report) await recordDecision(this, {report,decision,owner:account._id}, options);
-        // Old sessions must stay invalid even after a ban is lifted.
+        // Bump the version so lifting a ban cannot reactivate an old session.
         const passwordVersion = (account.passwordVersion || 0) + 1;
         if (!await this.revise('users',account,{banned,passwordVersion},options)) conflict();
         await removeWhere('sessions',{handle:account._id},options);

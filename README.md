@@ -55,7 +55,7 @@ GOOGLE_CLIENT_SECRET=replace-with-your-client-secret
 
 Restart with `npm start` and open [the local sign-in page](http://127.0.0.1:4173/login). Google users set up a campus pass after their first sign-in. Only set `CAMPUS_GOOGLE_DOMAIN` if you intend to restrict login to a verified Google Workspace domain. This disables local registration and password sign-in.
 
-For a separate deployment, [render.yaml](render.yaml) specifies a Node web service, build and start commands, and `/api/me` as the health check. Supply `MONGODB_URI` through Render’s private environment. Give the service database user read/write access to the chosen database and allow the service’s outbound addresses in Atlas (Render, n.d.-a, n.d.-b and MongoDB, n.d.-b).
+For a separate deployment, [render.yaml](render.yaml) sets the build command, start command and health check for the web service (Render, n.d.-a). Set `MONGODB_URI` in Render’s private environment. In Atlas, give the app’s database user read/write access to the project database (MongoDB, n.d.-b) and allow the service’s outbound addresses (Render, n.d.-b).
 
 Register the deployed HTTPS origin followed by `/api/google/callback` for hosted Google login. Set the client ID and secret on the hosting service. Render supplies its external URL. For a custom domain set `PUBLIC_ORIGIN` to the HTTPS origin and leave the local redirect override unset. Only set `TRUST_PROXY_HOPS` for a known proxy chain. Keep `.env`, OAuth downloads, database credentials and real user data out of the repository and ZIP.
 
@@ -65,7 +65,7 @@ Register the deployed HTTPS origin followed by `/api/google/callback` for hosted
 - **Shop team.** The owner can grant up to five co-owners access by username. They can manage listings, orders and the shop canvas. Only the owner can change team membership or delete the business from the seller tools. A co-owner can leave.
 - **Profile.** Edit a campus pass, choose whether to share it, manage businesses and revisit saved listings. For password accounts, generate a one-time recovery code in **Settings** and store it privately. Google users recover access through Google.
 - **Canvas.** Under **Customise shop**, try a template, compare three typefaces using the actual shop name and change the background colour to tint the header. Advanced mode adds stickers and section layout. Drag a sticker, tap a destination or use the arrow keys. Preview changes before saving. Interest tags are private. The profile separates saved listings, shops and services.
-- **Notifications.** The bell shows order requests and status changes. Open a notification to visit its order or mark all as read.
+- **Notifications.** The bell shows order updates, moderation decisions and appeal replies. Shop owners also see changes made by an admin. Admins receive reports and new appeals. Marking an alert as read leaves the order or case unchanged.
 - **Access and preferences.** Profile and settings contains Dark mode, Sound and Motion. System reduced motion takes precedence. The demo administrator is `maker`. To enable review for selected persistent accounts, list exact usernames separated by commas in `MODERATOR_HANDLES`.
 
 ## Admin dashboard
@@ -118,4 +118,4 @@ The automated demo checks cannot establish MongoDB persistence or complete a rea
 
 ## Sources and AI assistance
 
-OpenAI tools generated and revised substantial parts of the frontend, backend, artwork, tests and documentation. [REFERENCES.md](REFERENCES.md) describes this assistance, identifies the team's design inputs and lists the sources cited in the code. Project-level credits do not establish any individual student’s authorship.
+The team supplied the sketches, logo, navigation ideas and feedback. ChatGPT and Codex generated and revised substantial parts of the interface, server, database code, tests and documentation. OpenAI tools also helped create artwork, troubleshoot bugs and deploy the app. [Project credits and references](REFERENCES.md) explain how these tools were used and where each technical source applies (OpenAI, 2026).

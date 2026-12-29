@@ -7,8 +7,8 @@ function conflict(message='This decision changed. Refresh and try again.'){
   throw Object.assign(new Error(message),{status:409});
 }
 
-// Use the same transaction as the moderation action. Keep each removed record
-// separate so a whole shop's images never need to fit in one MongoDB document.
+// Where supported, delete the listing and save its recovery copy in one transaction.
+// Each listing gets its own record so a shop’s photos don’t have to fit in one MongoDB document.
 export function appealStore({rows,changeWhere,removeWhere,cascade}){
   const one=async(name,id,options)=>(await rows(name,{_id:id},undefined,options))[0];
   async function notify(store,user,decision,target,options,assets=[]){
@@ -73,7 +73,7 @@ export function appealStore({rows,changeWhere,removeWhere,cascade}){
         if(removal(row.action)){
           const copies=await rows('appealAssets',{caseId:row._id},{_id:1},options);
           if(!copies.length || copies.length!==row.assetCount)conflict('The recovery copy is unavailable.');
-          // MongoDB's TTL index ignores null. Pending reviews cannot lose their recovery copies.
+          // Pause expiry while the appeal is pending so the photos are still available for restoration (MongoDB, n.d.-f).
           await changeWhere('appealAssets',{caseId:row._id},{expires:null},options);
         }
         if(!await store.revise('appeals',row,{appealText:message,appealedAt:at,status:'pending'},options))conflict();
@@ -93,7 +93,7 @@ export function appealStore({rows,changeWhere,removeWhere,cascade}){
   };
 }
 
-// Keep internal report details, moderator identities and recovery copies out of the inbox.
+// Show the member the reason and reply. Omit staff names, reporter details and recovery copies.
 function publicCase(row){
   const {_id,name,action,created,reason,deadline,appealText,appealedAt,response,reviewedAt}=row;
   return {_id,name,action,created,reason,deadline,appealText,appealedAt,response,reviewedAt,

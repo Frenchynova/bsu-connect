@@ -71,7 +71,7 @@ export default function Notifications({user,admin=false,soundCue}){
       if(summary)return;
       if(before){
         expanded.current=true;
-        // Loading older events must not move the read cutoff past unseen new ones.
+        // Keep the original timestamp so “Mark all read” skips new alerts that arrived during scrolling.
         setPage(current=>({...next,asOf:current.asOf,events:[...new Map([...current.events,...next.events].map(row=>[row.id,row])).values()]}));
       }else{
         expanded.current=false;
@@ -132,7 +132,7 @@ export default function Notifications({user,admin=false,soundCue}){
     if(!row.read)await Promise.race([mark(row),new Promise(resolve=>setTimeout(resolve,1500))]);
     const url=new URL(row.href,location.origin);
     close();
-    // A hash alone cannot reopen an item hidden by a local order filter.
+    // Reload this page to clear any local filter hiding the order the student just opened.
     if(url.pathname+url.search===location.pathname+location.search){
       if(url.href!==location.href)history.pushState(null,'',url);
       location.reload();

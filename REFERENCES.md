@@ -2,13 +2,26 @@
 
 ## Project inputs and AI use
 
-The team provided the Konnekt logos, visual direction, page sketches, feedback and navigation ideas. Product photos come from sellers. The two example accounts in [demo.js](demo.js) are fictional.
+The team supplied the Konnekt logo versions, desktop and mobile sketches, navigation ideas and feedback. The [design notes](DESIGN.md) show how the sketches relate to the pages. Sellers provide their own listing photos. The two accounts in [demo.js](demo.js) are fictional.
 
-OpenAI’s ChatGPT and Codex were used extensively for planning, generating and revising React components, styles, server and database code, creating SVG illustrations, troubleshooting, writing and running checks, deployment assistance and drafting documentation (OpenAI, 2026). Prompted output is AI-generated work. These credits describe the project as a whole and cannot establish an individual student's contribution or the proportion of external material in it.
+The project made extensive use of ChatGPT and Codex (OpenAI, 2026). They helped plan features and generated and revised React components, CSS, SVG illustrations, Express routes, MongoDB queries and tests. They also helped run checks, investigate bugs, connect MongoDB Atlas, configure Google sign-in, deploy to Render and draft the documentation and walkthrough guides.
+
+These are project credits. Each member’s contribution depends on the decisions and work they can demonstrate. AI-generated material is external work, including code produced from a student’s prompts.
+
+## Where the sources apply
+
+| Feature | Code and reason for the reference |
+| --- | --- |
+| Signing in | [server.js](server.js) checks the session before a route runs (Express, n.d.). [moderation.js](moderation.js) checks the verified Google identity before granting reviewer access (Google, n.d.). The admin routes check access on each request (OWASP, n.d.). |
+| Shop edits and orders | [store.js](store.js) checks the revision before saving a change. A partial unique index lets each buyer have one active request per listing (MongoDB, n.d.-a, n.d.-d). |
+| Removing a listing | [store.js](store.js) groups related changes in a transaction where supported. [appeals.js](appeals.js) keeps recovery copies available while a removal is under review (MongoDB, n.d.-e, n.d.-f). |
+| Market and photos | [catalog.js](catalog.js) sorts before selecting a shop’s newest matching product (MongoDB, n.d.-c). [server.js](server.js) rotates phone photos before saving them as WebP (sharp, n.d.). |
+| Mobile controls | [PageCanvas.jsx](src/PageCanvas.jsx) lets a seller tap to place a sticker (W3C, 2026). [Notifications.jsx](src/Notifications.jsx) clears the old refresh timer when the view changes (React, n.d.). |
+| Hosting | [render.yaml](render.yaml) defines the web service (Render, n.d.-a). The [setup instructions](README.md) cover the database user (MongoDB, n.d.-b), outbound addresses (Render, n.d.-b) and Google callback (Google, 2026b). |
 
 ## Technical references
 
-The following sources were consulted while checking the implementation and instructions. Access dates record this review. They do not claim that each student consulted every source during development. The letters distinguish sources by the same author with the same date.
+Access dates below come from the project’s technical review. The letters after a year or n.d. distinguish sources by the same author. Each student should credit the sources they used personally in their own submission.
 
 - esbuild (n.d.) *API – bundle and minify*. Available at: https://esbuild.github.io/api/ (Accessed: 27 December 2026).
 - Express (n.d.) *Using middleware*. Available at: https://expressjs.com/en/guide/using-middleware/ (Accessed: 27 December 2026).
@@ -38,17 +51,17 @@ The following sources were consulted while checking the implementation and instr
 
 Konnekt serves Modak and Young Serif locally. Bricolage Grotesque is available for shop headings (Fontsource, n.d.-a, n.d.-b and n.d.-c). The [font directory](public/fonts/) contains licence notices, including those for the older Gloock and Instrument assets. Three.js was used for an earlier map prototype that is no longer part of the interface. See the [MIT licence](public/three-LICENSE.txt).
 
-## Sources retained from earlier design work
+## Earlier design work
 
-The following attributions come from earlier project notes. Some describe assets and experiments which are no longer used on the home page. Original dates are retained where recorded.
+These credits cover experiments and older versions of Konnekt. Dates are included where the original project notes recorded them.
 
-The market toolbar draws on mobile research about visible applied filters. Canvas editing takes inspiration from collage tools and supports keyboard and tap alternatives for dragging. [Baymard Institute](https://baymard.com/research-articles/mobile-ux-ecommerce#9-display-applied-filters-in-an-overview-66-dont) · [Pinterest Shuffles](https://help.pinterest.com/en/article/shuffles) · [W3C dragging guidance](https://www.w3.org/WAI/WCAG22/Techniques/general/G219.html)
+The [Baymard Institute’s mobile research](https://baymard.com/research-articles/mobile-ux-ecommerce#9-display-applied-filters-in-an-overview-66-dont) informed the removable labels that keep filters visible after the panel closes. [Pinterest Shuffles](https://help.pinterest.com/en/article/shuffles) informed the sticker editor. The editor also provides keyboard and tap controls, following the [W3C guidance on dragging](https://www.w3.org/WAI/WCAG22/Techniques/general/G219.html).
 
-The display typefaces are Gloock by Duarte Pinto and Bricolage Grotesque by Mathieu Triay. Their open font licenses are in `public/fonts`. [Gloock](https://github.com/duartp/gloock) · [Bricolage Grotesque](https://ateliertriay.github.io/bricolage/)
+Earlier typography included [Gloock by Duarte Pinto](https://github.com/duartp/gloock) and [Bricolage Grotesque by Mathieu Triay](https://ateliertriay.github.io/bricolage/). Instrument’s [Instrument Serif](https://fontsource.org/fonts/instrument-serif) and [Instrument Sans](https://fontsource.org/fonts/instrument-sans) are distributed under the SIL Open Font License 1.1. The project notes record 7 December 2026 as the access date for both Instrument fonts.
 
-The marketplace printmakers and the friends on a Bath street are original, AI-generated editorial illustrations created with OpenAI ImageGen on 7 December 2026. They depict fictional people. Product photos come from sellers. Earlier generated tabletop and sketch-walk illustrations are also bundled.
+OpenAI ImageGen created the illustrations of printmakers and friends on a Bath street on 7 December 2026. The people are fictional. The project also includes earlier AI-generated illustrations of a tabletop and a sketch walk.
 
-Instrument Serif and Instrument Sans were created by Instrument and are distributed under the SIL Open Font License 1.1. Local font files and their full copyright and licence notices are in public/fonts. Sources: https://fontsource.org/fonts/instrument-serif and https://fontsource.org/fonts/instrument-sans (accessed 7 December 2026).
+### Design and testing resources
 
 - Bath Spa University, *Refreshed brand unveiled* and homepage. https://www.bathspa.ac.uk/news-and-events/news/refreshed-bsu-brand/ and https://www.bathspa.ac.uk/
 - Taste Skill. Responsive visual review and photographic composition. https://www.tasteskill.dev/
@@ -59,7 +72,7 @@ Instrument Serif and Instrument Sans were created by Instrument and are distribu
 
 ### Motion design references
 
-The draggable photo reveal adapts the stationary-image masking technique described by [Codrops (2019)](https://tympanus.net/codrops/2019/04/18/how-to-create-and-animate-rotated-overlays/). The shop cover transition follows the container transform pattern in [Material Design’s motion system](https://m2.material.io/design/motion/the-motion-system.html).
+The earlier draggable photo reveal adapted the stationary-image masking technique described by [Codrops (2019)](https://tympanus.net/codrops/2019/04/18/how-to-create-and-animate-rotated-overlays/). The shop cover transition followed the container transform pattern in [Material Design’s motion system](https://m2.material.io/design/motion/the-motion-system.html).
 
 ### Photography and film
 
@@ -72,7 +85,7 @@ The draggable photo reveal adapts the stationary-image masking technique describ
 - Karina Kungla, *Homemade Cookies in a Counter Top*, Pexels. https://www.pexels.com/photo/18282685/
 - Alvin Ategyeka (2024), *Pottery on porters wheel*, Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Pottery_on_porters_wheel.webm. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Locally hosted Wikimedia transcode. This is documentary footage from Uganda, used as an editorial craft study.
 
-### Earlier prototypes and motion
+### Earlier 3D prototypes
 
 Past design references for the retired relief atlas include the National Park Service’s [exhibit accessibility guidelines](https://www.nps.gov/features/hfc/guidelines/), [Mapbox camera animation examples](https://docs.mapbox.com/mapbox-gl-js/example/camera-animation/) and the [Three.js on-demand rendering guide](https://threejs.org/manual/pages/rendering-on-demand.html).
 

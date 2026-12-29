@@ -34,7 +34,7 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
     const fields={created:1,...(!summary && {kind:1,name:1})};
     const open=await store.find('reports',{status:'Open'},fields);
     return open.map(report=>{
-      // Refiling a resolved report reuses the database key, but needs its own read receipt.
+      // A new report on a previously reviewed item needs its own read receipt.
       const id='report:'+createHash('sha256').update(report._id+'|'+report.created).digest('hex');
       const title=report.kind==='shop'?'Business reported':report.kind==='pass'?'Profile reported':'Listing reported';
       return {id,type:'reports',at:report.created,
@@ -88,7 +88,7 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
       all?businessEdits(user,summary):[],
     ]);
     const rows=sales.concat(flags,decisions,edits);
-    // The orders watermark must not mark a report or moderation notice read.
+    // Reading every order should leave the read status of reports, appeals and shop edits alone.
     for(const row of rows)row.read=row.type==='orders' && row.at<=seen;
     const keys=rows.filter(row=>!row.read).map(row=>user+':'+row.id);
     const receipts=keys.length?await store.find('notificationReads',{_id:{$in:keys}},{_id:1}):[];
@@ -136,7 +136,7 @@ export function registerNotifications({app,store,signed,fail,privateResponse,now
     const user=signed(req),{ids,through,type='orders'}=req.body || {};
     if(req.body?.user!==undefined && req.body.user!==user)fail(409,'Sign-in changed. Refresh the page.');
     if(through!==undefined){
-      // Use the timestamp of the displayed feed, so newer alerts stay unread.
+      // “Mark all read” only covers alerts up to the time this page loaded.
       if(!validTime(through) || through>now() || ids!==undefined || !['orders','all'].includes(type))fail(400,'Refresh notifications.');
       if(type==='all'){
         const [flags,decisions,edits]=await Promise.all([req.admin?reports(true):[],appeals(user,req.admin,true),businessEdits(user,true)]);

@@ -115,8 +115,8 @@ export function registerDashboard(app,{store,signed,field,fail,now,privateRespon
     if(input.revision!==(row.revision??0))fail(409,'This business changed. Reopen the editor to see the latest version.');
     const reason=field(input.reason,200,'reason for editing');
     if(input.feature==='on' && !row.story)fail(403,'Only the shop team can opt into Spotlight.');
-    // Only save the fields explicitly allowed by the seller form. Ownership,
-    // collaborators and the canvas cannot be overwritten through an edit.
+    // An admin can correct the public shop details. Only take fields from the storefront form
+    // so a correction cannot replace the shop owner, team or custom layout.
     const fields=await businessFields(input,row._id);
     const changes=[];
     for(const [key,label] of Object.entries({name:'Name',category:'Category',description:'Description',contact:'Contact link',cover:'Cover',coverProduct:'Cover',story:'Spotlight story'})){

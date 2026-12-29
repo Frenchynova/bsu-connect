@@ -182,7 +182,7 @@ export default function Account({user,logout,admin}){
     return ()=>{controller.abort();window.removeEventListener('pageshow',restore);};
   },[user]);
 
-  // A direct link can arrive before the profile request has rendered the section.
+  // Wait for the profile to load so a link such as #saved-finds has a section to scroll to.
   const ready=Boolean(data);
   useEffect(()=>{
     if(!ready)return;

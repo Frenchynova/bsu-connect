@@ -10,12 +10,12 @@ The team supplied a page overview and seven numbered desktop and mobile sketches
 | 3 · Interests | Listing and shop tags lead to an interest page. A signed-in student can follow or remove the topic. The public profile text is separate from private follows. | [Interest views](src/Interests.jsx), [storage](store.js) |
 | 4 · Market | The default view puts shops first. Between shops and products, the carousel selects one available listing per populated interest. It ranks units from completed orders. Without a completed order, the newest eligible listing is a new pick. Search and price sort bring matching products to the top. | [Discovery](src/Discover.jsx), [catalogue](catalog.js) |
 | 5 · Services | A separate illustrated banner, an offer grid, visual shortcuts for photos, design and tutoring, and a provider list. The shortcuts run a keyword search. | [Directory](src/Directory.jsx), [art](src/DirectoryScene.jsx) |
-| 6 · Individual seller | A shared storefront layout with a cover, team, story and product or service cards. Sellers can preview three fonts, colour, pictures and stickers. Edits and order management require seller access. | [Storefront](src/Market.jsx), [seller editor](src/PageCanvas.jsx) |
+| 6 · Individual seller | The shop team manages listings, orders and the custom layout. Admins can correct public shop details and must give a reason. The owner gets a notice showing what changed. | [Storefront](src/Market.jsx), [seller editor](src/PageCanvas.jsx), [admin editor](src/AdminBusinessEditor.jsx) |
 | 7 · Listing | Photo, linked interest, bookmark, name, price, description, expandable pickup or availability details when provided, and an order request. | [Listing](src/Finds.jsx), [orders](src/Orders.jsx) |
 
 ## Changes since the sketches
 
-The final direction removed Outings from the visible app. Interests now occupies the third navigation slot. Old group page URLs return to Market. Existing group records and the earlier server routes remain for compatibility. The bell displays only order activity.
+Interests replaced Outings in the navigation. Old group links return to Market, while the earlier records and server routes remain for compatibility. The [notification bell](src/Notifications.jsx) shows orders, shop edits and moderation updates. [The server](notifications.js) selects the alerts each account can see.
 
 The Glacier Blue revision uses snow (#F8FAFC) behind white cards. Ice blue (#E2EEFF) groups related content and electric blue (#2563EB) identifies actions. Midnight navy (#10254A) anchors the headings. The original Konnekt logo uses the team's dark and light versions on contrasting surfaces. The curve and dot on each letter inspired the white highlights on the bag and camera. The illustrations move beside the action on phones to leave the title clear. The dark theme uses the same hierarchy. Seller artwork and custom shop themes remain separate.
 

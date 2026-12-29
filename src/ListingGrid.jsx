@@ -4,7 +4,7 @@ import {api} from './ui';
 import {displayText} from './displayText';
 import Icon from './Icon';
 
-// One private lookup covers every filter, category and extra page of results.
+// Load saved IDs together so changing a filter doesn’t trigger a request for every card.
 export function useQuickSave(user,notice,report){
   const [ids,setIds]=useState(null);
   const [pending,setPending]=useState(new Set());
@@ -46,7 +46,7 @@ export function useQuickSave(user,notice,report){
     report('');
     try{
       await api('products/'+encodeURIComponent(id)+'/bookmark',{saved});
-      // A slower tab refresh must not undo a more recent successful change.
+      // If a refresh started before this save, its list of bookmarks is now out of date.
       revision.current++;
       setIds(current=>{
         if(!current)return null;

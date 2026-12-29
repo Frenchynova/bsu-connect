@@ -129,7 +129,7 @@ export default function Market({user,admin,signIn,onSceneReady,soundCue}) {
   const visibleKey=React.useRef(currentKey);
   visibleKey.current=currentKey;
 
-  // Deep links need the shelves mounted before there is enough page to scroll.
+  // Wait for the results to render before scrolling to a section such as #market-products.
   useEffect(()=>{
     if(!catalog || !initialSection.current)return;
     const id=initialSection.current;
@@ -240,7 +240,7 @@ export default function Market({user,admin,signIn,onSceneReady,soundCue}) {
     event.preventDefault();
     select(id,origin,product);
   }
-  // Keep the loaded shelves and scroll position while visiting a listing.
+  // Back should take the student to the card they opened, with the same results and scroll position.
   function returnToGrid(event){
     if(!previousLink.current || event.defaultPrevented || event.button!==0 ||
       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
@@ -252,7 +252,7 @@ export default function Market({user,admin,signIn,onSceneReady,soundCue}) {
     focusTarget.current=id ? (product?'product-return':'shop-back') : previousLink.current?.origin || 'seller-index';
     editingSearch.current=false;
     history.pushState(history.state,'',address(id,product));
-    // Reveal the new content when its data arrives without capturing the entire grid.
+    // Clear the previous shop or product while the next one loads.
     if(id)setDetailState(null);
     setRoute(readMarketRoute());
     setForm('');
@@ -371,7 +371,7 @@ export default function Market({user,admin,signIn,onSceneReady,soundCue}) {
       history.replaceState(history.state,'',address(id?shop.id:undefined));
       setRoute(readMarketRoute());
     }
-    // Clear stale listings even if the next fetch fails.
+    // Remove the deleted item from view now, even if refreshing the catalogue fails.
     focusTarget.current=id?'shop-products':'seller-index';
     setDetailState(null);
     setReloadCount(value=>value+1);

@@ -5,11 +5,11 @@ import Icon from './Icon';
 const rotationKey='clip-story-order';
 const interval=12000;
 
-// Pick a random order once, then continue through unseen shops across visits in this tab.
+// The home page rotates its lead weekly. Market remembers the next shop in this tab.
 function storyOrder(stories,weekly){
   const ids=stories.map(shop=>shop.id);
   if(weekly){
-    // Monday in RAK starts a new week. The lead changes while all stories remain browsable.
+    // Start the week at midnight on Monday in Ras Al Khaimah (UTC+4).
     const week=Math.floor((Date.now()+4*3600000-4*86400000)/604800000);
     ids.sort();
     const lead=week%ids.length;
